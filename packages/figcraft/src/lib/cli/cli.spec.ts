@@ -52,6 +52,12 @@ describe('figcraft cli', () => {
     expect((deps.capture.mock.calls[0][0] as any).overrides).toEqual({ classes: { X: { skip: 'r' } }, accept: [] });
   });
 
+  it('capture names the package after pageName', async () => {
+    fs.writeFileSync(path.join(root, 'figcraft/figcraft.json'), JSON.stringify({ mode: 'library', docName: 'lib', designFile: 'lib.figcraft', prismOutputPath: 'dist/prism', pageName: '@s/lib' }));
+    await run('capture');
+    expect((deps.capture.mock.calls[0][0] as any).projects[0].packageName).toBe('@s/lib');
+  });
+
   it('capture passes only, viewports and hinting', async () => {
     await run('capture', '--only', 'A,B', '--viewports', '800,400', '--hinting', 'default');
     const call = deps.capture.mock.calls[0][0] as any;

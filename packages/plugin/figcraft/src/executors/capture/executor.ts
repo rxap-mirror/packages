@@ -21,7 +21,7 @@ export default async function captureExecutor(options: CaptureExecutorSchema, co
     const result = await runCapture({
       workspaceRoot: context.root,
       config,
-      projects: [{ name, root: project.projectRoot, packageName: name, dist }],
+      projects: [{ name, root: project.projectRoot, packageName: project.config.pageName ?? name, dist }],
       only: options.only,
       concurrency: options.concurrency,
       screens: project.screens,

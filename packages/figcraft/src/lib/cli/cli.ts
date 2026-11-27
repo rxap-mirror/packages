@@ -102,7 +102,7 @@ export async function runCli(argv: string[], deps: CliDeps): Promise<number> {
         const result = await deps.capture({
           workspaceRoot,
           config,
-          projects: [{ name, root: projectRoot, packageName: name, dist }],
+          projects: [{ name, root: projectRoot, packageName: config.pageName ?? name, dist }],
           only: list(values.only),
           screens: project.screens,
           overrides: project.overrides,
@@ -133,7 +133,7 @@ export async function runCli(argv: string[], deps: CliDeps): Promise<number> {
           file: path.resolve(workspaceRoot, config.designFile),
           outDir: path.join(cacheDir, 'verify'),
           cacheDir,
-          projects: [{ name, packageName: name, classes: [] }],
+          projects: [{ name, packageName: config.pageName ?? name, classes: [] }],
           overrides: project.overrides ?? { defaults: {}, classes: {}, accept: [] },
           thresholds: config.thresholds,
           kitName: config.libraries[0]?.name ?? 'angular-components',

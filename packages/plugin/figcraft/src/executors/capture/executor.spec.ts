@@ -55,6 +55,12 @@ describe('capture executor', () => {
     expect((runCapture as jest.Mock).mock.calls[0][0].overrides).toEqual({ classes: { X: { skip: 'r' } }, accept: [] });
   });
 
+  it('names the package after the page name (the npm name), not the Nx project', async () => {
+    fs.writeFileSync(path.join(root, 'apps/a/figcraft/figcraft.json'), JSON.stringify({ mode: 'library', docName: 'a', designFile: 'apps/a/a.figcraft', prismOutputPath: 'dist/prism/a', pageName: '@scope/a' }));
+    await captureExecutor({ config: 'apps/a/figcraft/figcraft.json' }, context);
+    expect((runCapture as jest.Mock).mock.calls[0][0].projects[0]).toMatchObject({ name: 'a', packageName: '@scope/a' });
+  });
+
   it('passes only, viewports, hinting and cacheDir through', async () => {
     await captureExecutor(
       { config: 'apps/a/figcraft/figcraft.json', only: ['ButtonComponent'], viewports: [800], hinting: 'default', cacheDir: 'tmp/x' },
