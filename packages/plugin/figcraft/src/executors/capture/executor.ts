@@ -25,7 +25,7 @@ export default async function captureExecutor(options: CaptureExecutorSchema, co
       only: options.only,
       concurrency: options.concurrency,
       screens: project.screens,
-      overrides: project.overrides?.classes,
+      overrides: project.overrides,
       composition: project.composition?.sets,
       compose: project.compose,
     });

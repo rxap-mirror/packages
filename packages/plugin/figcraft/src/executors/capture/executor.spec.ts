@@ -49,6 +49,12 @@ describe('capture executor', () => {
     expect(call.screens).toEqual({ viewports: [], screens: [] });
   });
 
+  it('passes the whole overrides.json (with its classes map) to the capture', async () => {
+    fs.writeFileSync(path.join(root, 'apps/a/figcraft/overrides.json'), JSON.stringify({ classes: { X: { skip: 'r' } }, accept: [] }));
+    await captureExecutor({ config: 'apps/a/figcraft/figcraft.json' }, context);
+    expect((runCapture as jest.Mock).mock.calls[0][0].overrides).toEqual({ classes: { X: { skip: 'r' } }, accept: [] });
+  });
+
   it('passes only, viewports, hinting and cacheDir through', async () => {
     await captureExecutor(
       { config: 'apps/a/figcraft/figcraft.json', only: ['ButtonComponent'], viewports: [800], hinting: 'default', cacheDir: 'tmp/x' },

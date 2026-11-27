@@ -46,6 +46,12 @@ describe('figcraft cli', () => {
     expect(await run('capture')).toBe(2);
   });
 
+  it('capture passes the whole overrides.json to the capture', async () => {
+    fs.writeFileSync(path.join(root, 'figcraft/overrides.json'), JSON.stringify({ classes: { X: { skip: 'r' } }, accept: [] }));
+    await run('capture');
+    expect((deps.capture.mock.calls[0][0] as any).overrides).toEqual({ classes: { X: { skip: 'r' } }, accept: [] });
+  });
+
   it('capture passes only, viewports and hinting', async () => {
     await run('capture', '--only', 'A,B', '--viewports', '800,400', '--hinting', 'default');
     const call = deps.capture.mock.calls[0][0] as any;

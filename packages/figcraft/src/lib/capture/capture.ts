@@ -813,7 +813,7 @@ export async function captureProject(browser: PwBrowser, options: CaptureOptions
     const tokens: TokensFile = { light, dark };
     writeJson(paths.tokensFile, tokens);
 
-    const overrides = options.overrides ?? { classes: {} };
+    const overrides = { ...options.overrides, classes: options.overrides?.classes ?? {} };
     const { entries, jobs } = buildJobs(manifest, sources, overrides, only, options.compose ?? null);
 
     let done = 0;

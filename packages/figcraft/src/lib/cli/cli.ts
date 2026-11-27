@@ -105,7 +105,7 @@ export async function runCli(argv: string[], deps: CliDeps): Promise<number> {
           projects: [{ name, root: projectRoot, packageName: name, dist }],
           only: list(values.only),
           screens: project.screens,
-          overrides: project.overrides?.classes,
+          overrides: project.overrides,
           composition: project.composition?.sets,
           compose: project.compose,
         });
