@@ -183,3 +183,65 @@ describe('emitLayer (frame details)', () => {
     }
   });
 });
+
+describe('emitLayer (composable variants)', () => {
+  const text = (extra: Record<string, unknown>) => ({ type: 'text', fcId: 't', name: 'label', x: 0, y: 0, width: 40, height: 20, characters: 'Label', fontFamily: 'Roboto', fontStyle: 'Regular', fontSize: 14, letterSpacing: 0, textAlign: 'left', fontWeight: 400, color: { r: 0, g: 0, b: 0, a: 1 }, ...extra });
+  const box = (extra: Record<string, unknown>) => ({ type: 'frame', fcId: 'b', name: 'part', x: 0, y: 0, width: 10, height: 10, ...extra });
+  const root = (extra: Record<string, unknown>, children: unknown[]) => ({ type: 'frame', fcId: 'r', name: 'root', x: 0, y: 0, width: 100, height: 50, children, ...extra }) as BuildLayer;
+  type Step = { command: string; params: Record<string, any>; as?: string };
+  const run = (layer: BuildLayer, compose: boolean, mode: 'library' | 'kit' = 'library') => {
+    const bc = testContext({ config: { mode, compose: 'figcraft/compose.json' } });
+    const s = new BuildScript('t');
+    const reg = { text: {}, bool: {}, slot: {} } as NonNullable<LayerCtx['compose']>;
+    emitLayer(bc, s, layer, { $ref: 'r0' }, { owner: 'O', ownerName: 'o', backdrop: '#EEEEEE', decl: {}, dark: {}, ...(compose && { compose: reg }) });
+    return { reg, steps: stepsOf(s) as Step[] };
+  };
+  const created = (steps: Step[], name: string): string | undefined => steps.find((st) => st.command === 'node.create' && st.params['name'] === name)?.as;
+
+  it('registers the text of a text property, the optional parts and the slots by name', () => {
+    const { reg, steps } = run(root({}, [text({ prop: 'label' }), box({ bool: 'showIcon', name: 'icon' }), box({ slot: 'content', name: 'body' })]), true);
+    expect(reg.text).toEqual({ label: [created(steps, 'label')] });
+    expect(reg.bool).toEqual({ showIcon: [created(steps, 'icon')] });
+    expect(reg.slot).toEqual({ content: [created(steps, 'body')] });
+  });
+
+  it('registers nothing without a registry', () => {
+    const { reg } = run(root({}, [text({ prop: 'label' }), box({ bool: 'x' })]), false);
+    expect(reg).toEqual({ text: {}, bool: {}, slot: {} });
+  });
+
+  it('attaches the parts of a root without auto layout to the edges they sit at, so a resized instance stretches them', () => {
+    const { steps } = run(
+      root({}, [box({ name: 'outline', x: 0, y: 0, width: 100, height: 50 }), box({ name: 'suffix', x: 80, y: 10, width: 20, height: 20 }), box({ name: 'start', x: 10, y: 10 }), text({ x: 10, y: 10 })]),
+      true,
+    );
+    const set = (name: string) => steps.find((st) => st.command === 'node.set' && st.params['ids'][0].$ref === created(steps, name))?.params['props']?.constraints;
+    expect(set('outline')).toEqual({ horizontal: 'leftRight', vertical: 'topBottom' });
+    expect(set('suffix')).toEqual({ horizontal: 'right', vertical: 'top' });
+    expect(set('start')).toBeUndefined();
+    // a text grows downwards: never attached to the bottom
+    expect(steps.filter((st) => st.params?.['props']?.constraints).length).toBe(2);
+  });
+
+  it('sizes the children of an auto layout the way the capture says, absolute ones keep their place (composable variants and the kit)', () => {
+    const layout = root({ layout: 'horizontal', gap: 8, padding: [0, 0, 0, 0], mainAlign: 'min', crossAlign: 'min', sizingH: 'fixed', sizingV: 'fixed' }, [
+      box({ name: 'fills', layoutSizingH: 'fill', layoutSizingV: 'fill' }),
+      text({ name: 'wrapping', layoutSizingH: 'fill' }),
+      text({ name: 'row text' }),
+      box({ name: 'badge', layoutAbsolute: true, x: 5, y: 6 }),
+    ]);
+    for (const [compose, mode] of [[true, 'library'], [false, 'kit']] as const) {
+      const { steps } = run(layout, compose, mode);
+      const props = (name: string) => steps.find((st) => st.command === 'node.set' && st.params['ids'][0].$ref === created(steps, name) && !st.params['props'].constraints)?.params['props'];
+      expect(props('fills')).toEqual({ sizingH: 'fill', sizingV: 'fill' });
+      expect(props('wrapping')).toEqual({ sizingH: 'fill', textAutoResize: 'height' });
+      expect(props('row text')).toEqual({ textAutoResize: 'widthAndHeight' });
+      expect(props('badge')).toEqual({ absolute: true, x: 5, y: 6 });
+    }
+  });
+
+  it('leaves the children of a library alone: no sizing, no constraints', () => {
+    const { steps } = run(root({ layout: 'horizontal', gap: 0, padding: [0, 0, 0, 0] }, [box({ name: 'fills', layoutSizingH: 'fill' }), text({ name: 'row text' })]), false, 'library');
+    expect(steps.filter((st) => st.command === 'node.set' && st.params['ids'][0].$ref !== 'r1').length).toBe(0);
+  });
+});

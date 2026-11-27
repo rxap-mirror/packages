@@ -44,9 +44,12 @@ export async function buildProject(options: BuildOptions): Promise<BuildResult> 
   const svgs: PostProcessContext['svgs'] = [];
   const variantIds = bc.variantIds;
   const scripts: BuildScript[] = [];
+  // Normally a page is emitted when the pages before it ran (the Screens page instances their variants by node id). A mode
+  // with an `emitOrder` emits them all first, in that order (the kit's foundations list what the other pages register).
+  const emitted = new Map<number, BuildScript>();
+  for (const i of mode.emitOrder?.(pages) ?? []) emitted.set(i, buildScript(bc, mode, pages, pages[i], i));
   for (const [i, page] of pages.entries()) {
-    // A page is emitted when the pages before it ran: the Screens page instances their variants by node id.
-    const s = buildScript(bc, mode, pages, page, i);
+    const s = emitted.get(i) ?? buildScript(bc, mode, pages, page, i);
     scripts.push(s);
     const stepResults = await cli.run(s.steps, { in: i ? tmp : undefined, out: tmp, label: s.label });
     const ids = new Map<string, string | number | undefined>();
@@ -82,6 +85,7 @@ export async function buildProject(options: BuildOptions): Promise<BuildResult> 
   await arrangeLibraryPage(cli, tmp);
   const published = config.publish ? await publish(bc, cli, tmp) : 'no';
   fs.renameSync(tmp, out);
+  await mode.finish?.(bc, out);
 
   const report = finishReport(bc);
   writeJson(path.join(bc.cacheRoot, 'build-report.json'), report);
@@ -119,7 +123,7 @@ function buildScript(bc: BuildContext, mode: ReturnType<typeof modeFor>, pages: 
   s.page = page;
   if (index === 0) {
     s.add('file.rename', { name: bc.config.docName });
-    s.add('library.add', { path: bc.kitFile });
+    if (!bc.localKit) s.add('library.add', { path: bc.kitFile });
     for (const l of bc.linked) s.add('library.add', { path: l.file });
     s.add('page.rename', { name: page.name });
     mode.emitOverview(bc, s, pages);
@@ -128,7 +132,8 @@ function buildScript(bc: BuildContext, mode: ReturnType<typeof modeFor>, pages: 
   }
   if (page.select) {
     s.add('page.select', { index });
-    s.add('library.setVariableMode', { library: bc.kitName, collection: bc.adapter.collections.sys, mode: bc.adapter.baseMode });
+    if (bc.localKit) s.add('variable.setMode', { collection: bc.adapter.collections.sys, mode: bc.adapter.baseMode });
+    else s.add('library.setVariableMode', { library: bc.kitName, collection: bc.adapter.collections.sys, mode: bc.adapter.baseMode });
   }
   if (page.kind !== 'overview' && page.kind !== 'divider' && page.kind !== 'hand') page.count = mode.emitPage(bc, s, page);
   return s;

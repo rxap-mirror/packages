@@ -1,0 +1,1352 @@
+[
+ {
+  "command": "variable.createCollection",
+  "params": {
+   "name": "mat-sys",
+   "modes": [
+    "Light",
+    "Dark"
+   ]
+  }
+ },
+ {
+  "command": "variable.create",
+  "params": {
+   "collection": "mat-sys",
+   "name": "color/mat-sys-primary",
+   "type": "color",
+   "description": "--mat-sys-primary · mat.theme-overrides((primary: …))",
+   "values": {
+    "Light": "#6750A4",
+    "Dark": "#D0BCFF"
+   }
+  },
+  "as": "r1"
+ },
+ {
+  "command": "variable.update",
+  "params": {
+   "variable": {
+    "$ref": "r1"
+   },
+   "codeSyntax": {
+    "WEB": "var(--mat-sys-primary)"
+   }
+  }
+ },
+ {
+  "command": "variable.create",
+  "params": {
+   "collection": "mat-sys",
+   "name": "color/mat-sys-surface",
+   "type": "color",
+   "description": "--mat-sys-surface · mat.theme-overrides((surface: …))",
+   "values": {
+    "Light": "#FEF7FF",
+    "Dark": "#141218"
+   }
+  },
+  "as": "r2"
+ },
+ {
+  "command": "variable.update",
+  "params": {
+   "variable": {
+    "$ref": "r2"
+   },
+   "codeSyntax": {
+    "WEB": "var(--mat-sys-surface)"
+   }
+  }
+ },
+ {
+  "command": "variable.create",
+  "params": {
+   "collection": "mat-sys",
+   "name": "color/mat-sys-on-surface",
+   "type": "color",
+   "description": "--mat-sys-on-surface · mat.theme-overrides((on-surface: …))",
+   "values": {
+    "Light": "#1D1B20",
+    "Dark": "#E6E0E9"
+   }
+  },
+  "as": "r3"
+ },
+ {
+  "command": "variable.update",
+  "params": {
+   "variable": {
+    "$ref": "r3"
+   },
+   "codeSyntax": {
+    "WEB": "var(--mat-sys-on-surface)"
+   }
+  }
+ },
+ {
+  "command": "variable.create",
+  "params": {
+   "collection": "mat-sys",
+   "name": "color/mat-sys-outline-variant",
+   "type": "color",
+   "description": "--mat-sys-outline-variant · mat.theme-overrides((outline-variant: …))",
+   "values": {
+    "Light": "#CAC4D0",
+    "Dark": "#49454F"
+   }
+  },
+  "as": "r4"
+ },
+ {
+  "command": "variable.update",
+  "params": {
+   "variable": {
+    "$ref": "r4"
+   },
+   "codeSyntax": {
+    "WEB": "var(--mat-sys-outline-variant)"
+   }
+  }
+ },
+ {
+  "command": "variable.create",
+  "params": {
+   "collection": "mat-sys",
+   "name": "typescale/mat-sys-body-large-font",
+   "type": "string",
+   "description": "--mat-sys-body-large-font · mat.theme-overrides((body-large-font: …))",
+   "value": "Roboto"
+  },
+  "as": "r5"
+ },
+ {
+  "command": "variable.update",
+  "params": {
+   "variable": {
+    "$ref": "r5"
+   },
+   "codeSyntax": {
+    "WEB": "var(--mat-sys-body-large-font)"
+   }
+  }
+ },
+ {
+  "command": "variable.create",
+  "params": {
+   "collection": "mat-sys",
+   "name": "typescale/mat-sys-body-large-line-height",
+   "type": "number",
+   "description": "--mat-sys-body-large-line-height · mat.theme-overrides((body-large-line-height: …))",
+   "value": 24
+  },
+  "as": "r6"
+ },
+ {
+  "command": "variable.update",
+  "params": {
+   "variable": {
+    "$ref": "r6"
+   },
+   "codeSyntax": {
+    "WEB": "var(--mat-sys-body-large-line-height)"
+   }
+  }
+ },
+ {
+  "command": "variable.create",
+  "params": {
+   "collection": "mat-sys",
+   "name": "typescale/mat-sys-body-large-size",
+   "type": "number",
+   "description": "--mat-sys-body-large-size · mat.theme-overrides((body-large-size: …))",
+   "value": 16
+  },
+  "as": "r7"
+ },
+ {
+  "command": "variable.update",
+  "params": {
+   "variable": {
+    "$ref": "r7"
+   },
+   "codeSyntax": {
+    "WEB": "var(--mat-sys-body-large-size)"
+   }
+  }
+ },
+ {
+  "command": "variable.create",
+  "params": {
+   "collection": "mat-sys",
+   "name": "typescale/mat-sys-body-large-tracking",
+   "type": "number",
+   "description": "--mat-sys-body-large-tracking · mat.theme-overrides((body-large-tracking: …))",
+   "value": 0.5
+  },
+  "as": "r8"
+ },
+ {
+  "command": "variable.update",
+  "params": {
+   "variable": {
+    "$ref": "r8"
+   },
+   "codeSyntax": {
+    "WEB": "var(--mat-sys-body-large-tracking)"
+   }
+  }
+ },
+ {
+  "command": "variable.create",
+  "params": {
+   "collection": "mat-sys",
+   "name": "typescale/mat-sys-body-large-weight",
+   "type": "number",
+   "description": "--mat-sys-body-large-weight · mat.theme-overrides((body-large-weight: …))",
+   "value": 400
+  },
+  "as": "r9"
+ },
+ {
+  "command": "variable.update",
+  "params": {
+   "variable": {
+    "$ref": "r9"
+   },
+   "codeSyntax": {
+    "WEB": "var(--mat-sys-body-large-weight)"
+   }
+  }
+ },
+ {
+  "command": "variable.create",
+  "params": {
+   "collection": "mat-sys",
+   "name": "typescale/mat-sys-headline-medium-font",
+   "type": "string",
+   "description": "--mat-sys-headline-medium-font · mat.theme-overrides((headline-medium-font: …))",
+   "value": "Roboto"
+  },
+  "as": "r10"
+ },
+ {
+  "command": "variable.update",
+  "params": {
+   "variable": {
+    "$ref": "r10"
+   },
+   "codeSyntax": {
+    "WEB": "var(--mat-sys-headline-medium-font)"
+   }
+  }
+ },
+ {
+  "command": "variable.create",
+  "params": {
+   "collection": "mat-sys",
+   "name": "typescale/mat-sys-headline-medium-line-height",
+   "type": "number",
+   "description": "--mat-sys-headline-medium-line-height · mat.theme-overrides((headline-medium-line-height: …))",
+   "value": 36
+  },
+  "as": "r11"
+ },
+ {
+  "command": "variable.update",
+  "params": {
+   "variable": {
+    "$ref": "r11"
+   },
+   "codeSyntax": {
+    "WEB": "var(--mat-sys-headline-medium-line-height)"
+   }
+  }
+ },
+ {
+  "command": "variable.create",
+  "params": {
+   "collection": "mat-sys",
+   "name": "typescale/mat-sys-headline-medium-size",
+   "type": "number",
+   "description": "--mat-sys-headline-medium-size · mat.theme-overrides((headline-medium-size: …))",
+   "value": 28
+  },
+  "as": "r12"
+ },
+ {
+  "command": "variable.update",
+  "params": {
+   "variable": {
+    "$ref": "r12"
+   },
+   "codeSyntax": {
+    "WEB": "var(--mat-sys-headline-medium-size)"
+   }
+  }
+ },
+ {
+  "command": "variable.create",
+  "params": {
+   "collection": "mat-sys",
+   "name": "typescale/mat-sys-headline-medium-tracking",
+   "type": "number",
+   "description": "--mat-sys-headline-medium-tracking · mat.theme-overrides((headline-medium-tracking: …))",
+   "value": 0
+  },
+  "as": "r13"
+ },
+ {
+  "command": "variable.update",
+  "params": {
+   "variable": {
+    "$ref": "r13"
+   },
+   "codeSyntax": {
+    "WEB": "var(--mat-sys-headline-medium-tracking)"
+   }
+  }
+ },
+ {
+  "command": "variable.create",
+  "params": {
+   "collection": "mat-sys",
+   "name": "typescale/mat-sys-headline-medium-weight",
+   "type": "number",
+   "description": "--mat-sys-headline-medium-weight · mat.theme-overrides((headline-medium-weight: …))",
+   "value": 500
+  },
+  "as": "r14"
+ },
+ {
+  "command": "variable.update",
+  "params": {
+   "variable": {
+    "$ref": "r14"
+   },
+   "codeSyntax": {
+    "WEB": "var(--mat-sys-headline-medium-weight)"
+   }
+  }
+ },
+ {
+  "command": "variable.create",
+  "params": {
+   "collection": "mat-sys",
+   "name": "typescale/mat-sys-label-medium-font",
+   "type": "string",
+   "description": "--mat-sys-label-medium-font · mat.theme-overrides((label-medium-font: …))",
+   "value": "Roboto"
+  },
+  "as": "r15"
+ },
+ {
+  "command": "variable.update",
+  "params": {
+   "variable": {
+    "$ref": "r15"
+   },
+   "codeSyntax": {
+    "WEB": "var(--mat-sys-label-medium-font)"
+   }
+  }
+ },
+ {
+  "command": "variable.create",
+  "params": {
+   "collection": "mat-sys",
+   "name": "typescale/mat-sys-label-medium-line-height",
+   "type": "number",
+   "description": "--mat-sys-label-medium-line-height · mat.theme-overrides((label-medium-line-height: …))",
+   "value": 16
+  },
+  "as": "r16"
+ },
+ {
+  "command": "variable.update",
+  "params": {
+   "variable": {
+    "$ref": "r16"
+   },
+   "codeSyntax": {
+    "WEB": "var(--mat-sys-label-medium-line-height)"
+   }
+  }
+ },
+ {
+  "command": "variable.create",
+  "params": {
+   "collection": "mat-sys",
+   "name": "typescale/mat-sys-label-medium-size",
+   "type": "number",
+   "description": "--mat-sys-label-medium-size · mat.theme-overrides((label-medium-size: …))",
+   "value": 12
+  },
+  "as": "r17"
+ },
+ {
+  "command": "variable.update",
+  "params": {
+   "variable": {
+    "$ref": "r17"
+   },
+   "codeSyntax": {
+    "WEB": "var(--mat-sys-label-medium-size)"
+   }
+  }
+ },
+ {
+  "command": "variable.create",
+  "params": {
+   "collection": "mat-sys",
+   "name": "typescale/mat-sys-label-medium-tracking",
+   "type": "number",
+   "description": "--mat-sys-label-medium-tracking · mat.theme-overrides((label-medium-tracking: …))",
+   "value": 0.5
+  },
+  "as": "r18"
+ },
+ {
+  "command": "variable.update",
+  "params": {
+   "variable": {
+    "$ref": "r18"
+   },
+   "codeSyntax": {
+    "WEB": "var(--mat-sys-label-medium-tracking)"
+   }
+  }
+ },
+ {
+  "command": "variable.create",
+  "params": {
+   "collection": "mat-sys",
+   "name": "typescale/mat-sys-label-medium-weight",
+   "type": "number",
+   "description": "--mat-sys-label-medium-weight · mat.theme-overrides((label-medium-weight: …))",
+   "value": 500
+  },
+  "as": "r19"
+ },
+ {
+  "command": "variable.update",
+  "params": {
+   "variable": {
+    "$ref": "r19"
+   },
+   "codeSyntax": {
+    "WEB": "var(--mat-sys-label-medium-weight)"
+   }
+  }
+ },
+ {
+  "command": "variable.create",
+  "params": {
+   "collection": "mat-sys",
+   "name": "shape/mat-sys-corner-medium",
+   "type": "number",
+   "description": "--mat-sys-corner-medium · mat.theme-overrides((corner-medium: …))",
+   "value": 12
+  },
+  "as": "r20"
+ },
+ {
+  "command": "variable.update",
+  "params": {
+   "variable": {
+    "$ref": "r20"
+   },
+   "codeSyntax": {
+    "WEB": "var(--mat-sys-corner-medium)"
+   }
+  }
+ },
+ {
+  "command": "variable.create",
+  "params": {
+   "collection": "mat-sys",
+   "name": "state/mat-sys-hover-state-layer-opacity",
+   "type": "number",
+   "description": "--mat-sys-hover-state-layer-opacity · mat.theme-overrides((hover-state-layer-opacity: …))",
+   "value": 0.08
+  },
+  "as": "r21"
+ },
+ {
+  "command": "variable.update",
+  "params": {
+   "variable": {
+    "$ref": "r21"
+   },
+   "codeSyntax": {
+    "WEB": "var(--mat-sys-hover-state-layer-opacity)"
+   }
+  }
+ },
+ {
+  "command": "variable.createCollection",
+  "params": {
+   "name": "mat-components",
+   "modes": [
+    "Default"
+   ]
+  }
+ },
+ {
+  "command": "variable.create",
+  "params": {
+   "collection": "mat-sys",
+   "name": "color-scheme/canvastext",
+   "type": "color",
+   "values": {
+    "Light": "#000000",
+    "Dark": "#FFFFFF"
+   },
+   "description": "CSS system colour `canvastext`: the browser resolves it per color-scheme (the theme sets html { color-scheme: light dark })."
+  }
+ },
+ {
+  "command": "variable.create",
+  "params": {
+   "collection": "mat-components",
+   "name": "button/mat-button-filled-container-color",
+   "type": "color",
+   "value": "#6750A4",
+   "description": "--mat-button-filled-container-color · mat.button-overrides((filled-container-color: …))"
+  },
+  "as": "r22"
+ },
+ {
+  "command": "variable.update",
+  "params": {
+   "variable": {
+    "$ref": "r22"
+   },
+   "codeSyntax": {
+    "WEB": "var(--mat-button-filled-container-color)"
+   }
+  }
+ },
+ {
+  "command": "variable.create",
+  "params": {
+   "collection": "mat-components",
+   "name": "button/mat-button-filled-container-height",
+   "type": "number",
+   "value": 40,
+   "description": "--mat-button-filled-container-height · mat.button-overrides((filled-container-height: …))"
+  },
+  "as": "r23"
+ },
+ {
+  "command": "variable.update",
+  "params": {
+   "variable": {
+    "$ref": "r23"
+   },
+   "codeSyntax": {
+    "WEB": "var(--mat-button-filled-container-height)"
+   }
+  }
+ },
+ {
+  "command": "style.create",
+  "params": {
+   "type": "text",
+   "name": "mat-sys-body-large",
+   "value": {
+    "fontFamily": "Roboto",
+    "fontStyle": "Regular",
+    "fontSize": 16,
+    "lineHeight": 24,
+    "letterSpacing": 0.5
+   },
+   "description": "font: var(--mat-sys-body-large)"
+  },
+  "as": "r24"
+ },
+ {
+  "command": "style.bind",
+  "params": {
+   "style": {
+    "$ref": "r24"
+   },
+   "field": "fontSize",
+   "variable": "typescale/mat-sys-body-large-size"
+  }
+ },
+ {
+  "command": "style.bind",
+  "params": {
+   "style": {
+    "$ref": "r24"
+   },
+   "field": "lineHeight",
+   "variable": "typescale/mat-sys-body-large-line-height"
+  }
+ },
+ {
+  "command": "style.bind",
+  "params": {
+   "style": {
+    "$ref": "r24"
+   },
+   "field": "letterSpacing",
+   "variable": "typescale/mat-sys-body-large-tracking"
+  }
+ },
+ {
+  "command": "style.bind",
+  "params": {
+   "style": {
+    "$ref": "r24"
+   },
+   "field": "fontFamily",
+   "variable": "typescale/mat-sys-body-large-font"
+  }
+ },
+ {
+  "command": "style.create",
+  "params": {
+   "type": "text",
+   "name": "mat-sys-headline-medium",
+   "value": {
+    "fontFamily": "Roboto",
+    "fontStyle": "Medium",
+    "fontSize": 28,
+    "lineHeight": 36,
+    "letterSpacing": 0
+   },
+   "description": "font: var(--mat-sys-headline-medium)"
+  },
+  "as": "r25"
+ },
+ {
+  "command": "style.bind",
+  "params": {
+   "style": {
+    "$ref": "r25"
+   },
+   "field": "fontSize",
+   "variable": "typescale/mat-sys-headline-medium-size"
+  }
+ },
+ {
+  "command": "style.bind",
+  "params": {
+   "style": {
+    "$ref": "r25"
+   },
+   "field": "lineHeight",
+   "variable": "typescale/mat-sys-headline-medium-line-height"
+  }
+ },
+ {
+  "command": "style.bind",
+  "params": {
+   "style": {
+    "$ref": "r25"
+   },
+   "field": "letterSpacing",
+   "variable": "typescale/mat-sys-headline-medium-tracking"
+  }
+ },
+ {
+  "command": "style.bind",
+  "params": {
+   "style": {
+    "$ref": "r25"
+   },
+   "field": "fontFamily",
+   "variable": "typescale/mat-sys-headline-medium-font"
+  }
+ },
+ {
+  "command": "style.create",
+  "params": {
+   "type": "text",
+   "name": "mat-sys-label-medium",
+   "value": {
+    "fontFamily": "Roboto",
+    "fontStyle": "Medium",
+    "fontSize": 12,
+    "lineHeight": 16,
+    "letterSpacing": 0.5
+   },
+   "description": "font: var(--mat-sys-label-medium)"
+  },
+  "as": "r26"
+ },
+ {
+  "command": "style.bind",
+  "params": {
+   "style": {
+    "$ref": "r26"
+   },
+   "field": "fontSize",
+   "variable": "typescale/mat-sys-label-medium-size"
+  }
+ },
+ {
+  "command": "style.bind",
+  "params": {
+   "style": {
+    "$ref": "r26"
+   },
+   "field": "lineHeight",
+   "variable": "typescale/mat-sys-label-medium-line-height"
+  }
+ },
+ {
+  "command": "style.bind",
+  "params": {
+   "style": {
+    "$ref": "r26"
+   },
+   "field": "letterSpacing",
+   "variable": "typescale/mat-sys-label-medium-tracking"
+  }
+ },
+ {
+  "command": "style.bind",
+  "params": {
+   "style": {
+    "$ref": "r26"
+   },
+   "field": "fontFamily",
+   "variable": "typescale/mat-sys-label-medium-font"
+  }
+ },
+ {
+  "command": "style.create",
+  "params": {
+   "type": "effect",
+   "name": "mat-sys-level0",
+   "value": [
+    {
+     "type": "dropShadow",
+     "color": {
+      "r": 0,
+      "g": 0,
+      "b": 0,
+      "a": 0.2
+     },
+     "offset": [
+      0,
+      0
+     ],
+     "radius": 0,
+     "spread": 0,
+     "visible": true,
+     "blend": "normal"
+    },
+    {
+     "type": "dropShadow",
+     "color": {
+      "r": 0,
+      "g": 0,
+      "b": 0,
+      "a": 0.14
+     },
+     "offset": [
+      0,
+      0
+     ],
+     "radius": 0,
+     "spread": 0,
+     "visible": true,
+     "blend": "normal"
+    }
+   ],
+   "description": "box-shadow: var(--mat-sys-level0)"
+  }
+ },
+ {
+  "command": "style.create",
+  "params": {
+   "type": "effect",
+   "name": "mat-sys-level1",
+   "value": [
+    {
+     "type": "dropShadow",
+     "color": {
+      "r": 0,
+      "g": 0,
+      "b": 0,
+      "a": 0.2
+     },
+     "offset": [
+      0,
+      2
+     ],
+     "radius": 1,
+     "spread": -1,
+     "visible": true,
+     "blend": "normal"
+    },
+    {
+     "type": "dropShadow",
+     "color": {
+      "r": 0,
+      "g": 0,
+      "b": 0,
+      "a": 0.14
+     },
+     "offset": [
+      0,
+      1
+     ],
+     "radius": 1,
+     "spread": 0,
+     "visible": true,
+     "blend": "normal"
+    },
+    {
+     "type": "dropShadow",
+     "color": {
+      "r": 0,
+      "g": 0,
+      "b": 0,
+      "a": 0.12
+     },
+     "offset": [
+      0,
+      1
+     ],
+     "radius": 3,
+     "spread": 0,
+     "visible": true,
+     "blend": "normal"
+    }
+   ],
+   "description": "box-shadow: var(--mat-sys-level1)"
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "section",
+   "x": 0,
+   "y": 0,
+   "width": 1424,
+   "height": 280,
+   "name": "Color (mat-sys)",
+   "select": false
+  },
+  "as": "r27"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": {
+    "$ref": "r27"
+   },
+   "x": 40,
+   "y": 80,
+   "width": 200,
+   "height": 96,
+   "name": "mat-sys-primary",
+   "props": {
+    "fill": {
+     "$var": "color/mat-sys-primary"
+    },
+    "cornerRadius": 12,
+    "stroke": {
+     "$var": "color/mat-sys-outline-variant"
+    },
+    "strokeWeight": 1
+   },
+   "select": false
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": {
+    "$ref": "r27"
+   },
+   "x": 40,
+   "y": 184,
+   "text": "mat-sys-primary",
+   "props": {
+    "fill": {
+     "$var": "color/mat-sys-on-surface"
+    }
+   },
+   "select": false
+  },
+  "as": "r28"
+ },
+ {
+  "command": "style.apply",
+  "params": {
+   "ids": [
+    {
+     "$ref": "r28"
+    }
+   ],
+   "style": "mat-sys-label-medium"
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": {
+    "$ref": "r27"
+   },
+   "x": 264,
+   "y": 80,
+   "width": 200,
+   "height": 96,
+   "name": "mat-sys-surface",
+   "props": {
+    "fill": {
+     "$var": "color/mat-sys-surface"
+    },
+    "cornerRadius": 12,
+    "stroke": {
+     "$var": "color/mat-sys-outline-variant"
+    },
+    "strokeWeight": 1
+   },
+   "select": false
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": {
+    "$ref": "r27"
+   },
+   "x": 264,
+   "y": 184,
+   "text": "mat-sys-surface",
+   "props": {
+    "fill": {
+     "$var": "color/mat-sys-on-surface"
+    }
+   },
+   "select": false
+  },
+  "as": "r29"
+ },
+ {
+  "command": "style.apply",
+  "params": {
+   "ids": [
+    {
+     "$ref": "r29"
+    }
+   ],
+   "style": "mat-sys-label-medium"
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": {
+    "$ref": "r27"
+   },
+   "x": 488,
+   "y": 80,
+   "width": 200,
+   "height": 96,
+   "name": "mat-sys-on-surface",
+   "props": {
+    "fill": {
+     "$var": "color/mat-sys-on-surface"
+    },
+    "cornerRadius": 12,
+    "stroke": {
+     "$var": "color/mat-sys-outline-variant"
+    },
+    "strokeWeight": 1
+   },
+   "select": false
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": {
+    "$ref": "r27"
+   },
+   "x": 488,
+   "y": 184,
+   "text": "mat-sys-on-surface",
+   "props": {
+    "fill": {
+     "$var": "color/mat-sys-on-surface"
+    }
+   },
+   "select": false
+  },
+  "as": "r30"
+ },
+ {
+  "command": "style.apply",
+  "params": {
+   "ids": [
+    {
+     "$ref": "r30"
+    }
+   ],
+   "style": "mat-sys-label-medium"
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": {
+    "$ref": "r27"
+   },
+   "x": 712,
+   "y": 80,
+   "width": 200,
+   "height": 96,
+   "name": "mat-sys-outline-variant",
+   "props": {
+    "fill": {
+     "$var": "color/mat-sys-outline-variant"
+    },
+    "cornerRadius": 12,
+    "stroke": {
+     "$var": "color/mat-sys-outline-variant"
+    },
+    "strokeWeight": 1
+   },
+   "select": false
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": {
+    "$ref": "r27"
+   },
+   "x": 712,
+   "y": 184,
+   "text": "mat-sys-outline-variant",
+   "props": {
+    "fill": {
+     "$var": "color/mat-sys-on-surface"
+    }
+   },
+   "select": false
+  },
+  "as": "r31"
+ },
+ {
+  "command": "style.apply",
+  "params": {
+   "ids": [
+    {
+     "$ref": "r31"
+    }
+   ],
+   "style": "mat-sys-label-medium"
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "section",
+   "x": 0,
+   "y": 440,
+   "width": 1200,
+   "height": 268,
+   "name": "Typography (mat-sys)",
+   "select": false
+  },
+  "as": "r32"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": {
+    "$ref": "r32"
+   },
+   "x": 40,
+   "y": 80,
+   "text": "mat-sys-body-large · 16/24",
+   "props": {
+    "fill": {
+     "$var": "color/mat-sys-on-surface"
+    }
+   },
+   "select": false
+  },
+  "as": "r33"
+ },
+ {
+  "command": "style.apply",
+  "params": {
+   "ids": [
+    {
+     "$ref": "r33"
+    }
+   ],
+   "style": "mat-sys-body-large"
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": {
+    "$ref": "r32"
+   },
+   "x": 40,
+   "y": 128,
+   "text": "mat-sys-headline-medium · 28/36",
+   "props": {
+    "fill": {
+     "$var": "color/mat-sys-on-surface"
+    }
+   },
+   "select": false
+  },
+  "as": "r34"
+ },
+ {
+  "command": "style.apply",
+  "params": {
+   "ids": [
+    {
+     "$ref": "r34"
+    }
+   ],
+   "style": "mat-sys-headline-medium"
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": {
+    "$ref": "r32"
+   },
+   "x": 40,
+   "y": 188,
+   "text": "mat-sys-label-medium · 12/16",
+   "props": {
+    "fill": {
+     "$var": "color/mat-sys-on-surface"
+    }
+   },
+   "select": false
+  },
+  "as": "r35"
+ },
+ {
+  "command": "style.apply",
+  "params": {
+   "ids": [
+    {
+     "$ref": "r35"
+    }
+   ],
+   "style": "mat-sys-label-medium"
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "section",
+   "x": 0,
+   "y": 868,
+   "width": 632,
+   "height": 280,
+   "name": "Elevation (mat-sys)",
+   "select": false
+  },
+  "as": "r36"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": {
+    "$ref": "r36"
+   },
+   "x": 40,
+   "y": 80,
+   "width": 160,
+   "height": 120,
+   "name": "mat-sys-level0",
+   "props": {
+    "fill": {
+     "$var": "color/mat-sys-surface"
+    },
+    "cornerRadius": 12
+   },
+   "select": false
+  },
+  "as": "r37"
+ },
+ {
+  "command": "style.apply",
+  "params": {
+   "ids": [
+    {
+     "$ref": "r37"
+    }
+   ],
+   "style": "mat-sys-level0"
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": {
+    "$ref": "r36"
+   },
+   "x": 40,
+   "y": 212,
+   "text": "mat-sys-level0",
+   "props": {
+    "fill": {
+     "$var": "color/mat-sys-on-surface"
+    }
+   },
+   "select": false
+  },
+  "as": "r38"
+ },
+ {
+  "command": "style.apply",
+  "params": {
+   "ids": [
+    {
+     "$ref": "r38"
+    }
+   ],
+   "style": "mat-sys-label-medium"
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": {
+    "$ref": "r36"
+   },
+   "x": 224,
+   "y": 80,
+   "width": 160,
+   "height": 120,
+   "name": "mat-sys-level1",
+   "props": {
+    "fill": {
+     "$var": "color/mat-sys-surface"
+    },
+    "cornerRadius": 12
+   },
+   "select": false
+  },
+  "as": "r39"
+ },
+ {
+  "command": "style.apply",
+  "params": {
+   "ids": [
+    {
+     "$ref": "r39"
+    }
+   ],
+   "style": "mat-sys-level1"
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": {
+    "$ref": "r36"
+   },
+   "x": 224,
+   "y": 212,
+   "text": "mat-sys-level1",
+   "props": {
+    "fill": {
+     "$var": "color/mat-sys-on-surface"
+    }
+   },
+   "select": false
+  },
+  "as": "r40"
+ },
+ {
+  "command": "style.apply",
+  "params": {
+   "ids": [
+    {
+     "$ref": "r40"
+    }
+   ],
+   "style": "mat-sys-label-medium"
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": {
+    "$ref": "r36"
+   },
+   "x": 408,
+   "y": 80,
+   "width": 160,
+   "height": 120,
+   "name": "mat-sys-level2",
+   "props": {
+    "fill": {
+     "$var": "color/mat-sys-surface"
+    },
+    "cornerRadius": 12
+   },
+   "select": false
+  },
+  "as": "r41"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": {
+    "$ref": "r36"
+   },
+   "x": 408,
+   "y": 212,
+   "text": "mat-sys-level2",
+   "props": {
+    "fill": {
+     "$var": "color/mat-sys-on-surface"
+    }
+   },
+   "select": false
+  },
+  "as": "r42"
+ },
+ {
+  "command": "style.apply",
+  "params": {
+   "ids": [
+    {
+     "$ref": "r42"
+    }
+   ],
+   "style": "mat-sys-label-medium"
+  }
+ }
+]

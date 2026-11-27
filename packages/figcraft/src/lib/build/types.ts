@@ -2,6 +2,7 @@
 import type { DesignSystemAdapter, KitInfo, TokenBinder } from '../adapters/adapter';
 import type { CacheEntry, CaptureFile, CaptureIndex, CaptureRecord, ScreensOutput } from '../capture/cache-types';
 import type { OverridesCatalog, PrototypeCatalog, ScreensCatalog } from '../catalog/catalog';
+import type { ComposeSets } from '../capture/jobs';
 import type { SelectorClass } from '../capture/selector-classes';
 import type { FigcraftConfig, FigcraftMode } from '../config/config';
 import type { DesignChange } from '../changes/detect';
@@ -113,6 +114,8 @@ export interface BuildOptions {
   cli?: FigcraftCli;
   /** other libraries the design links, computed by the plugin from the project graph and `config.libraries` */
   linkedLibraries?: LinkedLibrary[];
+  /** (kit mode) compose.json `sets`; default: `config.compose` */
+  compose?: ComposeSets;
   /** (application mode) the catalogues of the project; default: `<project root>/figcraft/{screens,prototype,overrides}.json` */
   catalogs?: BuildCatalogs;
   /** carry the design changes made in the file (see the `fcGenerated` marker) over a rebuild instead of refusing it */
@@ -164,6 +167,8 @@ export interface BuildReport {
   prototype?: Record<string, unknown>;
   /** Migration annotations written (application mode) */
   annotations?: number;
+  /** composable sets drawn (kit mode) */
+  composed?: number;
   /** with `keepDesignChanges`: how many design changes were carried over and dropped */
   designChanges?: { kept: number; dropped: number };
   handPages?: CarryStats;
@@ -201,6 +206,25 @@ export interface KitLayer {
   refs: string[];
 }
 
+/** A composable set that was drawn (kit mode), for the composition contract. */
+export interface ComposedSet {
+  /** the project (library) the set was captured in */
+  project: BuildProject;
+  className: string;
+  /** `Compose/<key>` */
+  name: string;
+  prismKey: string;
+  /** the step name of the set (or of the single component) */
+  mainRef: string;
+  /** the values drawn per variant property */
+  variants: Record<string, string[]>;
+  text: string[];
+  boolean: string[];
+  slot: string[];
+  /** the entry of the class, for the import path */
+  entrySections: string[];
+}
+
 export interface BuildContext {
   readonly workspaceRoot: string;
   readonly config: FigcraftConfig;
@@ -209,11 +233,17 @@ export interface BuildContext {
   readonly adapter: DesignSystemAdapter;
   /** the kit's library name (its file name without the extension) */
   readonly kitName: string;
+  /** kit mode: the file is the kit, so its variables and styles are local (no `library.*` commands for them) */
+  readonly localKit: boolean;
   /** absolute */
   readonly kitFile: string;
   readonly linked: LinkedLibrary[];
   readonly kit: KitInfo;
   readonly composeSets: Record<string, ComposeSetInfo>;
+  /** (kit mode) compose.json `sets`, by key */
+  readonly composeSpec: ComposeSets;
+  /** (kit mode) the composable sets drawn so far, by compose.json key */
+  readonly composed: Map<string, ComposedSet>;
   readonly tokens: TokenBinder;
   readonly report: ReportState;
   readonly overrides: BuildOverrides;
@@ -245,6 +275,13 @@ export interface BuildContext {
   warn(message: string): void;
 }
 
+/** The nodes (by step name) a composable variant offers for each text property, boolean and slot. */
+export interface ComposeRegistry {
+  text: Record<string, string[]>;
+  bool: Record<string, string[]>;
+  slot: Record<string, string[]>;
+}
+
 /** Where slot content of Material containers goes: one section below a page's sections. */
 export interface HelperArea {
   parent(): StepRef;
@@ -267,6 +304,8 @@ export interface LayerCtx {
   outlets?: { ref: StepRef; scroll?: boolean }[];
   /** the children are placed by auto layout */
   flow?: boolean;
+  /** (kit mode) the properties of the composable set being drawn: the nodes that hold each text, optional part and slot */
+  compose?: ComposeRegistry;
 }
 
 /** An imported svg layer whose colours are bound once the node ids are known. */
@@ -309,6 +348,10 @@ export interface BuildMode {
   emitOverview(bc: BuildContext, s: BuildScript, pages: PageSpec[]): void;
   /** the content of one page; returns the number of classes drawn */
   emitPage(bc: BuildContext, s: BuildScript, page: PageSpec): number;
+  /** the order the pages are emitted in (indexes into `pages`); default: as listed. Kit mode emits Foundations last. */
+  emitOrder?(pages: PageSpec[]): number[];
+  /** after the design file was written (and published): e.g. the composition contract of a kit */
+  finish?(bc: BuildContext, file: string): void | Promise<void>;
   /** post processors of the mode, run after the built-in ones and before the ones of the options */
   postProcessors?(bc: BuildContext): PostProcessor[];
   /** pages the build does not generate: `keepIds` carries their content over from the previous file */

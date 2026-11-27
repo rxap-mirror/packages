@@ -4,7 +4,7 @@
 import * as path from 'node:path';
 import type { Rgba, Theme } from '../model/types';
 import { tokenCatalog } from '../tokens/token-catalog';
-import { COMP, hexa, SYS, TokenModel, type Expr, type Paint, type VarType } from '../tokens/token-model';
+import { COMP, hexa, SYS, TokenModel, type CompVariable, type Expr, type Paint, type SchemeVariable, type SysVariable, type VarType } from '../tokens/token-model';
 import type { TokenRole } from '../tokens/tokens';
 
 /** What the build reads from the kit (the library file the design links). */
@@ -33,6 +33,12 @@ export interface KitNode {
 export interface TokenBinder {
   /** the raw custom properties of the captured theme (light scheme) */
   readonly raw: Record<string, string>;
+  /** the variables of the system collection, from the captured theme (kit mode: the foundations) */
+  sysVariables(): SysVariable[];
+  /** the component variables registered while the captures were bound, in creation order */
+  readonly comp: ReadonlyMap<string, CompVariable>;
+  /** the CSS system colours seen in the captures (`color-scheme/canvas`), in the system collection */
+  readonly scheme: ReadonlyMap<string, SchemeVariable>;
   readonly stats: { bound: number; heuristic: number; raw: number; numeric: number; conflicts: string[] };
   color(decl: unknown, current: unknown, light: Rgba | null | undefined, dark: Rgba | null | undefined, role: TokenRole): Paint;
   number(decl: unknown, captured: number, type?: VarType): string | null;
@@ -74,6 +80,7 @@ export interface DesignSystemAdapter {
     bodyLarge: string;
     bodyMedium: string;
     bodySmall: string;
+    labelMedium: string;
   };
   /**
    * The kit sets whose parts the app lays out differently from the kit's example (width, label, prefix, our padding):
@@ -134,6 +141,7 @@ export const materialAdapter: DesignSystemAdapter = {
     bodyLarge: `${SYS}-body-large`,
     bodyMedium: `${SYS}-body-medium`,
     bodySmall: `${SYS}-body-small`,
+    labelMedium: `${SYS}-label-medium`,
   },
   geometrySets: new Set([
     // The kit's button keeps the 16px start padding of its icon when `showIcon` hides it (a property cannot change

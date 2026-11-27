@@ -16,7 +16,8 @@ export interface BoundPaint {
  * refer to them by name like local variables.
  */
 export function useVar(bc: BuildContext, s: Script, name: string): VarRef {
-  if (!bc.imported.has(name)) {
+  // In the kit itself the variables are local: nothing to import.
+  if (!bc.localKit && !bc.imported.has(name)) {
     bc.imported.add(name);
     s.add('library.importVariable', { library: bc.kitName, variable: name });
   }
@@ -26,7 +27,8 @@ export function useVar(bc: BuildContext, s: Script, name: string): VarRef {
 /** Styles are applied through the library every time; false when the kit has no such style. */
 export function applyStyle(bc: BuildContext, s: Script, ids: StepRef[], style: string): boolean {
   if (!bc.kit.styles.has(style)) return false;
-  s.add('library.applyStyle', { library: bc.kitName, style, ids });
+  if (bc.localKit) s.add('style.apply', { ids, style });
+  else s.add('library.applyStyle', { library: bc.kitName, style, ids });
   return true;
 }
 

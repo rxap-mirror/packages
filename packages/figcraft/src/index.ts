@@ -91,10 +91,13 @@ export * from './lib/build/modes/library-mode';
 export * from './lib/build/annotations';
 export * from './lib/build/build';
 export * from './lib/build/catalogs';
+export * from './lib/build/composition';
 export * from './lib/build/context';
 export * from './lib/build/design-changes';
 export * from './lib/build/edge';
 export * from './lib/build/emit-common';
+export * from './lib/build/emit-compose';
+export * from './lib/build/emit-foundations';
 export * from './lib/build/emit-kit';
 export * from './lib/build/emit-layer';
 export * from './lib/build/emit-overview';
@@ -112,6 +115,7 @@ export * from './lib/build/script';
 export * from './lib/build/svg';
 export * from './lib/build/tiers';
 export * from './lib/build/types';
+export * from './lib/build/update-test';
 // endregion
 
 // region adapters

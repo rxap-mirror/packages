@@ -72,6 +72,7 @@ function emitTextLayer(bc: BuildContext, s: BuildScript, layer: BuildLayer, pare
     { type: 'text', parent, x: layer.x, y: layer.y, text: layer['characters'], name: layer.name, props, select: false },
     ref,
   );
+  if (layer['prop'] && ctx.compose) (ctx.compose.text[layer['prop']] ??= []).push(ref);
   if (color.var && color.opacity < 0.999) s.add('fill.set', { ids: [{ $ref: ref }], index: 0, opacity: color.opacity });
   if (layer['placeholder']) return { $ref: ref };
   // Typography: the `font: var(--mat-sys-<role>)` shorthand becomes the kit's text style, component tokens become

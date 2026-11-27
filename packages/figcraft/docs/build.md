@@ -1,8 +1,7 @@
 # Build
 
 `buildProject` / `runBuild` (`src/lib/build/build.ts`) turn the capture cache into the design file (`figcraft.json#designFile`).
-Library and application mode are ported; kit mode is a typed stub (`KitMode`) that throws
-`not implemented yet (follow-up)`. Everything is exported from `@rxap/figcraft` except the test doubles
+All three modes are ported (library, application, kit). Everything is exported from `@rxap/figcraft` except the test doubles
 (`src/lib/build/testing.ts`).
 
 ```ts
@@ -126,6 +125,65 @@ the capture's `composition` option) and drawn as an instance of that library's s
 (`ComposeSetInfo.library`), the layers of the set (part geometry) are read from the library's file, and every linked
 library is added to the document (`library.add`).
 
+## Kit mode
+
+The design file that is the kit other files link (`figcraft.json#mode: "kit"`, `compose` required, `composition` the
+contract that is written). The file links nothing: its variables and styles are local (`BuildContext.localKit`: no
+`library.*` commands for them, `style.apply` instead of `library.applyStyle`, `variable.setMode`), the token model is not
+restricted to a kit, `composeSets` is empty (the old contract says nothing about the new build).
+
+* **Pages**: `Foundations` (`emitFoundations`), then the pages of the library mode (dividers by group, one page per library).
+  `BuildMode.emitOrder` makes the pages emit first and Foundations last, because the foundations create the component
+  tokens (`mat-components`) and CSS system colours (`color-scheme/...`) the other pages registered while binding colours; the
+  scripts still run in page order.
+* **Foundations**: collection `mat-sys` (Light/Dark) from the captured theme (`TokenBinder.sysVariables`), collection
+  `mat-components` (`comp`, aliases of the system tokens), text styles `mat-sys-<role>` bound to the type scale variables,
+  effect styles `mat-sys-level<n>`, and an overview of colours, type scale and elevations (`emit-foundations.ts`).
+* **Composable sets** (`emit-compose.ts`): the captures of showcase variants named `compose <key>: <property>=<value>, ...`
+  are not part of their class's component set; per compose.json key they make `Compose/<key>`: every variant is the captured
+  root element (`composeGeometry` lays them in a grid: first variant property across, the others down), a root that is the
+  slot gets an inner slot frame (`slotInRoot`), an unpainted root grows to the captured bounds (`fitToCapture`), marked texts
+  become text properties, optional parts boolean properties, projection areas slots (`LayerCtx.compose` registry); the
+  children of such a variant get constraints from the edges they sit at and the sizing the capture says. A key without
+  variant properties is a single main component. compose.json and the capture disagreeing (unknown value, property, a
+  declared text/boolean/slot not captured) fails the build with the key. The sets are drawn in a `Compose` section above the
+  component sets of the page.
+* **composition.json** (`composition.ts`, written by `KitMode.finish` after the file is published): see below.
+* **Publish** (`config.publish`) and `keepIds` as in the other modes, so files linking the kit keep working.
+
+`composition.json`, keyed by Angular selector (the compose.json key):
+
+```jsonc
+{
+  "_doc": "...how to map a rendered element...",
+  "library": { "name": "<docName>", "id": "<manifest id>", "version": 1 },
+  "sets": {
+    "button[matButton]": {
+      "component": "Compose/button[matButton]",   // name of the set in the library
+      "id": 17214,                                // node id of the set (or of the single component)
+      "type": "componentSet",                     // or "component"
+      "class": "MatButton",
+      "import": "@angular/material/button",       // <package name>[/<first section of the class>]
+      "root": "button[matButton]",                // compose.json root, default the key
+      "variants": { "appearance": { "default": "text", "options": ["text", "elevated"], "match": { "elevated": ".mat-mdc-raised-button" } } },
+      "text": { "label": { "selector": ".mdc-button__label", "default": "Label" } },
+      "placeholder": { },                         // only when compose.json has placeholder texts
+      "boolean": { "showIcon": { "selector": ":scope > mat-icon", "default": true } },
+      "slots": { "labelContent": { "selector": "..." } },
+      "open": true,                               // only for a set that needs an opened surface
+      "templates": { "<button matButton>": { "appearance": "text" } }
+    }
+  }
+}
+```
+
+`runUpdateTest(options)` (`update-test.ts`, the CLI's `figcraft update-test`) checks that files linking the kit keep working
+when it is rebuilt: it builds a small kit (`sample`) and a consumer file with an instance of every variant, text overrides,
+variable and style bindings and (with `composable`) text properties and slot content; rebuilds the kit in full over the same
+file, edits it like an upstream change (primary colour, one variant's text), publishes, accepts the update in the consumer
+and checks that nothing was lost. It needs `figcraft-cli`, works in `<cacheDir>/update-test/` and returns `{exitCode, failures,
+dir}` (`exitCode` 2 on a failed check). Without `projects` it takes the projects that have a capture in the cache.
+
 ## BuildOptions
 
 | option | meaning |
@@ -137,6 +195,7 @@ library is added to the document (`library.add`).
 | `keepScripts` | keep the page scripts in `<cacheDir>/scripts` (default cli only) |
 | `cli` | a `FigcraftCli`; default the real `figcraft-cli` |
 | `linkedLibraries` | `{name, file, composition?}[]` other libraries to link, computed by the plugin from the project graph and `config.libraries`; their composition contracts feed the instance geometry |
+| `compose` | (kit mode) compose.json `sets`; default `config.compose` |
 | `catalogs` | `{screens?, prototype?, overrides?, captured?}` (application mode); default: the files of the project |
 | `annotations` | write Migration annotations for accepted overrides (application mode); default `config.annotations` |
 | `keepDesignChanges` | carry the design changes made in the file over a rebuild instead of refusing it (every mode) |
@@ -205,6 +264,10 @@ Where the viewer copy fixed a bug that also affects library mode, the fix is tak
 * the `Library components` page is arranged (`arrangeLibraryPage`);
 * the overview text is parametrized (document name, library folder, tool, kit name); `(tools/figcraft)` became
   `(@rxap/figcraft)`;
+* kit mode: the composable sets are drawn in one `Compose` section per library page (the kit script had one per entry point),
+  the entry point of a class is the first section of its capture entry (there is no `entryPoint` / `Examples` kind in the
+  capture index, so no `Examples` section), the `_doc` text of composition.json names this package, and the kit's
+  per-auto-layout child sizing (`layoutSizingH` ...) applies only in kit mode and to composable variants;
 * edge cases (new): a generated Edge Cases page does not carry hand-drawn frames of the previous file, and a class with
   only edge variants is not moved off its tier page;
 * application mode: the overview text is parametrized (document name, kit) instead of naming the viewer and its tools;

@@ -5,7 +5,7 @@ import * as path from 'node:path';
 import * as fs from 'node:fs';
 import { resolveAdapter, type KitInfo } from '../adapters/adapter';
 import type { CacheEntry, CaptureFile, CaptureIndex, CaptureRecord } from '../capture/cache-types';
-import { cachePaths } from '../capture/jobs';
+import { cachePaths, type ComposeSets } from '../capture/jobs';
 import { selectorClasses as scanSelectorClasses, type SelectorClass } from '../capture/selector-classes';
 import { createFigcraftCli, probeFonts, type FigcraftCli } from '../io/figcraft-cli';
 import { readFigcraftDoc } from '../io/zip';
@@ -27,6 +27,8 @@ export interface ContextSeams {
   /** the capture index per project name; projects without one are not built */
   captures?: Record<string, CaptureIndex>;
   readCapture?: BuildContext['readCapture'];
+  /** compose.json `sets` */
+  compose?: ComposeSets;
   /** the layers of linked libraries by library name */
   libraryNodes?: Record<string, KitInfo['nodes']>;
   selectorClasses?: (project: BuildProject) => SelectorClass[];
@@ -45,6 +47,24 @@ export const newReport = (): ReportState => ({
   kitSets: {},
   tiers: {},
 });
+
+/** A set that has everything: in the kit itself every variable the captures bind to is created by the build. */
+class Everything extends Set<string> {
+  override has(): boolean {
+    return true;
+  }
+}
+
+/** The kit being built: all variables, the styles the foundations create (text styles `<sys>-<role>`, effects `<sys>-level<n>`). */
+function localKitInfo(theme: Theme, sys: string): KitInfo {
+  const styles = new Set<string>();
+  for (const k of Object.keys(theme.light.raw)) {
+    const role = new RegExp(`^--${sys}-((?:display|headline|title|body|label)-(?:large|medium|small))-size$`).exec(k)?.[1];
+    if (role) styles.add(`${sys}-${role}`);
+    if (new RegExp(`^--${sys}-level\\d$`).test(k)) styles.add(k.slice(2));
+  }
+  return { variables: new Everything(), styles, nodes: {} };
+}
 
 /** The variables, styles and layers of the kit file. */
 export function readKit(kitFile: string): KitInfo {
@@ -87,8 +107,9 @@ const gitIn = (cwd: string) => (args: string[]) => execFileSync('git', args, { c
 export function createBuildContext(options: BuildOptions, seams: ContextSeams = {}): BuildContext {
   const { workspaceRoot, config } = options;
   const adapter = resolveAdapter(config.adapter);
-  const kitFile = config.kit ? path.resolve(workspaceRoot, config.kit) : '';
-  if (!seams.kit && !kitFile) throw new BuildError('figcraft.json#kit is required to build: the design links the kit for its variables and styles');
+  const localKit = config.mode === 'kit';
+  const kitFile = config.kit && !localKit ? path.resolve(workspaceRoot, config.kit) : '';
+  if (!seams.kit && !kitFile && !localKit) throw new BuildError('figcraft.json#kit is required to build: the design links the kit for its variables and styles');
   const cacheRoot = path.resolve(workspaceRoot, config.cacheDir);
   const log = options.log ?? (() => undefined);
   const warn = options.warn ?? log;
@@ -103,8 +124,8 @@ export function createBuildContext(options: BuildOptions, seams: ContextSeams = 
   }
   if (!projects.length) throw new BuildError(`No capture in ${config.cacheDir}; run the capture first (figcraft capture).`);
 
-  const kit = seams.kit ?? readKit(kitFile);
   const theme = seams.theme ?? readJson<Theme>(cachePaths(workspaceRoot, config.cacheDir, projects[0].name).tokensFile);
+  const kit = localKit ? localKitInfo(theme, adapter.collections.sys) : (seams.kit ?? readKit(kitFile));
   const report = newReport();
   const tokens = adapter.createTokens({
     theme,
@@ -115,8 +136,9 @@ export function createBuildContext(options: BuildOptions, seams: ContextSeams = 
     },
   });
   const linked: LinkedLibrary[] = options.linkedLibraries ?? [];
-  const kitName = path.basename(kitFile || 'kit', '.figcraft');
-  const compositionFiles = [
+  const kitName = localKit ? config.docName : path.basename(kitFile || 'kit', '.figcraft');
+  // The kit writes its composition contract: the file of the previous build says nothing about this one.
+  const compositionFiles = localKit ? [] : [
     { file: config.composition ? path.resolve(workspaceRoot, config.composition) : '', library: kitName },
     ...linked.map((l) => ({ file: l.composition ?? '', library: l.name })),
   ].filter((c) => c.file);
@@ -135,10 +157,13 @@ export function createBuildContext(options: BuildOptions, seams: ContextSeams = 
     projects,
     adapter,
     kitName,
+    localKit,
     kitFile,
     linked,
     kit,
     composeSets: seams.composeSets ?? loadComposeSets(compositionFiles),
+    composeSpec: seams.compose ?? options.compose ?? readComposeSpec(workspaceRoot, config.compose),
+    composed: new Map(),
     tokens,
     report,
     overrides: options.overrides ?? { classes: {} },
@@ -168,6 +193,12 @@ export function createBuildContext(options: BuildOptions, seams: ContextSeams = 
     log,
     warn,
   };
+}
+
+/** `sets` of the compose.json of a kit; none for another mode. */
+function readComposeSpec(workspaceRoot: string, file: string | undefined): ComposeSets {
+  const abs = file ? path.resolve(workspaceRoot, file) : '';
+  return abs && fs.existsSync(abs) ? (readJson<{ sets?: ComposeSets }>(abs).sets ?? {}) : {};
 }
 
 function readCaptureIndex(workspaceRoot: string, cacheDir: string, project: string): CaptureIndex | undefined {

@@ -343,13 +343,30 @@ export function emitLayer(bc: BuildContext, s: BuildScript, layer: BuildLayer, p
   // A kit instance that must sit higher than its box (kitRoom) can only be moved by its position: its frame keeps
   // the browser's positions instead of auto layout (the same places; the serializer chose auto layout only where it
   // reproduces them).
+  if (ctx.compose) {
+    if (layer['slot']) (ctx.compose.slot[layer['slot']] ??= []).push(ref);
+    if (layer['bool']) (ctx.compose.bool[layer['bool']] ??= []).push(ref);
+  }
   const layout = layer['layout'] && !(layer.children ?? []).some((c) => c.type === 'instance' && kitRoom(bc, c) > 0.5);
   const inner: LayerCtx = {
     ...(opaque ? { ...ctx, backdrop: props['fill'] } : ctx),
     // Children of a frame with auto layout are placed by it, not by their position.
     flow: !!layout,
   };
-  for (const c of layer.children ?? []) emitLayer(bc, s, c, { $ref: ref }, inner);
+  const kids = (layer.children ?? []).map((c): [BuildLayer, StepRef | undefined] => [c, emitLayer(bc, s, c, { $ref: ref }, inner)]);
+  // Composable variants are resized where they are used: a child placed by position (no auto layout, or taken out of
+  // it) follows the edges it is attached to, so a wider form field stretches its outline and keeps its suffix at the right.
+  if (ctx.compose)
+    for (const [c, cref] of kids) {
+      if (!cref || (layer['layout'] && !c['layoutAbsolute'])) continue;
+      const constraints = {
+        horizontal: edges(c.x as number, c.width as number, layer.width as number, 'left', 'right', 'leftRight'),
+        // A text grows downwards when an instance wraps it (a form field's hint in a narrow column): attached to the
+        // bottom, a taller part would push its first line out of the part.
+        vertical: c.type === 'text' ? 'top' : edges(c.y as number, c.height as number, layer.height as number, 'top', 'bottom', 'topBottom'),
+      };
+      if (constraints.horizontal !== 'left' || constraints.vertical !== 'top') s.add('node.set', { ids: [cref], props: { constraints } });
+    }
   if (layout) {
     s.add('node.set', {
       ids: [{ $ref: ref }],
@@ -364,6 +381,36 @@ export function emitLayer(bc: BuildContext, s: BuildScript, layer: BuildLayer, p
         sizingV: layer['sizingV'],
       },
     });
+    // The kit and its composable variants: children that span the frame fill it, absolutely placed ones keep their place.
+    // DEVIATION: the kit script sized the children of every auto layout this way; the library and application pipelines
+    // never did, so it only applies in kit mode and to composable variants.
+    if (ctx.compose || bc.config.mode === 'kit')
+      for (const [c, cref] of kids) {
+        if (!cref) continue;
+        const p: Record<string, unknown> = {};
+        if (c['layoutSizingH']) p['sizingH'] = c['layoutSizingH'];
+        if (c.type === 'text' && c['layoutSizingH'] === 'fill') p['textAutoResize'] = 'height';
+        // A text in a row (a tab's label) grows with a longer override instead of wrapping at the example's width.
+        else if (c.type === 'text' && layer['layout'] === 'horizontal') p['textAutoResize'] = 'widthAndHeight';
+        if (c['layoutSizingV']) p['sizingV'] = c['layoutSizingV'];
+        if (c['layoutAbsolute']) Object.assign(p, { absolute: true, x: c.x, y: c.y });
+        if (Object.keys(p).length) s.add('node.set', { ids: [cref], props: p });
+      }
   }
   return { $ref: ref };
+}
+
+/**
+ * The constraint of a child along one axis, from where it sits in its parent: spanning it (within 2px of both edges, or
+ * wider) stretches with it, attached to the far edge only moves with that edge, else it stays at the start. A child in
+ * the far half that keeps the parent's padding from the far edge (an expansion panel's chevron, 24px in from the right)
+ * also belongs to that edge: left at the start, a wider panel leaves it in the middle.
+ */
+export function edges(pos: number, size: number, parentSize: number, start: string, end: string, both: string): string {
+  const atStart = pos <= 2;
+  const gapEnd = parentSize - (pos + size);
+  const atEnd = gapEnd <= 2 || (gapEnd <= 32 && pos > parentSize / 2);
+  if (atStart && atEnd) return both;
+  if (atEnd && !atStart) return end;
+  return start;
 }
