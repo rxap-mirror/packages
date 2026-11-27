@@ -1442,6 +1442,12 @@ importers:
         specifier: 2.9.1
         version: 2.9.1
 
+  packages/figcraft:
+    dependencies:
+      tslib:
+        specifier: 2.9.1
+        version: 2.9.1
+
   packages/fs:
     dependencies:
       tslib:
@@ -2032,6 +2038,12 @@ importers:
       colors:
         specifier: 1.4.0
         version: 1.4.0
+      tslib:
+        specifier: 2.9.1
+        version: 2.9.1
+
+  packages/plugin/figcraft:
+    dependencies:
       tslib:
         specifier: 2.9.1
         version: 2.9.1

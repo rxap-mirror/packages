@@ -74,6 +74,7 @@
       "@rxap/dialog": ["packages/angular/dialog/src/index.ts"],
       "@rxap/directives": ["packages/angular/directives/src/index.ts"],
       "@rxap/environment": ["packages/angular/environment/src/index.ts"],
+      "@rxap/figcraft": ["packages/figcraft/src/index.ts"],
       "@rxap/firebase": ["packages/angular/firebase/src/index.ts"],
       "@rxap/firebase/auth": ["packages/angular/firebase/auth/src/index.ts"],
       "@rxap/form-system": ["packages/angular/form-system/src/index.ts"],
@@ -226,6 +227,7 @@
       "@rxap/plugin-readme-generator": [
         "packages/plugin/readme-generator/src/index.ts"
       ],
+      "@rxap/plugin-figcraft": ["packages/plugin/figcraft/src/index.ts"],
       "@rxap/plugin-ng-prism": ["packages/plugin/ng-prism/src/index.ts"],
       "@rxap/plugin-typedoc": ["packages/plugin/typedoc/src/index.ts"],
       "@rxap/plugin-utilities": ["packages/plugin/utilities/src/index.ts"],

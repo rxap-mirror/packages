@@ -1,0 +1,45 @@
+{
+  "name": "figcraft",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "packages/figcraft/src",
+  "projectType": "library",
+  "release": {
+    "version": {
+      "manifestRootsToUpdate": ["dist/{projectRoot}"],
+      "currentVersionResolver": "git-tag",
+      "fallbackCurrentVersionResolver": "disk"
+    }
+  },
+  "tags": ["node", "packages", "scope:figcraft"],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/packages/figcraft",
+        "main": "packages/figcraft/src/index.ts",
+        "tsConfig": "packages/figcraft/tsconfig.lib.json",
+        "assets": [
+          "packages/figcraft/*.md",
+          {
+            "input": "./packages/figcraft/src",
+            "glob": "**/!(*.ts)",
+            "output": "./src"
+          },
+          {
+            "input": "./packages/figcraft/src",
+            "glob": "**/*.d.ts",
+            "output": "./src"
+          },
+          "packages/figcraft/schemas",
+          "packages/figcraft/docs"
+        ]
+      }
+    },
+    "nx-release-publish": {
+      "options": {
+        "packageRoot": "dist/{projectRoot}"
+      }
+    }
+  }
+}

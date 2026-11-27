@@ -1,0 +1,33 @@
+{
+  "name": "@rxap/figcraft",
+  "version": "0.0.1-dev.0",
+  "description": "Generates FigCraft design files from the ng-prism styleguides of Angular code (library, application and kit mode), verifies them against the rendered code and reports design changes back to the code. Core without Nx, ships the figcraft CLI.",
+  "license": "GPL-3.0-or-later",
+  "type": "commonjs",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "bin": {
+    "figcraft": "./src/bin/figcraft.js"
+  },
+  "dependencies": {
+    "tslib": "2.9.1"
+  },
+  "author": {
+    "name": "Merzough Münker",
+    "email": "mmuenker@digitaix.com"
+  },
+  "bugs": {
+    "url": "https://gitlab.com/rxap/packages/-/issues",
+    "email": "incoming+rxap-packages-14898188-issue-@incoming.gitlab.com"
+  },
+  "homepage": "https:/gitlab.com/rxap/packages/packages/figcraft",
+  "keywords": ["figcraft", "figma", "design", "ng-prism", "packages", "rxap"],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://gitlab.com/rxap/packages.git",
+    "directory": "packages/figcraft"
+  }
+}
