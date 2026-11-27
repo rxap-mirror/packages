@@ -1,0 +1,69 @@
+[
+  {
+    "command": "library.importVariable",
+    "params": {
+      "library": "kit",
+      "variable": "color/mat-sys-surface"
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "frame",
+      "parent": {
+        "$ref": "r0"
+      },
+      "x": 0,
+      "y": 0,
+      "width": 100,
+      "height": 40,
+      "name": "btn",
+      "props": {
+        "clip": true,
+        "cornerRadius": [
+          8,
+          8,
+          8,
+          8
+        ],
+        "fill": {
+          "$var": "color/mat-sys-surface"
+        }
+      },
+      "select": false
+    },
+    "as": "r1"
+  },
+  {
+    "command": "library.importVariable",
+    "params": {
+      "library": "kit",
+      "variable": "color/mat-sys-on-surface"
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "parent": {
+        "$ref": "r1"
+      },
+      "x": 10,
+      "y": 8,
+      "text": "Save",
+      "name": "label",
+      "props": {
+        "fontFamily": "Roboto",
+        "fontStyle": "Regular",
+        "fontSize": 14,
+        "letterSpacing": 0,
+        "textAlign": "left",
+        "fill": {
+          "$var": "color/mat-sys-on-surface"
+        }
+      },
+      "select": false
+    },
+    "as": "r2"
+  }
+]

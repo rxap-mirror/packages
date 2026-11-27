@@ -49,7 +49,20 @@ export * from './lib/capture/usage';
 // endregion
 
 // region build
+export * from './lib/build/context';
+export * from './lib/build/emit-common';
+export * from './lib/build/emit-kit';
+export * from './lib/build/emit-layer';
+export * from './lib/build/emit-text';
+export * from './lib/build/forge';
 export * from './lib/build/geometry';
 export * from './lib/build/naming';
+export * from './lib/build/roles';
+export * from './lib/build/script';
 export * from './lib/build/svg';
+export * from './lib/build/types';
+// endregion
+
+// region adapters
+export * from './lib/adapters/adapter';
 // endregion

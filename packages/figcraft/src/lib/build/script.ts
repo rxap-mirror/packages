@@ -1,0 +1,16 @@
+import { Script, type StepRef } from '../io/figcraft-cli';
+import type { HelperArea, PageSpec, SvgJob } from './types';
+
+/** A script of the build: the steps plus what the build remembers about the layers they create. */
+export class BuildScript extends Script {
+  /** imported svg layers, whose colours are bound after the node ids are known */
+  readonly svgs: SvgJob[] = [];
+  /** the kit components already imported in this script, by name */
+  readonly kitComponents = new Map<string, StepRef>();
+  /** the page the script draws */
+  page?: PageSpec;
+  /** helper components for slot content (set by the page that has them) */
+  helpers?: HelperArea;
+  /** per-mode data the follow-up modes keep next to the steps (screen frames, prototype links) */
+  readonly data: Record<string, unknown> = {};
+}

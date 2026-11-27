@@ -1,0 +1,69 @@
+{
+  "layer": {
+    "type": "frame",
+    "root": true,
+    "name": "variant=A, state=default",
+    "x": 0,
+    "y": 0,
+    "width": 60,
+    "height": 60,
+    "pluginData": {
+      "prismKey": "ui/Btn/0"
+    },
+    "description": "<x-btn></x-btn>",
+    "children": [
+      {
+        "type": "svg",
+        "fcId": "3",
+        "name": "icon",
+        "x": 4,
+        "y": 4,
+        "width": 16,
+        "height": 16,
+        "markup": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\"><path style=\"fill:#000\"/></svg>",
+        "opacity": 0.5
+      },
+      {
+        "type": "polygon",
+        "fcId": "4",
+        "name": "triangle",
+        "side": 0,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            10,
+            0
+          ],
+          [
+            5,
+            8
+          ]
+        ],
+        "x": 0,
+        "y": 0,
+        "color": {
+          "r": 255,
+          "g": 0,
+          "b": 0,
+          "a": 1
+        },
+        "opacity": 1
+      },
+      {
+        "type": "image",
+        "fcId": "5",
+        "name": "photo",
+        "file": "zz.png",
+        "x": 0,
+        "y": 30,
+        "width": 50,
+        "height": 20
+      }
+    ]
+  },
+  "decl": {},
+  "dark": {}
+}

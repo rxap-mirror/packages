@@ -1,0 +1,74 @@
+{
+  "layer": {
+    "type": "frame",
+    "fcId": "1",
+    "name": "btn",
+    "x": 0,
+    "y": 0,
+    "width": 100,
+    "height": 40,
+    "fill": {
+      "r": 255,
+      "g": 255,
+      "b": 255,
+      "a": 1
+    },
+    "radius": [
+      8,
+      8,
+      8,
+      8
+    ],
+    "clip": true,
+    "children": [
+      {
+        "type": "text",
+        "fcId": "2",
+        "name": "label",
+        "x": 10,
+        "y": 8,
+        "width": 80,
+        "height": 24,
+        "characters": "Save",
+        "fontFamily": "Roboto",
+        "fontStyle": "Regular",
+        "fontSize": 14,
+        "letterSpacing": 0,
+        "textAlign": "left",
+        "fontWeight": 400,
+        "color": {
+          "r": 0,
+          "g": 0,
+          "b": 0,
+          "a": 1
+        }
+      }
+    ]
+  },
+  "decl": {
+    "1": {
+      "background-color": "var(--mat-sys-surface)"
+    },
+    "2": {
+      "color": "var(--mat-sys-on-surface)"
+    }
+  },
+  "dark": {
+    "1": {
+      "fill": {
+        "r": 0,
+        "g": 0,
+        "b": 0,
+        "a": 1
+      }
+    },
+    "2": {
+      "text": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "a": 1
+      }
+    }
+  }
+}
