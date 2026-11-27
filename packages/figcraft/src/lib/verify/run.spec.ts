@@ -73,6 +73,13 @@ describe('runVerify', () => {
     expect(cli.calls).toHaveLength(0);
   });
 
+  it('accepts an overrides.json without accept, defaults or classes (the old format had only classes)', async () => {
+    const out = await runVerify(options({ overrides: { classes: {} } as never }));
+    expect(out.exitCode).toBe(0);
+    const only = await runVerify(options({ overrides: {} as never }));
+    expect(only.exitCode).toBe(0);
+  });
+
   it('exports the variants through the cli for light and dark, compares and writes the report', async () => {
     const cli = fakeCli(solid(20, 20, WHITE));
     const out = await runVerify(options({ cli }));

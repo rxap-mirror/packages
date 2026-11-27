@@ -97,7 +97,10 @@ export async function runVerify(options: RunVerifyOptions): Promise<RunVerifyOut
   const workspaceRoot = options.workspaceRoot ?? process.cwd();
   const rel = (p: string) => path.relative(workspaceRoot, p);
   const doc = options.doc ?? readFigcraftDoc<VerifyDoc>(options.file);
-  const thresholds = resolveThresholds(options.overrides, options.thresholds ?? DEFAULT_THRESHOLDS);
+  // the old overrides.json had only `classes`: a missing part is empty
+  const given: Partial<OverridesCatalog> = options.overrides ?? {};
+  const overrides: OverridesCatalog = { defaults: given.defaults ?? {}, classes: given.classes ?? {}, accept: given.accept ?? [] };
+  const thresholds = resolveThresholds(overrides, options.thresholds ?? DEFAULT_THRESHOLDS);
   const result: VerifyResult = { ...emptyResult(), file: rel(options.file) };
   const add = (findings: Finding[]) => result.findings.push(...findings);
 
@@ -106,7 +109,7 @@ export async function runVerify(options: RunVerifyOptions): Promise<RunVerifyOut
   if (checks.has('coverage') || checks.has('visual')) {
     const projects = options.projects.map((p) => ({ ...p, index: p.index ?? readIfExists<CoverageProject['index']>(path.join(options.cacheDir, p.name, 'index.json')) }));
     const tiers = options.tiers ?? readIfExists<{ tiers?: Record<string, string> }>(path.join(options.cacheDir, 'build-report.json'))?.tiers ?? {};
-    const coverage = checkCoverage({ doc, projects, overrides: options.overrides, tiers });
+    const coverage = checkCoverage({ doc, projects, overrides, tiers });
     result.counts = coverage.counts;
     visualItems = coverage.visualItems;
     if (checks.has('coverage')) {
@@ -165,7 +168,7 @@ export async function runVerify(options: RunVerifyOptions): Promise<RunVerifyOut
           overlay: it.overlay,
           diff,
           panels,
-          overrides: options.overrides,
+          overrides,
           thresholds,
           diffImage: rel(diffFile),
         });
