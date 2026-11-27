@@ -11,6 +11,7 @@ export interface WorkspacePackage {
   project: string;
   /** the project root, relative to the repository */
   root: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   manifest: Record<string, any>;
 }
 
@@ -60,6 +61,7 @@ export function e2eVersion(version: string, runId: string): string {
 }
 
 /** a dist manifest with its own version and every reference to a package of this run pinned to the run's version */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function rewriteManifest(manifest: Record<string, any>, versions: Map<string, string>): Record<string, any> {
   const m = JSON.parse(JSON.stringify(manifest));
   m.version = versions.get(m.name) ?? m.version;

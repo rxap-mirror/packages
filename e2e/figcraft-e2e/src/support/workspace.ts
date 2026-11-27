@@ -86,7 +86,11 @@ export class Workspace {
   ) {}
 
   private get opts(): RunOptions {
-    return { cwd: this.dir, env: consumerEnv(), logFile: path.join(this.dir, '..', `${this.name}.log`), timeoutMs: 15 * 60_000 };
+    // the Nx cache and workspace data of the scenario stay in the scenario: Nx would otherwise key them by a workspace id
+    // that equal fixtures share, so a task of one scenario could be a cache hit on the outputs of another one
+    const nxState = path.join(this.dir, '.nx');
+    const env = consumerEnv({ NX_CACHE_DIRECTORY: path.join(nxState, 'cache'), NX_WORKSPACE_DATA_DIRECTORY: path.join(nxState, 'workspace-data') });
+    return { cwd: this.dir, env, logFile: path.join(this.dir, '..', `${this.name}.log`), timeoutMs: 15 * 60_000 };
   }
 
   path(...parts: string[]): string {
@@ -101,6 +105,7 @@ export class Workspace {
     return fs.readFileSync(this.path(rel), 'utf8');
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   json<T = any>(rel: string): T {
     return JSON.parse(this.read(rel)) as T;
   }

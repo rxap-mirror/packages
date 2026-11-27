@@ -1,4 +1,3 @@
-/* eslint-disable */
 // The e2e layer is not part of the default `test` target: it builds and publishes packages and installs a
 // workspace per scenario, so it only runs through `nx run figcraft-e2e:e2e` (nx:run-commands, not @nx/jest:jest).
 module.exports = {

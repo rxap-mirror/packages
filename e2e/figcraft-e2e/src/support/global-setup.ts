@@ -26,7 +26,7 @@ export default async function globalSetup(): Promise<void> {
   try {
     step('start Verdaccio (storage tmp/figcraft-e2e/verdaccio, @rxap/* never proxied)');
     registry = await startRegistry();
-    (globalThis as any).__FIGCRAFT_E2E_REGISTRY__ = registry;
+    (globalThis as { __FIGCRAFT_E2E_REGISTRY__?: ChildProcess }).__FIGCRAFT_E2E_REGISTRY__ = registry;
 
     if (SKIP_PUBLISH) step('FIGCRAFT_E2E_SKIP_PUBLISH=1: reusing the packages already in the registry storage');
     else {

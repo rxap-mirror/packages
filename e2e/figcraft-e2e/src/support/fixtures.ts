@@ -10,6 +10,8 @@ export interface ComponentSpec {
   label: string;
   /** how the capture renders it: a pill button (default) or a card */
   look?: 'button' | 'card';
+  /** the rendered inner markup instead of the label (the application shell holds a `<router-outlet>`) */
+  html?: string;
 }
 
 export interface LibrarySpec {
@@ -33,7 +35,7 @@ export class ${c.className} {}
 /** The static styleguide: a manifest of the components and a page that renders `?capture=1&component=X&variant=N`. */
 export function prismSite(components: ComponentSpec[]): string {
   const manifest = components.map((c) => ({ className: c.className, title: c.className, parts: [], states: [], variants: [{ index: 0, name: 'Default' }] }));
-  const markup = Object.fromEntries(components.map((c) => [c.className, `<${c.selector}>${c.label}</${c.selector}>`]));
+  const markup = Object.fromEntries(components.map((c) => [c.className, `<${c.selector}>${c.html ?? c.label}</${c.selector}>`]));
   return `<!doctype html>
 <html><head><meta charset="utf-8">
 <style>
@@ -104,7 +106,7 @@ export interface ApplicationSpec {
 export function writeApplication(ws: Workspace, spec: ApplicationSpec): string {
   const root = `apps/${spec.name}`;
   const views: ComponentSpec[] = spec.routes.map((r) => ({ className: r.component, selector: r.selector, label: r.label, look: 'card' }));
-  const shell: ComponentSpec = { className: 'AppComponent', selector: 'app-root', label: 'Shell', look: 'card' };
+  const shell: ComponentSpec = { className: 'AppComponent', selector: 'app-root', label: 'Shell', look: 'card', html: '<div class="header">Header</div><router-outlet></router-outlet>' };
   ws.writeJson(`${root}/project.json`, {
     name: spec.name,
     projectType: 'application',
