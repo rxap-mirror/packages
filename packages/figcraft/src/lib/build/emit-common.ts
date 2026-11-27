@@ -64,4 +64,11 @@ export function parseExprSafe(v: unknown): Expr | null {
 
 /** The dark-scheme colours and declared tokens the capture recorded for a layer. */
 export const darkOf = (ctx: LayerCtx, fcId: string | undefined): DarkColors => ((fcId !== undefined && (ctx.dark?.[fcId] as DarkColors | undefined)) || {}) as DarkColors;
-export const declOf = (ctx: LayerCtx, fcId: string | undefined): Record<string, any> => ((fcId !== undefined && ctx.decl?.[fcId]) || {}) as Record<string, any>;
+/** The declared token chains of one element (`declared.ts`): CSS properties as strings, plus the fields of svg and text. */
+export interface DeclValues {
+  [property: string]: unknown;
+  svg?: (string | null)[];
+  svgColor?: string;
+  platformFont?: string;
+}
+export const declOf = (ctx: LayerCtx, fcId: string | undefined): DeclValues => ((fcId !== undefined && ctx.decl?.[fcId]) || {}) as DeclValues;

@@ -77,7 +77,10 @@ function emitTextLayer(bc: BuildContext, s: BuildScript, layer: BuildLayer, pare
   // Typography: the `font: var(--mat-sys-<role>)` shorthand becomes the kit's text style, component tokens become
   // bindings to the kit's variables.
   const tokens = bc.tokens;
-  const field = (p: string) => (decl[p] && !/^font:/.test(decl[p]) ? decl[p] : undefined);
+  const field = (p: string): string | undefined => {
+    const v = decl[p];
+    return typeof v === 'string' && v && !/^font:/.test(v) ? v : undefined;
+  };
   const role = tokens.fontRole(decl['font'] ?? decl['font-size']);
   const roleValue = (suffix: string) => (role ? tokens.evalNumber(parseExprSafe(`var(--${role}-${suffix})`)) : NaN);
   const roleSize = roleValue('size');

@@ -1,0 +1,138 @@
+# Build
+
+`buildProject` / `runBuild` (`src/lib/build/build.ts`) turn the capture cache into the design file (`figcraft.json#designFile`).
+Library mode is ported; application and kit mode are typed stubs (`ApplicationMode`, `KitMode`) that throw
+`not implemented yet (follow-up)`. Everything is exported from `@rxap/figcraft` except the test doubles
+(`src/lib/build/testing.ts`).
+
+```ts
+import { buildProject, runBuild, parseConfig } from '@rxap/figcraft';
+
+const result = await runBuild({
+  workspaceRoot,
+  config: parseConfig(readJson('libs/ui/figcraft/figcraft.json')),
+  projects: [{ name: 'ui', root: 'libs/ui', packageName: '@x/ui' }],
+});
+process.exitCode = result.exitCode; // 0, or 2 when the build failed (the message is in result.errors)
+```
+
+`buildProject` throws on anything that stops the build (no capture, no kit, a failing `figcraft-cli` step); `runBuild` is the
+same without throwing: the failure is the only entry of `errors` and `exitCode` is `2`. Nothing calls `process.exit`.
+
+## Pipeline
+
+1. **Context** (`createBuildContext`). Reads what the old `build.mjs` kept in module globals: the capture index of every
+   project that has one (`<cacheDir>/<project>/index.json`), the theme (`tokens.<first project>.json`), the kit
+   (`figcraft.json#kit`, unzipped: variable and style names, the layers), the composition contract of the kit and the linked
+   libraries, the font families FigCraft can lay text out with (`text.fonts`), the forge of the repository. Creates the
+   design-system adapter's token model (restricted to what the kit publishes), the report, the set of imported kit
+   variables and the references of the variant components.
+2. **Mode.** `modeFor(config.mode)` (or `options.mode`): `validate`, `pages`, `count` per page.
+3. **Scripts.** One `BuildScript` per page. The first one names the file, links the kit (`library.add`) and every
+   `linkedLibraries` entry, renames the first page and draws the overview; the others `page.add`. Pages with `select` get
+   `page.select` and the base mode of the system collection. Library pages are drawn by `mode.emitPage`.
+4. **Run.** Script *i* runs through `FigcraftCli.run` with `in` = the temporary file of the script before (none for the
+   first) and `out` = `<designFile>.tmp.figcraft`. The result of every named step gives the node id of `as`; the ids of the
+   imported svg layers and of the variant components are collected for the post processors.
+5. **Post processors** (`options.postProcessors`, after the built-in `bindSvgColors`).
+6. **`keepIds`** when the design file exists (and is larger than 4 KiB): carries the node, variable and style ids and the
+   published library of the previous file over, plus `mode.handPages(pages)` (pages the build does not generate).
+7. **`arrangeLibraryPage`**: FigCraft puts its copy of every imported kit component on the `Library components` page at
+   the place it has in the kit; the components are laid out in rows by name, 80 px apart.
+8. **Publish** (`config.publish`): `page.select 0`, `library.publish`; `no changes to publish` is not an error
+   (`result.published === 'unchanged'`).
+9. The temporary file replaces the design file; `build-report.json` is written to `<cacheDir>`.
+
+## Library mode
+
+Pages: `Overview`, the libraries without a group, then per group (sorted) a divider page named like the group
+(`- Material`) followed by the library pages (sorted by npm name). A library's group and page name are
+`BuildProject.group` / `pageName`; for a file with a single library `figcraft.json#group` / `#pageName` apply. Without a
+page name the page is named like the npm package.
+
+Each library page has one section per folder below `src/lib` (nested like the folders; classes directly in `src/lib` go
+into a section named like the library folder; a page whose classes all sit in folders gets them as top-level sections),
+one component set per drawn class named like its first Angular selector (`x (Class)` when that name is taken), a variant per
+capture (`variant=<name>, state=<state>`, plus `viewport=…` for sets with screen captures), the template as the variant's
+description, a dev resource linking the source in the forge, and a note section `Without a showcase` listing classes with
+a selector that were not drawn (and why: the skip reason, `showcase renders nothing`, `no @Showcase`).
+
+Colours, radii, type and elevation are bound to the kit's variables and styles wherever the declared CSS chain renders the
+captured value in light and dark (`TokenBinder`); other values stay literal and are listed per class in the report
+(`rawColors`).
+
+## BuildOptions
+
+| option | meaning |
+| --- | --- |
+| `workspaceRoot`, `config` | the workspace and the parsed `figcraft.json` |
+| `projects` | `{name, root, packageName, group?, pageName?}[]`: the libraries of the file (all libraries sharing the design file) |
+| `only` | build only these classes |
+| `output` | the file to write, default `config.designFile` |
+| `keepScripts` | keep the page scripts in `<cacheDir>/scripts` (default cli only) |
+| `cli` | a `FigcraftCli`; default the real `figcraft-cli` |
+| `linkedLibraries` | `{name, file, composition?}[]` other libraries to link, computed by the plugin from the project graph and `config.libraries`; their composition contracts feed the instance geometry |
+| `keepDesignChanges`, `annotations` | read by the application mode (follow-up) |
+| `overrides` | `{classes: {X: {skip: 'reason'}}}`: classes left out |
+| `forge` | `{kind: 'gitlab' | 'github' | 'none', baseUrl?, branch?}`; default from `git remote get-url origin`, branch from `origin/HEAD`, else `development` |
+| `overview` | `{generatedFrom?, tool?}` for the overview text |
+| `postProcessors` | `PostProcessor[]` |
+| `mode` | a `BuildMode`, instead of `modeFor(config.mode)` |
+| `log`, `warn` | progress and warnings |
+
+## Design-system adapter
+
+`DesignSystemAdapter` (`src/lib/adapters/adapter.ts`) is everything the build knows about the design system: the names of the
+kit's collections (`mat-sys`, `mat-components`), the base mode, the page chrome variables and text styles, the kit sets that
+take the geometry of the captured parts, and `createTokens` (the token model restricted to the kit). `materialAdapter` wraps
+`TokenModel` and `tokenCatalog`; `figcraft.json#adapter` picks it (`resolveAdapter`).
+
+## FigcraftCli
+
+`FigcraftCli.run(script, {in, out, label})` returns one `StepResult` per step (`as` and `id` filled in). The real one
+(`createFigcraftCli`, `defaultFigcraftCli`) runs `figcraft-cli run <script.json> [--in X] [--out Y]` and throws with the
+`"ok":false` lines. `FakeFigcraftCli` (`build/testing.ts`, not exported) records the scripts and fabricates ids; use it to
+test an orchestration without the binary.
+
+## The report
+
+`<cacheDir>/build-report.json` (`BuildReport`):
+
+| key | meaning |
+| --- | --- |
+| `rawColors` | per class, the colours of our own CSS that no token renders |
+| `svgs`, `images`, `gradients`, `layers` | counters |
+| `skipped` | `<Class>: <reason>` |
+| `fontFallbacks`, `missingFonts` | `<font> -> <platform font>` counts; families FigCraft cannot lay out |
+| `notInKit` | kit variables the capture binds to but the kit lacks |
+| `kitSets` | instances per kit set |
+| `tiers` | component to tier (application mode) |
+| `instances`, `missingSlots` | instances of kit sets; slots the kit variant does not have |
+| `screens`, `prototype`, `handPages` | application mode (follow-up); `handPages` is the `keepIds` result |
+| `tokens` | `{bound, heuristic, raw, numeric, conflicts}` of the token model |
+
+## Extension points (application and kit mode)
+
+* **`BuildMode`**: `validate`, `pages`, `count`, `emitOverview`, `emitPage`, `handPages`. A `PageSpec` has a `kind`
+  (`overview`, `library`, `divider`, `hand`, `tier`, `screens`), an optional `project`/`tier`, `select` and the `count`.
+  `kind` `hand`, `divider` and `overview` are not drawn by `emitPage`; hand pages are carried over by `keepIds`.
+  `emitPage(bc, s, project, {entries, missing, rootName})` draws any subset of a project's classes (a tier) and
+  `emitOverviewSection` draws an overview from `[style, text]` lines.
+* **`PostProcessor`** (`{name, run(context)}`), run after the scripts and before `keepIds`. The context has the document
+  (`file`), the `cli`, every page's `script`, step `results` and `ids` (node id by `as`), `svgs`, and `variantIds`
+  (`<Class>/<capture key>` to node id): `wirePrototype` and the `fcGenerated` marker belong here. `BuildScript.data` is a
+  free bag for what a mode keeps next to its steps (screen frames, prototype links).
+* **`LayerCtx`**: `helpers` (the slot-content section), `outlets`, `backdrop`, `flow`.
+* **`BuildContext.variantRefs`**: the variant component of every set, resolved to node ids in `PostProcessContext.variantIds`.
+
+## Deviations from the old pipeline
+
+Where the viewer copy fixed a bug that also affects library mode, the fix is taken (marked `// DEVIATION:` in the code):
+
+* variant rows are keyed by variant, viewport and label: a labelled capture (`<variant>@<viewport>:<label>`) no longer lands
+  on the unlabelled row; library captures have no viewport or label, so library layouts are unchanged;
+* the `Library components` page is arranged (`arrangeLibraryPage`);
+* the overview text is parametrized (document name, library folder, tool, kit name); `(tools/figcraft)` became
+  `(@rxap/figcraft)`;
+* the forge link supports GitLab, GitHub and none; the default branch can be configured;
+* publishing happens only when `config.publish` is set.

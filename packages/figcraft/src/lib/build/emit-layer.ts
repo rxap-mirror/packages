@@ -92,7 +92,7 @@ export function emitInstance(bc: BuildContext, s: BuildScript, layer: BuildLayer
     // A token override on the element (`card-overrides(elevated-container-color: …)`): the root paints another
     // colour than the kit's chain. Drawn as an override of the instance's fill, bound to the colour it renders.
     // A shorthand's declaration comes as `background: var(…)`.
-    const bg: string = (decl['background-color'] ?? '').replace(/^[\w-]+:\s*/, '');
+    const bg = String(decl['background-color'] ?? '').replace(/^[\w-]+:\s*/, '');
     // Only where it differs from what the kit's chain gives without the override.
     const def = /var\(--mat-/.test(bg) ? bc.tokens.evalColor(parseExprSafe(bg), 'light', null) : null;
     const f = layer['fill'];
