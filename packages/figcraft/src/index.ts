@@ -72,6 +72,7 @@ export * from './lib/capture/declared';
 export * from './lib/capture/images';
 export * from './lib/capture/jobs';
 export * from './lib/capture/playwright-types';
+export * from './lib/capture/references';
 export * from './lib/capture/selector-classes';
 export * from './lib/capture/serialize-dom-path';
 export * from './lib/capture/server';

@@ -55,6 +55,9 @@ export interface PwPage {
   request: { get(url: string, options?: { timeout?: number }): Promise<PwResponse> };
   context(): { newCDPSession(page: PwPage): Promise<PwCdpSession> };
   on(event: 'pageerror', handler: (error: Error) => void): void;
+  on(event: 'console', handler: (message: { type(): string; text(): string }) => void): void;
+  on(event: 'response', handler: (response: { url(): string; status(): number; headers(): Record<string, string> }) => void): void;
+  on(event: 'requestfailed', handler: (request: { url(): string; failure(): { errorText: string } | null }) => void): void;
   url(): string;
   isClosed(): boolean;
   close(): Promise<void>;

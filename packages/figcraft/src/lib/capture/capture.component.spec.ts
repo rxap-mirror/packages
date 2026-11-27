@@ -8,6 +8,7 @@ import { describeWithBrowser, launchTestBrowser } from './browser.test-support';
 import { captureMarker, captureUrl } from './jobs';
 import type { PwBrowser, PwPage } from './playwright-types';
 import { serveStatic, StaticServer } from './server';
+import { checkReferences, type ReferencesIndex } from '../verify/references';
 
 const PIXEL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
@@ -45,6 +46,8 @@ const PRISM_PAGE = `<!doctype html>
       ? '<demo-button>Save</demo-button><img alt="" width="4" height="4" src="${PIXEL}">'
       : '<demo-button>' + (state === '0' ? 'Disabled' : 'Save') + '</demo-button>';
     document.body.appendChild(wrap);
+    // what the references check reads: a console error, and a module the SPA fallback answers as text/html
+    if (cls === 'DemoButton' && variant === '0' && state === null) { console.error('boom'); fetch('/chunk.mjs'); }
   });
 </script></head><body></body></html>`;
 
@@ -198,6 +201,15 @@ export class View {}`,
     expect(tokens.dark.colors).toBeDefined();
     expect(fs.existsSync(path.join(work, 'tmp/cache/demo/DemoButton/0-s0.dark.png'))).toBe(true);
   }, 60000);
+
+  it('captureProject records what the page logged and requested in references.json (console errors, wrong MIME types)', () => {
+    const refs = JSON.parse(fs.readFileSync(path.join(work, 'tmp/cache/demo/references.json'), 'utf8')) as ReferencesIndex;
+    const mine = refs.captures.find((c) => c.key === 'demo/DemoButton/0');
+    expect(mine?.console).toContainEqual({ type: 'error', text: 'boom' });
+    expect(checkReferences({ captures: refs.captures }).map((f) => f.message)).toContainEqual(expect.stringContaining('wrong MIME type for http://127.0.0.1'));
+    // a clean capture has no entry
+    expect(refs.captures.find((c) => c.key === 'demo/DemoButton/1')).toBeUndefined();
+  });
 
   it('captureProject renders a screen chain into the outlet box of its layout and writes screens.json', async () => {
     const screens = JSON.parse(fs.readFileSync(path.join(work, 'tmp/cache/demo/screens.json'), 'utf8')) as ScreensOutput;

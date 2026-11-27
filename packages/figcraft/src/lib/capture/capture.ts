@@ -7,6 +7,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import type { FigcraftConfig } from '../config/config';
+import type { CaptureReferences, ReferencesIndex } from '../verify/references';
 import { readJson, writeJson } from '../util/fs';
 import type {
   CacheEntry,
@@ -41,6 +42,7 @@ import {
 import type { PwBrowser, PwPage, PwPageOptions, PwViewport } from './playwright-types';
 import { capturePagePath, serializeDomPath } from './serialize-dom-path';
 import { serveStatic, StaticServer } from './server';
+import { mergeReferences, recordReferences } from './references';
 import { sourceIndex } from './source-index';
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -554,6 +556,10 @@ export async function captureScreens(
   ctx: CaptureContext,
   only: ReadonlySet<string> | null = null,
   log: (message: string) => void = () => undefined,
+  /** collects what each capture requested and logged (`references.json`) */
+  references: CaptureReferences[] = [],
+  /** the project name: the first segment of the reference keys */
+  projectName = '',
 ): Promise<ScreenOutput[]> {
   const SCREENS = ctx.screens;
   const chains = SCREENS.screens.filter((sc) => !only || sc.chain.some((l) => only.has(l.class)));
@@ -570,6 +576,7 @@ export async function captureScreens(
     for (const [k, v] of Object.entries(JSON.parse(seed))) if (v !== null) localStorage.setItem(k, v as string);
   });
   page.on('pageerror', (e) => errors.push(`${page.url()}: ${e.message}`));
+  const recorder = recordReferences(page);
   const shared = new Map<string, string>(); // `${class}/${variant}@${vp}` -> layer tree JSON of the stored capture
   const out: ScreenOutput[] = [];
   let n = 0;
@@ -582,12 +589,16 @@ export async function captureScreens(
     fs.mkdirSync(path.dirname(base), { recursive: true });
     await page.setViewportSize({ width: vp.width, height: vp.height });
     n++;
+    recorder.reset();
     const res = await captureOne(page, ctx, {
       url,
       marker,
       outBase: base,
       selector: entry.selector,
       box: { ...box, vpName: vp.name, hide: SCREENS.hide?.[entry.className] ?? [] },
+    }).finally(() => {
+      const refs = recorder.take(`${projectName}/${entry.className}/${key}`);
+      if (refs) references.push(refs);
     });
     return { res, base };
   };
@@ -784,6 +795,7 @@ export async function captureProject(browser: PwBrowser, options: CaptureOptions
   }
   const server = await serveStatic(project.dist);
   const errors: string[] = [];
+  const references: CaptureReferences[] = [];
   try {
     const sources = sourceIndex(options.workspaceRoot, project);
 
@@ -810,17 +822,18 @@ export async function captureProject(browser: PwBrowser, options: CaptureOptions
         const pg = await browser.newPage(ctx.pageOptions);
         await pg.clock.setFixedTime(ctx.fixedTime);
         pg.on('pageerror', (e) => errors.push(`${pg.url()}: ${e.message}`));
-        return pg;
+        return { pg, recorder: recordReferences(pg) };
       };
-      let p = await newPage();
+      let { pg: p, recorder } = await newPage();
       for (let job: CaptureJob | undefined = jobs.shift(); job; job = jobs.shift()) {
-        if (p.isClosed()) p = await newPage();
+        if (p.isClosed()) ({ pg: p, recorder } = await newPage());
         const { entry, variant, state, open, compose } = job;
         // The opened surface is an extra state after the showcase's own ones (key `<v>-open`).
         const prismState = open ? undefined : state;
         const key = compose ? String(variant) : captureKey(variant, state, !!open);
         const base = captureBase(paths.outDir, entry.className, key);
         fs.mkdirSync(path.dirname(base), { recursive: true });
+        recorder.reset();
         try {
           const viewport = overrides.classes[entry.className]?.viewport ?? null;
           await p.setViewportSize(viewport ?? ctx.pageOptions.viewport ?? { width: 1280, height: 900 });
@@ -849,13 +862,17 @@ export async function captureProject(browser: PwBrowser, options: CaptureOptions
           errors.push(`${entry.className} ${key}: ${firstLine(e)}`);
           entry.captures.push({ key, variant, state: state ?? null, error: firstLine(e) });
         }
+        const refs = recorder.take(`${project.name}/${entry.className}/${key}`);
+        if (refs) references.push(refs);
         if (++done % 25 === 0) log(`${project.name}: ${done} captured`);
       }
       if (!p.isClosed()) await p.close();
     });
     await Promise.all(workers);
-    const screens = await captureScreens(browser, server, entries, paths.outDir, errors, ctx, only, log);
+    const screens = await captureScreens(browser, server, entries, paths.outDir, errors, ctx, only, log, references, project.name);
     if (ctx.screens.screens.length) writeJson(paths.screensFile, { screens });
+    // What the pages requested and logged, for the `references` check; a run limited with `only` keeps the rest.
+    writeJson(paths.referencesFile, mergeReferences(fs.existsSync(paths.referencesFile) ? readJson<ReferencesIndex>(paths.referencesFile) : undefined, references, only, project.name));
 
     mergePreviousIndex(entries, fs.existsSync(paths.indexFile) ? readJson<CaptureIndex>(paths.indexFile) : undefined, only);
     sortCaptures(entries);

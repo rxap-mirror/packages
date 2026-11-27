@@ -53,6 +53,15 @@ const EXPECTED: Record<string, [RegExp, string]> = {
 
 const extensionOf = (url: string): string | undefined => url.split(/[?#]/)[0].match(/\.([a-z0-9]+)$/i)?.[1].toLowerCase();
 
+/** What is wrong with one request: a missing asset or one served with the wrong MIME type; undefined when nothing is. */
+export function requestProblem(r: AssetRequest): string | undefined {
+  if (r.url.startsWith('data:')) return undefined;
+  if (r.failure || (r.status !== undefined && r.status >= 400)) return `missing asset ${r.url} (${r.failure ?? r.status})`;
+  const expected = EXPECTED[extensionOf(r.url) ?? ''];
+  if (expected && r.contentType && !expected[0].test(r.contentType.toLowerCase())) return `wrong MIME type for ${r.url}: ${r.contentType.split(';')[0].trim()}, expected ${expected[1]}`;
+  return undefined;
+}
+
 /**
  * Missing assets (a failed request or a status of 400 and up), assets served with the wrong MIME type (a `.mjs`
  * answered as `text/html` by a SPA fallback never executes), and console errors and uncaught exceptions the
@@ -69,14 +78,8 @@ export function checkReferences(index: ReferencesIndex, options: ReferencesOptio
       findings.push({ check: 'references', item: c.key, message });
     };
     for (const r of c.requests ?? []) {
-      if (r.url.startsWith('data:')) continue;
-      if (r.failure || (r.status !== undefined && r.status >= 400)) {
-        report(`missing asset ${r.url} (${r.failure ?? r.status})`);
-        continue;
-      }
-      const expected = EXPECTED[extensionOf(r.url) ?? ''];
-      if (expected && r.contentType && !expected[0].test(r.contentType.toLowerCase()))
-        report(`wrong MIME type for ${r.url}: ${r.contentType.split(';')[0].trim()}, expected ${expected[1]}`);
+      const problem = requestProblem(r);
+      if (problem) report(problem);
     }
     for (const m of c.console ?? []) if (m.type === 'error' && !ignored(m.text)) report(`console error: ${m.text}`);
     for (const e of c.pageErrors ?? []) if (!ignored(e)) report(`uncaught exception: ${e}`);

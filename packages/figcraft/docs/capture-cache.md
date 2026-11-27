@@ -14,6 +14,7 @@ shape below is exported as a TypeScript type from `@rxap/figcraft` (`cache-types
   <project>/
     index.json                       CaptureIndex
     screens.json                     ScreensOutput (only when screens were rendered)
+    references.json                  ReferencesIndex (what the pages requested and logged, see below)
     <Class>/<key>.json               CaptureFile
     <Class>/<key>.light.png          reference image, light scheme
     <Class>/<key>.dark.png           reference image, dark scheme
@@ -67,6 +68,21 @@ variant, then state (no state first). Classes the project's source does not decl
 shared prism host) are not listed.
 
 A run limited with `only` keeps the previous captures of the classes it did not capture again (`mergePreviousIndex`).
+
+## `references.json` (`ReferencesIndex`)
+
+While it renders, the capture listens to every page (`recordReferences`, `references.ts`) and writes what the `references`
+check of verify reads (docs/verify.md): per capture, keyed `<project>/<Class>/<key>`, the requests that failed or answered
+with a status of 400 and up or the wrong MIME type for their extension (a `.mjs` served as `text/html` by the SPA
+fallback), the console errors and warnings, and the uncaught exceptions. A capture without any of them has no entry. A run
+limited with `only` keeps the entries of the classes it did not capture again (`mergeReferences`).
+
+```jsonc
+{ "captures": [{ "key": "lib/BtnComponent/0",
+                 "requests": [{ "url": "http://127.0.0.1:4200/chunk.mjs", "status": 200, "contentType": "text/html" }],
+                 "console": [{ "type": "error", "text": "Failed to load resource" }],
+                 "pageErrors": ["TypeError: x is undefined"] }] }
+```
 
 ## `<Class>/<key>.json` (`CaptureFile`)
 

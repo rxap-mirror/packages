@@ -47,6 +47,7 @@ describe('cachePaths / captureBase', () => {
       cacheRoot: path.join('/w', 'tmp/cache'),
       outDir: path.join('/w', 'tmp/cache', 'ui'),
       indexFile: path.join('/w', 'tmp/cache', 'ui', 'index.json'),
+      referencesFile: path.join('/w', 'tmp/cache', 'ui', 'references.json'),
       screensFile: path.join('/w', 'tmp/cache', 'ui', 'screens.json'),
       tokensFile: path.join('/w', 'tmp/cache', 'tokens.ui.json'),
       imagesDir: path.join('/w', 'tmp/cache', 'images'),

@@ -97,6 +97,8 @@ export interface CachePaths {
   outDir: string;
   indexFile: string;
   screensFile: string;
+  /** `<cacheRoot>/<project>/references.json`: what the page requested and logged per capture (the references check) */
+  referencesFile: string;
   /** `<cacheRoot>/tokens.<project>.json` */
   tokensFile: string;
   /** shared by all projects: `<cacheRoot>/images/<sha1>.<ext>` */
@@ -111,6 +113,7 @@ export function cachePaths(workspaceRoot: string, cacheDir: string, project: str
     outDir,
     indexFile: path.join(outDir, 'index.json'),
     screensFile: path.join(outDir, 'screens.json'),
+    referencesFile: path.join(outDir, 'references.json'),
     tokensFile: path.join(cacheRoot, `tokens.${project}.json`),
     imagesDir: path.join(cacheRoot, 'images'),
   };
