@@ -1,0 +1,280 @@
+{
+ "project": "viewer",
+ "packageName": "viewer",
+ "root": "apps/viewer",
+ "capturedAt": "x",
+ "entries": [
+  {
+   "className": "AppComponent",
+   "title": "AppComponent",
+   "kind": "component",
+   "selector": "ed-root",
+   "source": "apps/viewer/src/app/app.component.ts",
+   "sections": [],
+   "description": "",
+   "parts": [],
+   "states": [],
+   "variants": [
+    {
+     "index": 0,
+     "name": "Default",
+     "description": null,
+     "template": "<ed-root></ed-root>",
+     "inputs": null
+    }
+   ],
+   "captures": [
+    {
+     "key": "0",
+     "variant": 0,
+     "state": null,
+     "width": 800,
+     "height": 600
+    },
+    {
+     "key": "0@wide",
+     "variant": 0,
+     "state": null,
+     "width": 1000,
+     "height": 600,
+     "viewport": "wide",
+     "outlets": [
+      {
+       "x": 0,
+       "y": 60,
+       "width": 1000,
+       "height": 540,
+       "scroll": true
+      }
+     ],
+     "outletFor": "HomeComponent"
+    },
+    {
+     "key": "0@narrow",
+     "variant": 0,
+     "state": null,
+     "width": 400,
+     "height": 800,
+     "viewport": "narrow",
+     "outlets": [
+      {
+       "x": 0,
+       "y": 60,
+       "width": 400,
+       "height": 740,
+       "scroll": true
+      }
+     ],
+     "outletFor": "HomeComponent"
+    },
+    {
+     "key": "0@wide:about",
+     "variant": 0,
+     "state": null,
+     "width": 1000,
+     "height": 600,
+     "viewport": "wide",
+     "outlets": [
+      {
+       "x": 0,
+       "y": 60,
+       "width": 1000,
+       "height": 540,
+       "scroll": true
+      }
+     ],
+     "outletFor": "AboutComponent"
+    }
+   ]
+  },
+  {
+   "className": "HomeComponent",
+   "title": "HomeComponent",
+   "kind": "component",
+   "selector": "ed-home",
+   "source": "apps/viewer/src/app/home/home.component.ts",
+   "sections": [
+    "home"
+   ],
+   "description": "",
+   "parts": [],
+   "states": [],
+   "variants": [
+    {
+     "index": 0,
+     "name": "Default",
+     "description": null,
+     "template": "<ed-home></ed-home>",
+     "inputs": null
+    }
+   ],
+   "captures": [
+    {
+     "key": "0",
+     "variant": 0,
+     "state": null,
+     "width": 400,
+     "height": 200
+    },
+    {
+     "key": "0@wide",
+     "variant": 0,
+     "state": null,
+     "width": 1000,
+     "height": 300,
+     "viewport": "wide"
+    },
+    {
+     "key": "0@narrow",
+     "variant": 0,
+     "state": null,
+     "width": 400,
+     "height": 300,
+     "viewport": "narrow"
+    }
+   ]
+  },
+  {
+   "className": "AboutComponent",
+   "title": "AboutComponent",
+   "kind": "component",
+   "selector": "ed-about",
+   "source": "apps/viewer/src/app/about/about.component.ts",
+   "sections": [
+    "about"
+   ],
+   "description": "",
+   "parts": [],
+   "states": [],
+   "variants": [
+    {
+     "index": 0,
+     "name": "Default",
+     "description": null,
+     "template": "<ed-about></ed-about>",
+     "inputs": null
+    }
+   ],
+   "captures": [
+    {
+     "key": "0",
+     "variant": 0,
+     "state": null,
+     "width": 400,
+     "height": 100
+    },
+    {
+     "key": "0@wide",
+     "variant": 0,
+     "state": null,
+     "width": 1000,
+     "height": 300,
+     "viewport": "wide"
+    }
+   ]
+  },
+  {
+   "className": "ConfirmDialogComponent",
+   "title": "ConfirmDialogComponent",
+   "kind": "component",
+   "selector": "ed-confirm",
+   "source": "apps/viewer/src/app/dialogs/confirm-dialog.component.ts",
+   "sections": [
+    "dialogs"
+   ],
+   "description": "",
+   "parts": [],
+   "states": [],
+   "variants": [
+    {
+     "index": 0,
+     "name": "Default",
+     "description": null,
+     "template": "<ed-confirm></ed-confirm>",
+     "inputs": null
+    }
+   ],
+   "captures": [
+    {
+     "key": "0",
+     "variant": 0,
+     "state": null,
+     "width": 300,
+     "height": 160,
+     "overlay": true
+    },
+    {
+     "key": "0@wide",
+     "variant": 0,
+     "state": null,
+     "width": 1000,
+     "height": 600,
+     "viewport": "wide",
+     "overlay": true
+    }
+   ]
+  },
+  {
+   "className": "CardComponent",
+   "title": "CardComponent",
+   "kind": "component",
+   "selector": "ed-card",
+   "source": "apps/viewer/src/app/ui/card.component.ts",
+   "sections": [
+    "ui"
+   ],
+   "description": "",
+   "parts": [],
+   "states": [],
+   "variants": [
+    {
+     "index": 0,
+     "name": "Default",
+     "description": null,
+     "template": "<ed-card></ed-card>",
+     "inputs": null
+    }
+   ],
+   "captures": [
+    {
+     "key": "0",
+     "variant": 0,
+     "state": null,
+     "width": 200,
+     "height": 80
+    }
+   ]
+  },
+  {
+   "className": "ListComponent",
+   "title": "ListComponent",
+   "kind": "component",
+   "selector": "ed-list",
+   "source": "apps/viewer/src/app/ui/list.component.ts",
+   "sections": [
+    "ui"
+   ],
+   "description": "",
+   "parts": [],
+   "states": [],
+   "variants": [
+    {
+     "index": 0,
+     "name": "Default",
+     "description": null,
+     "template": "<ed-list></ed-list>",
+     "inputs": null
+    }
+   ],
+   "captures": [
+    {
+     "key": "0",
+     "variant": 0,
+     "state": null,
+     "width": 220,
+     "height": 200
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,2 @@
+@Component({ selector: 'ed-about', template: `<button>Back</button>` })
+export class AboutComponent {}

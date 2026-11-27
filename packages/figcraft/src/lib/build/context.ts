@@ -27,6 +27,8 @@ export interface ContextSeams {
   /** the capture index per project name; projects without one are not built */
   captures?: Record<string, CaptureIndex>;
   readCapture?: BuildContext['readCapture'];
+  /** the layers of linked libraries by library name */
+  libraryNodes?: Record<string, KitInfo['nodes']>;
   selectorClasses?: (project: BuildProject) => SelectorClass[];
 }
 
@@ -55,9 +57,12 @@ export function readKit(kitFile: string): KitInfo {
 }
 
 /** The composable sets of the composition contracts (`sets`): the kit's, then the linked libraries'. */
-export function loadComposeSets(files: string[]): Record<string, ComposeSetInfo> {
+export function loadComposeSets(files: { file: string; library: string }[]): Record<string, ComposeSetInfo> {
   const out: Record<string, ComposeSetInfo> = {};
-  for (const f of files) if (fs.existsSync(f)) Object.assign(out, readJson<{ sets?: Record<string, ComposeSetInfo> }>(f).sets ?? {});
+  for (const { file, library } of files) {
+    if (!fs.existsSync(file)) continue;
+    for (const [selector, set] of Object.entries(readJson<{ sets?: Record<string, ComposeSetInfo> }>(file).sets ?? {})) out[selector] = { ...set, library: set.library ?? library };
+  }
   return out;
 }
 
@@ -110,7 +115,12 @@ export function createBuildContext(options: BuildOptions, seams: ContextSeams = 
     },
   });
   const linked: LinkedLibrary[] = options.linkedLibraries ?? [];
-  const compositionFiles = [config.composition ? path.resolve(workspaceRoot, config.composition) : '', ...linked.map((l) => l.composition ?? '')].filter(Boolean);
+  const kitName = path.basename(kitFile || 'kit', '.figcraft');
+  const compositionFiles = [
+    { file: config.composition ? path.resolve(workspaceRoot, config.composition) : '', library: kitName },
+    ...linked.map((l) => ({ file: l.composition ?? '', library: l.name })),
+  ].filter((c) => c.file);
+  const libraryNodes = new Map<string, KitInfo['nodes'] | undefined>(Object.entries(seams.libraryNodes ?? {}));
   const fcCache = new Map<string, string | null>();
   const matcher = seams.fontMatch ?? fontconfig;
   const fontMatch = (family: string): string | null => {
@@ -124,7 +134,7 @@ export function createBuildContext(options: BuildOptions, seams: ContextSeams = 
     options,
     projects,
     adapter,
-    kitName: path.basename(kitFile || 'kit', '.figcraft'),
+    kitName,
     kitFile,
     linked,
     kit,
@@ -141,6 +151,14 @@ export function createBuildContext(options: BuildOptions, seams: ContextSeams = 
     forge: seams.forge !== undefined ? seams.forge : detectForge(options.forge, gitIn(workspaceRoot)),
     imported: new Set(),
     variantRefs: new Map<string, { script: BuildScript; ref: string }>(),
+    variantIds: new Map(),
+    libraryNodes(library: string) {
+      if (!libraryNodes.has(library)) {
+        const l = linked.find((x) => x.name === library);
+        libraryNodes.set(library, l && fs.existsSync(l.file) ? readKit(l.file).nodes : undefined);
+      }
+      return libraryNodes.get(library);
+    },
     kitVariantLayers: new Map<string, KitLayer[] | null>(),
     readCapture:
       seams.readCapture ??

@@ -16,7 +16,7 @@ export function kitLayers(bc: BuildContext, component: string, variants: Record<
   if (!set) return null;
   const key = `${component}|${JSON.stringify(variants ?? {})}`;
   if (bc.kitVariantLayers.has(key)) return bc.kitVariantLayers.get(key) ?? null;
-  const nodes = bc.kit.nodes;
+  const nodes = (set.library && set.library !== bc.kitName ? bc.libraryNodes(set.library) : undefined) ?? bc.kit.nodes;
   let root: KitNode | undefined = nodes[set.id];
   if (root?.type === 'component_set' || root?.type === 'componentSet' || set.type === 'componentSet') {
     const want = Object.keys(set.variants ?? {})

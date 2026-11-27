@@ -85,7 +85,10 @@ describe('the context reads the cache', () => {
     const b = path.join(dir, 'b.json');
     fs.writeFileSync(a, JSON.stringify({ sets: { 'Compose/x': { component: 'Compose/x', id: '1' }, 'Compose/y': { component: 'Compose/y', id: '2' } } }));
     fs.writeFileSync(b, JSON.stringify({ sets: { 'Compose/x': { component: 'Compose/x', id: '9' } } }));
-    expect(loadComposeSets([a, path.join(dir, 'missing.json'), b])).toEqual({ 'Compose/x': { component: 'Compose/x', id: '9' }, 'Compose/y': { component: 'Compose/y', id: '2' } });
+    expect(loadComposeSets([{ file: a, library: 'kit' }, { file: path.join(dir, 'missing.json'), library: 'x' }, { file: b, library: 'other' }])).toEqual({
+      'Compose/x': { component: 'Compose/x', id: '9', library: 'other' },
+      'Compose/y': { component: 'Compose/y', id: '2', library: 'kit' },
+    });
   });
 });
 

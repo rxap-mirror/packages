@@ -28,6 +28,17 @@ describe('kitLayers', () => {
     ]);
   });
 
+  it('reads the layers of a set of a linked library from that library', () => {
+    const bc = testContext({
+      composeSets: { 'Compose/x': { component: 'Compose/x', id: '7', library: 'ui-lib' } },
+    });
+    Object.assign(bc, { libraryNodes: (l: string) => (l === 'ui-lib' ? { '7': node({ id: '7', name: 'x', children: ['8'] }), '8': node({ id: '8', name: 'part' }) } : undefined) });
+    expect(kitLayers(bc, 'Compose/x', {})?.map((l) => [l.id, l.name])).toEqual([
+      ['7', ':root'],
+      ['8', 'part'],
+    ]);
+  });
+
   it('is null for a component the composition does not know', () => {
     expect(kitLayers(kitWith(), 'Compose/other', {})).toBeNull();
   });

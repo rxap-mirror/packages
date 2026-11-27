@@ -1,0 +1,182 @@
+[
+ {
+  "command": "page.select",
+  "params": {
+   "index": 9
+  }
+ },
+ {
+  "command": "proto.flow.add",
+  "params": {
+   "start": 117,
+   "name": "Main 1000"
+  }
+ },
+ {
+  "command": "proto.flow.add",
+  "params": {
+   "start": 132,
+   "name": "Main 400"
+  }
+ },
+ {
+  "command": "proto.interaction.add",
+  "params": {
+   "id": 126,
+   "trigger": {
+    "type": "onClick"
+   },
+   "action": {
+    "type": "navigate",
+    "dest": 147
+   },
+   "transition": {
+    "type": "instant"
+   }
+  }
+ },
+ {
+  "command": "proto.interaction.add",
+  "params": {
+   "id": 154,
+   "trigger": {
+    "type": "onClick"
+   },
+   "action": {
+    "type": "back"
+   }
+  }
+ },
+ {
+  "command": "proto.interaction.add",
+  "params": {
+   "id": 124,
+   "trigger": {
+    "type": "onClick"
+   },
+   "action": {
+    "type": "navigate",
+    "dest": 157
+   },
+   "transition": {
+    "type": "instant"
+   }
+  }
+ },
+ {
+  "command": "proto.interaction.add",
+  "params": {
+   "id": 162,
+   "trigger": {
+    "type": "onClick"
+   },
+   "action": {
+    "type": "navigate",
+    "dest": 117
+   },
+   "transition": {
+    "type": "instant"
+   }
+  }
+ },
+ {
+  "command": "proto.interaction.add",
+  "params": {
+   "id": 128,
+   "trigger": {
+    "type": "onClick"
+   },
+   "action": {
+    "type": "openUrl",
+    "url": "https://x.test"
+   }
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "ids": [
+    130
+   ],
+   "props": {
+    "pluginData": {
+     "stay": "outside: a download"
+    }
+   }
+  }
+ },
+ {
+  "command": "proto.interaction.add",
+  "params": {
+   "id": 130,
+   "trigger": {
+    "type": "onClick"
+   },
+   "action": {
+    "type": "navigate",
+    "dest": 117
+   },
+   "transition": {
+    "type": "instant"
+   }
+  }
+ },
+ {
+  "command": "proto.interaction.add",
+  "params": {
+   "id": 139,
+   "trigger": {
+    "type": "onClick"
+   },
+   "action": {
+    "type": "navigate",
+    "dest": 178
+   },
+   "transition": {
+    "type": "instant"
+   }
+  }
+ },
+ {
+  "command": "proto.interaction.add",
+  "params": {
+   "id": 143,
+   "trigger": {
+    "type": "onClick"
+   },
+   "action": {
+    "type": "openUrl",
+    "url": "https://x.test"
+   }
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "ids": [
+    145
+   ],
+   "props": {
+    "pluginData": {
+     "stay": "outside: a download"
+    }
+   }
+  }
+ },
+ {
+  "command": "proto.interaction.add",
+  "params": {
+   "id": 145,
+   "trigger": {
+    "type": "onClick"
+   },
+   "action": {
+    "type": "navigate",
+    "dest": 132
+   },
+   "transition": {
+    "type": "instant"
+   }
+  }
+ }
+]

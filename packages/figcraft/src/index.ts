@@ -46,6 +46,12 @@ export * from './lib/ids/keep-ids';
 
 // region config
 export * from './lib/config/config';
+export * from './lib/config/load-project';
+// endregion
+
+// region cli
+export * from './lib/cli/cli';
+export * from './lib/cli/default-deps';
 // endregion
 
 // region changes
@@ -83,12 +89,14 @@ export * from './lib/build/modes/library-mode';
 
 // region build
 export * from './lib/build/build';
+export * from './lib/build/catalogs';
 export * from './lib/build/context';
 export * from './lib/build/emit-common';
 export * from './lib/build/emit-kit';
 export * from './lib/build/emit-layer';
 export * from './lib/build/emit-overview';
 export * from './lib/build/emit-page';
+export * from './lib/build/emit-screens';
 export * from './lib/build/emit-set';
 export * from './lib/build/emit-text';
 export * from './lib/build/forge';
@@ -98,6 +106,7 @@ export * from './lib/build/post-process';
 export * from './lib/build/roles';
 export * from './lib/build/script';
 export * from './lib/build/svg';
+export * from './lib/build/tiers';
 export * from './lib/build/types';
 // endregion
 

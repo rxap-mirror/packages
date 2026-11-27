@@ -25,14 +25,17 @@ export async function buildProject(options: BuildOptions): Promise<BuildResult> 
 
   const pages = mode.pages(bc);
   for (const page of pages) page.count = mode.count(bc, page);
-  const scripts = pages.map((page, index) => buildScript(bc, mode, pages, page, index));
 
   fs.mkdirSync(path.dirname(tmp), { recursive: true });
   fs.rmSync(tmp, { force: true });
   const results: PageResult[] = [];
   const svgs: PostProcessContext['svgs'] = [];
-  const variantIds: PostProcessContext['variantIds'] = new Map();
-  for (const [i, s] of scripts.entries()) {
+  const variantIds = bc.variantIds;
+  const scripts: BuildScript[] = [];
+  for (const [i, page] of pages.entries()) {
+    // A page is emitted when the pages before it ran: the Screens page instances their variants by node id.
+    const s = buildScript(bc, mode, pages, page, i);
+    scripts.push(s);
     const stepResults = await cli.run(s.steps, { in: i ? tmp : undefined, out: tmp, label: s.label });
     const ids = new Map<string, string | number | undefined>();
     for (const r of stepResults) if (r.as) ids.set(r.as, r.id);

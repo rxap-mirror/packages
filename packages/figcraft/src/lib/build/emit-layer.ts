@@ -19,7 +19,9 @@ function kitComponent(bc: BuildContext, s: BuildScript, name: string): StepRef {
   let c = s.kitComponents.get(name);
   if (!c) {
     const ref = s.ref();
-    s.add('library.import', { library: bc.kitName, component: name }, ref);
+    // The component lives in the kit or in a linked library (its composition says which).
+    const library = Object.values(bc.composeSets).find((c) => c.component === name)?.library ?? bc.kitName;
+    s.add('library.import', { library, component: name }, ref);
     c = { $ref: ref, field: 'component' };
     s.kitComponents.set(name, c);
   }

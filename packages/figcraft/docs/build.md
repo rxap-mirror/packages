@@ -1,7 +1,7 @@
 # Build
 
 `buildProject` / `runBuild` (`src/lib/build/build.ts`) turn the capture cache into the design file (`figcraft.json#designFile`).
-Library mode is ported; application and kit mode are typed stubs (`ApplicationMode`, `KitMode`) that throw
+Library and application mode are ported; kit mode is a typed stub (`KitMode`) that throws
 `not implemented yet (follow-up)`. Everything is exported from `@rxap/figcraft` except the test doubles
 (`src/lib/build/testing.ts`).
 
@@ -61,6 +61,36 @@ Colours, radii, type and elevation are bound to the kit's variables and styles w
 captured value in light and dark (`TokenBinder`); other values stay literal and are listed per class in the report
 (`rawColors`).
 
+## Application mode
+
+One file for an Angular application (`figcraft.json#mode: "application"`, the first project of `projects`). Pages, in order:
+`Foundations` (the overview), `Third-party` (hand), `Components`, `Patterns`, `---`, `Layouts`, `Views`, `Overlays`, `- - -`,
+`Screens`, `Edge Cases` (hand). Hand pages are every page that is not a tier page, `Screens`, `Foundations` or a separator:
+the build creates them empty and `keepIds` carries their content over.
+
+**Tiers** (`resolveTiers`, `tiers.ts`; the decision per selector is `report.tiers`): a `<router-outlet>` in the template
+(comments removed) or `config.rootSelector` is a **Layout**; a `loadComponent` / `component:` target of `config.routes`
+a **View**; a class one of `config.overlayOpeners` opens (the scanners of `capture/targets.ts`, applied to the sources
+below `config.sourceRoot`) an **Overlay**; a component that holds hosts of our own components but paints nothing itself
+(`ownLook`) a **Pattern**; everything else a **Component**. Sections mirror the folders (`CacheEntry.sections`, the
+section of the classes directly in the source folder is named like it, `app`).
+
+**Screens** (`emitScreens`): per group of `screens.json` a section, per screen a row, per viewport a frame
+`<route> @ <w>x<h>` holding the capture of the root layout and every further chain level inserted into the `router-outlet`
+slot of the level above; an overlay screen is `<route> + <overlay>`, its overlay instance sits on top (`arrange.back` for
+the chain). A state only some viewports reach (`viewports`) leaves the other columns empty, `removed` screens are
+skipped, a level the capture did not record is listed in `report.screens.missing`. The Screens page is emitted after
+the pages before it ran (`BuildContext.variantIds` holds the node id of every variant).
+
+The catalogues come from `BuildOptions.catalogs` or from `<project root>/figcraft/{screens,prototype,overrides}.json` and
+`<cacheDir>/<project>/screens.json` (what the capture recorded).
+
+**Linked libraries.** An element whose selector is in the composition contract of a linked library
+(`LinkedLibrary.composition`) is captured as an instance (hand the merged `sets` of the kit and the linked libraries to
+the capture's `composition` option) and drawn as an instance of that library's set: `library.import` names the library
+(`ComposeSetInfo.library`), the layers of the set (part geometry) are read from the library's file, and every linked
+library is added to the document (`library.add`).
+
 ## BuildOptions
 
 | option | meaning |
@@ -72,6 +102,7 @@ captured value in light and dark (`TokenBinder`); other values stay literal and 
 | `keepScripts` | keep the page scripts in `<cacheDir>/scripts` (default cli only) |
 | `cli` | a `FigcraftCli`; default the real `figcraft-cli` |
 | `linkedLibraries` | `{name, file, composition?}[]` other libraries to link, computed by the plugin from the project graph and `config.libraries`; their composition contracts feed the instance geometry |
+| `catalogs` | `{screens?, prototype?, overrides?, captured?}` (application mode); default: the files of the project |
 | `keepDesignChanges`, `annotations` | read by the application mode (follow-up) |
 | `overrides` | `{classes: {X: {skip: 'reason'}}}`: classes left out |
 | `forge` | `{kind: 'gitlab' | 'github' | 'none', baseUrl?, branch?}`; default from `git remote get-url origin`, branch from `origin/HEAD`, else `development` |
@@ -108,7 +139,7 @@ test an orchestration without the binary.
 | `kitSets` | instances per kit set |
 | `tiers` | component to tier (application mode) |
 | `instances`, `missingSlots` | instances of kit sets; slots the kit variant does not have |
-| `screens`, `prototype`, `handPages` | application mode (follow-up); `handPages` is the `keepIds` result |
+| `screens`, `prototype`, `handPages` | application mode: `screens` `{drawn, missing}`; `handPages` is the `keepIds` result |
 | `tokens` | `{bound, heuristic, raw, numeric, conflicts}` of the token model |
 
 ## Extension points (application and kit mode)
@@ -137,5 +168,6 @@ Where the viewer copy fixed a bug that also affects library mode, the fix is tak
 * the `Library components` page is arranged (`arrangeLibraryPage`);
 * the overview text is parametrized (document name, library folder, tool, kit name); `(tools/figcraft)` became
   `(@rxap/figcraft)`;
+* application mode: the overview text is parametrized (document name, kit) instead of naming the viewer and its tools;
 * the forge link supports GitLab, GitHub and none; the default branch can be configured;
 * publishing happens only when `config.publish` is set.

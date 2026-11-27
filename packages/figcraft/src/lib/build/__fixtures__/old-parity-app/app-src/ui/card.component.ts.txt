@@ -1,0 +1,2 @@
+@Component({ selector: 'ed-card', template: `<div class="card"></div>` })
+export class CardComponent {}

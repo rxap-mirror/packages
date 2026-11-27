@@ -1,0 +1,2 @@
+@Component({ selector: 'ed-list', template: `<ed-card></ed-card><ed-card></ed-card>` })
+export class ListComponent {}

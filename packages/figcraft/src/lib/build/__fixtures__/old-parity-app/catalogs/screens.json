@@ -1,0 +1,59 @@
+{
+ "viewports": [
+  {
+   "name": "wide",
+   "width": 1000,
+   "height": 600
+  },
+  {
+   "name": "narrow",
+   "width": 400,
+   "height": 800
+  }
+ ],
+ "hide": {},
+ "screens": [
+  {
+   "route": "/",
+   "group": "main",
+   "chain": [
+    {
+     "class": "AppComponent"
+    },
+    {
+     "class": "HomeComponent"
+    }
+   ]
+  },
+  {
+   "route": "/about",
+   "group": "main",
+   "viewports": [
+    "wide"
+   ],
+   "chain": [
+    {
+     "class": "AppComponent"
+    },
+    {
+     "class": "AboutComponent"
+    }
+   ]
+  }
+ ],
+ "overlays": [
+  {
+   "name": "confirm",
+   "over": [
+    "/"
+   ],
+   "level": [
+    "HomeComponent"
+   ],
+   "click": [
+    "button"
+   ],
+   "class": "ConfirmDialogComponent"
+  }
+ ]
+}

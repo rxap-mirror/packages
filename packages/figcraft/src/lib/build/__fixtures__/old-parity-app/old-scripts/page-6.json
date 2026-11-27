@@ -1,0 +1,1127 @@
+[
+ {
+  "command": "page.add",
+  "params": {
+   "name": "Views"
+  }
+ },
+ {
+  "command": "page.select",
+  "params": {
+   "index": 6
+  }
+ },
+ {
+  "command": "library.setVariableMode",
+  "params": {
+   "library": "angular-components",
+   "collection": "mat-sys",
+   "mode": "Light"
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "section",
+   "x": 0,
+   "y": 0,
+   "width": 1120,
+   "height": 584,
+   "name": "about",
+   "select": false
+  },
+  "as": "r1"
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "ids": [
+    {
+     "$ref": "r1"
+    }
+   ],
+   "props": {
+    "fill": {
+     "$var": "color/mat-sys-surface"
+    },
+    "pluginData": {
+     "prismKey": "viewer/section/about"
+    }
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "component",
+   "parent": {
+    "$ref": "r1"
+   },
+   "x": 60,
+   "y": 100,
+   "width": 400,
+   "height": 100,
+   "name": "variant=Default, state=default, viewport=canvas",
+   "props": {
+    "clip": false,
+    "fill": "none"
+   },
+   "select": false
+  },
+  "as": "r2"
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "ids": [
+    {
+     "$ref": "r2"
+    }
+   ],
+   "props": {
+    "pluginData": {
+     "prismKey": "viewer/AboutComponent/0"
+    },
+    "description": "<ed-about></ed-about>"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "frame",
+   "parent": {
+    "$ref": "r2"
+   },
+   "x": 0,
+   "y": 0,
+   "width": 400,
+   "height": 100,
+   "name": "main",
+   "props": {
+    "clip": false,
+    "fill": "none"
+   },
+   "select": false
+  },
+  "as": "r3"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "frame",
+   "parent": {
+    "$ref": "r3"
+   },
+   "x": 20,
+   "y": 20,
+   "width": 120,
+   "height": 36,
+   "name": "button.mdc-button",
+   "props": {
+    "clip": true,
+    "cornerRadius": [
+     8,
+     8,
+     8,
+     8
+    ],
+    "fill": "#1E3CC8"
+   },
+   "select": false
+  },
+  "as": "r4"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": {
+    "$ref": "r4"
+   },
+   "x": 12,
+   "y": 8,
+   "text": "Back",
+   "name": "span",
+   "props": {
+    "fontFamily": "DejaVu Sans",
+    "fontStyle": "Book",
+    "fontSize": 14,
+    "letterSpacing": 0,
+    "textAlign": "left",
+    "fill": {
+     "$var": "color/mat-sys-on-surface"
+    }
+   },
+   "select": false
+  },
+  "as": "r5"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "component",
+   "parent": {
+    "$ref": "r1"
+   },
+   "x": 60,
+   "y": 224,
+   "width": 1000,
+   "height": 300,
+   "name": "variant=Default, state=default, viewport=wide",
+   "props": {
+    "clip": false,
+    "fill": "none"
+   },
+   "select": false
+  },
+  "as": "r6"
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "ids": [
+    {
+     "$ref": "r6"
+    }
+   ],
+   "props": {
+    "pluginData": {
+     "prismKey": "viewer/AboutComponent/0@wide"
+    },
+    "description": "<ed-about></ed-about>"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "frame",
+   "parent": {
+    "$ref": "r6"
+   },
+   "x": 0,
+   "y": 0,
+   "width": 1000,
+   "height": 100,
+   "name": "main",
+   "props": {
+    "clip": false,
+    "fill": "none"
+   },
+   "select": false
+  },
+  "as": "r7"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "frame",
+   "parent": {
+    "$ref": "r7"
+   },
+   "x": 20,
+   "y": 20,
+   "width": 120,
+   "height": 36,
+   "name": "button.mdc-button",
+   "props": {
+    "clip": true,
+    "cornerRadius": [
+     8,
+     8,
+     8,
+     8
+    ],
+    "fill": "#1E3CC8"
+   },
+   "select": false
+  },
+  "as": "r8"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": {
+    "$ref": "r8"
+   },
+   "x": 12,
+   "y": 8,
+   "text": "Back",
+   "name": "span",
+   "props": {
+    "fontFamily": "DejaVu Sans",
+    "fontStyle": "Book",
+    "fontSize": 14,
+    "letterSpacing": 0,
+    "textAlign": "left",
+    "fill": {
+     "$var": "color/mat-sys-on-surface"
+    }
+   },
+   "select": false
+  },
+  "as": "r9"
+ },
+ {
+  "command": "component.combineVariants",
+  "params": {
+   "ids": [
+    {
+     "$ref": "r2"
+    },
+    {
+     "$ref": "r6"
+    }
+   ]
+  },
+  "as": "r10"
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "ids": [
+    {
+     "$ref": "r10"
+    }
+   ],
+   "props": {
+    "name": "ed-about",
+    "description": "AboutComponent · Component · import from 'viewer'\nSelector: ed-about",
+    "pluginData": {
+     "prismKey": "viewer/AboutComponent"
+    }
+   }
+  }
+ },
+ {
+  "command": "devResource.add",
+  "params": {
+   "id": {
+    "$ref": "r10"
+   },
+   "url": "https://gitlab.com/rxap/packages/-/blob/development/apps/viewer/src/app/about/about.component.ts",
+   "name": "about.component.ts"
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "section",
+   "x": 0,
+   "y": 744,
+   "width": 1120,
+   "height": 1008,
+   "name": "home",
+   "select": false
+  },
+  "as": "r11"
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "ids": [
+    {
+     "$ref": "r11"
+    }
+   ],
+   "props": {
+    "fill": {
+     "$var": "color/mat-sys-surface"
+    },
+    "pluginData": {
+     "prismKey": "viewer/section/home"
+    }
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "component",
+   "parent": {
+    "$ref": "r11"
+   },
+   "x": 60,
+   "y": 100,
+   "width": 400,
+   "height": 200,
+   "name": "variant=Default, state=default, viewport=canvas",
+   "props": {
+    "clip": false,
+    "fill": "none"
+   },
+   "select": false
+  },
+  "as": "r12"
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "ids": [
+    {
+     "$ref": "r12"
+    }
+   ],
+   "props": {
+    "pluginData": {
+     "prismKey": "viewer/HomeComponent/0"
+    },
+    "description": "<ed-home></ed-home>"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "frame",
+   "parent": {
+    "$ref": "r12"
+   },
+   "x": 0,
+   "y": 0,
+   "width": 400,
+   "height": 200,
+   "name": "main",
+   "props": {
+    "clip": false,
+    "fill": "none"
+   },
+   "select": false
+  },
+  "as": "r13"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "frame",
+   "parent": {
+    "$ref": "r13"
+   },
+   "x": 20,
+   "y": 20,
+   "width": 120,
+   "height": 36,
+   "name": "button.mdc-button",
+   "props": {
+    "clip": true,
+    "cornerRadius": [
+     8,
+     8,
+     8,
+     8
+    ],
+    "fill": "#1E3CC8"
+   },
+   "select": false
+  },
+  "as": "r14"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": {
+    "$ref": "r14"
+   },
+   "x": 12,
+   "y": 8,
+   "text": "Open dialog",
+   "name": "span",
+   "props": {
+    "fontFamily": "DejaVu Sans",
+    "fontStyle": "Book",
+    "fontSize": 14,
+    "letterSpacing": 0,
+    "textAlign": "left",
+    "fill": {
+     "$var": "color/mat-sys-on-surface"
+    }
+   },
+   "select": false
+  },
+  "as": "r15"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "frame",
+   "parent": {
+    "$ref": "r13"
+   },
+   "x": 20,
+   "y": 80,
+   "width": 60,
+   "height": 20,
+   "name": "a.link",
+   "props": {
+    "clip": false,
+    "fill": "none"
+   },
+   "select": false
+  },
+  "as": "r16"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": {
+    "$ref": "r16"
+   },
+   "x": 0,
+   "y": 0,
+   "text": "About",
+   "name": "span",
+   "props": {
+    "fontFamily": "DejaVu Sans",
+    "fontStyle": "Book",
+    "fontSize": 14,
+    "letterSpacing": 0,
+    "textAlign": "left",
+    "fill": {
+     "$var": "color/mat-sys-on-surface"
+    }
+   },
+   "select": false
+  },
+  "as": "r17"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "frame",
+   "parent": {
+    "$ref": "r13"
+   },
+   "x": 20,
+   "y": 110,
+   "width": 60,
+   "height": 20,
+   "name": "a.help",
+   "props": {
+    "clip": false,
+    "fill": "none"
+   },
+   "select": false
+  },
+  "as": "r18"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": {
+    "$ref": "r18"
+   },
+   "x": 0,
+   "y": 0,
+   "text": "Help",
+   "name": "span",
+   "props": {
+    "fontFamily": "DejaVu Sans",
+    "fontStyle": "Book",
+    "fontSize": 14,
+    "letterSpacing": 0,
+    "textAlign": "left",
+    "fill": {
+     "$var": "color/mat-sys-on-surface"
+    }
+   },
+   "select": false
+  },
+  "as": "r19"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "frame",
+   "parent": {
+    "$ref": "r13"
+   },
+   "x": 20,
+   "y": 140,
+   "width": 120,
+   "height": 36,
+   "name": "button.dl",
+   "props": {
+    "clip": true,
+    "cornerRadius": [
+     8,
+     8,
+     8,
+     8
+    ],
+    "fill": "#1E3CC8"
+   },
+   "select": false
+  },
+  "as": "r20"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": {
+    "$ref": "r20"
+   },
+   "x": 12,
+   "y": 8,
+   "text": "Download",
+   "name": "span",
+   "props": {
+    "fontFamily": "DejaVu Sans",
+    "fontStyle": "Book",
+    "fontSize": 14,
+    "letterSpacing": 0,
+    "textAlign": "left",
+    "fill": {
+     "$var": "color/mat-sys-on-surface"
+    }
+   },
+   "select": false
+  },
+  "as": "r21"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "component",
+   "parent": {
+    "$ref": "r11"
+   },
+   "x": 60,
+   "y": 324,
+   "width": 1000,
+   "height": 300,
+   "name": "variant=Default, state=default, viewport=wide",
+   "props": {
+    "clip": false,
+    "fill": "none"
+   },
+   "select": false
+  },
+  "as": "r22"
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "ids": [
+    {
+     "$ref": "r22"
+    }
+   ],
+   "props": {
+    "pluginData": {
+     "prismKey": "viewer/HomeComponent/0@wide"
+    },
+    "description": "<ed-home></ed-home>"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "frame",
+   "parent": {
+    "$ref": "r22"
+   },
+   "x": 0,
+   "y": 0,
+   "width": 400,
+   "height": 200,
+   "name": "main",
+   "props": {
+    "clip": false,
+    "fill": "none"
+   },
+   "select": false
+  },
+  "as": "r23"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "frame",
+   "parent": {
+    "$ref": "r23"
+   },
+   "x": 20,
+   "y": 20,
+   "width": 120,
+   "height": 36,
+   "name": "button.mdc-button",
+   "props": {
+    "clip": true,
+    "cornerRadius": [
+     8,
+     8,
+     8,
+     8
+    ],
+    "fill": "#1E3CC8"
+   },
+   "select": false
+  },
+  "as": "r24"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": {
+    "$ref": "r24"
+   },
+   "x": 12,
+   "y": 8,
+   "text": "Open dialog",
+   "name": "span",
+   "props": {
+    "fontFamily": "DejaVu Sans",
+    "fontStyle": "Book",
+    "fontSize": 14,
+    "letterSpacing": 0,
+    "textAlign": "left",
+    "fill": {
+     "$var": "color/mat-sys-on-surface"
+    }
+   },
+   "select": false
+  },
+  "as": "r25"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "frame",
+   "parent": {
+    "$ref": "r23"
+   },
+   "x": 20,
+   "y": 80,
+   "width": 60,
+   "height": 20,
+   "name": "a.link",
+   "props": {
+    "clip": false,
+    "fill": "none"
+   },
+   "select": false
+  },
+  "as": "r26"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": {
+    "$ref": "r26"
+   },
+   "x": 0,
+   "y": 0,
+   "text": "About",
+   "name": "span",
+   "props": {
+    "fontFamily": "DejaVu Sans",
+    "fontStyle": "Book",
+    "fontSize": 14,
+    "letterSpacing": 0,
+    "textAlign": "left",
+    "fill": {
+     "$var": "color/mat-sys-on-surface"
+    }
+   },
+   "select": false
+  },
+  "as": "r27"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "frame",
+   "parent": {
+    "$ref": "r23"
+   },
+   "x": 20,
+   "y": 110,
+   "width": 60,
+   "height": 20,
+   "name": "a.help",
+   "props": {
+    "clip": false,
+    "fill": "none"
+   },
+   "select": false
+  },
+  "as": "r28"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": {
+    "$ref": "r28"
+   },
+   "x": 0,
+   "y": 0,
+   "text": "Help",
+   "name": "span",
+   "props": {
+    "fontFamily": "DejaVu Sans",
+    "fontStyle": "Book",
+    "fontSize": 14,
+    "letterSpacing": 0,
+    "textAlign": "left",
+    "fill": {
+     "$var": "color/mat-sys-on-surface"
+    }
+   },
+   "select": false
+  },
+  "as": "r29"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "frame",
+   "parent": {
+    "$ref": "r23"
+   },
+   "x": 20,
+   "y": 140,
+   "width": 120,
+   "height": 36,
+   "name": "button.dl",
+   "props": {
+    "clip": true,
+    "cornerRadius": [
+     8,
+     8,
+     8,
+     8
+    ],
+    "fill": "#1E3CC8"
+   },
+   "select": false
+  },
+  "as": "r30"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": {
+    "$ref": "r30"
+   },
+   "x": 12,
+   "y": 8,
+   "text": "Download",
+   "name": "span",
+   "props": {
+    "fontFamily": "DejaVu Sans",
+    "fontStyle": "Book",
+    "fontSize": 14,
+    "letterSpacing": 0,
+    "textAlign": "left",
+    "fill": {
+     "$var": "color/mat-sys-on-surface"
+    }
+   },
+   "select": false
+  },
+  "as": "r31"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "component",
+   "parent": {
+    "$ref": "r11"
+   },
+   "x": 60,
+   "y": 648,
+   "width": 400,
+   "height": 300,
+   "name": "variant=Default, state=default, viewport=narrow",
+   "props": {
+    "clip": false,
+    "fill": "none"
+   },
+   "select": false
+  },
+  "as": "r32"
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "ids": [
+    {
+     "$ref": "r32"
+    }
+   ],
+   "props": {
+    "pluginData": {
+     "prismKey": "viewer/HomeComponent/0@narrow"
+    },
+    "description": "<ed-home></ed-home>"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "frame",
+   "parent": {
+    "$ref": "r32"
+   },
+   "x": 0,
+   "y": 0,
+   "width": 400,
+   "height": 200,
+   "name": "main",
+   "props": {
+    "clip": false,
+    "fill": "none"
+   },
+   "select": false
+  },
+  "as": "r33"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "frame",
+   "parent": {
+    "$ref": "r33"
+   },
+   "x": 20,
+   "y": 20,
+   "width": 120,
+   "height": 36,
+   "name": "button.mdc-button",
+   "props": {
+    "clip": true,
+    "cornerRadius": [
+     8,
+     8,
+     8,
+     8
+    ],
+    "fill": "#1E3CC8"
+   },
+   "select": false
+  },
+  "as": "r34"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": {
+    "$ref": "r34"
+   },
+   "x": 12,
+   "y": 8,
+   "text": "Open dialog",
+   "name": "span",
+   "props": {
+    "fontFamily": "DejaVu Sans",
+    "fontStyle": "Book",
+    "fontSize": 14,
+    "letterSpacing": 0,
+    "textAlign": "left",
+    "fill": {
+     "$var": "color/mat-sys-on-surface"
+    }
+   },
+   "select": false
+  },
+  "as": "r35"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "frame",
+   "parent": {
+    "$ref": "r33"
+   },
+   "x": 20,
+   "y": 80,
+   "width": 60,
+   "height": 20,
+   "name": "a.link",
+   "props": {
+    "clip": false,
+    "fill": "none"
+   },
+   "select": false
+  },
+  "as": "r36"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": {
+    "$ref": "r36"
+   },
+   "x": 0,
+   "y": 0,
+   "text": "About",
+   "name": "span",
+   "props": {
+    "fontFamily": "DejaVu Sans",
+    "fontStyle": "Book",
+    "fontSize": 14,
+    "letterSpacing": 0,
+    "textAlign": "left",
+    "fill": {
+     "$var": "color/mat-sys-on-surface"
+    }
+   },
+   "select": false
+  },
+  "as": "r37"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "frame",
+   "parent": {
+    "$ref": "r33"
+   },
+   "x": 20,
+   "y": 110,
+   "width": 60,
+   "height": 20,
+   "name": "a.help",
+   "props": {
+    "clip": false,
+    "fill": "none"
+   },
+   "select": false
+  },
+  "as": "r38"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": {
+    "$ref": "r38"
+   },
+   "x": 0,
+   "y": 0,
+   "text": "Help",
+   "name": "span",
+   "props": {
+    "fontFamily": "DejaVu Sans",
+    "fontStyle": "Book",
+    "fontSize": 14,
+    "letterSpacing": 0,
+    "textAlign": "left",
+    "fill": {
+     "$var": "color/mat-sys-on-surface"
+    }
+   },
+   "select": false
+  },
+  "as": "r39"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "frame",
+   "parent": {
+    "$ref": "r33"
+   },
+   "x": 20,
+   "y": 140,
+   "width": 120,
+   "height": 36,
+   "name": "button.dl",
+   "props": {
+    "clip": true,
+    "cornerRadius": [
+     8,
+     8,
+     8,
+     8
+    ],
+    "fill": "#1E3CC8"
+   },
+   "select": false
+  },
+  "as": "r40"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": {
+    "$ref": "r40"
+   },
+   "x": 12,
+   "y": 8,
+   "text": "Download",
+   "name": "span",
+   "props": {
+    "fontFamily": "DejaVu Sans",
+    "fontStyle": "Book",
+    "fontSize": 14,
+    "letterSpacing": 0,
+    "textAlign": "left",
+    "fill": {
+     "$var": "color/mat-sys-on-surface"
+    }
+   },
+   "select": false
+  },
+  "as": "r41"
+ },
+ {
+  "command": "component.combineVariants",
+  "params": {
+   "ids": [
+    {
+     "$ref": "r12"
+    },
+    {
+     "$ref": "r22"
+    },
+    {
+     "$ref": "r32"
+    }
+   ]
+  },
+  "as": "r42"
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "ids": [
+    {
+     "$ref": "r42"
+    }
+   ],
+   "props": {
+    "name": "ed-home",
+    "description": "HomeComponent · Component · import from 'viewer'\nSelector: ed-home",
+    "pluginData": {
+     "prismKey": "viewer/HomeComponent"
+    }
+   }
+  }
+ },
+ {
+  "command": "devResource.add",
+  "params": {
+   "id": {
+    "$ref": "r42"
+   },
+   "url": "https://gitlab.com/rxap/packages/-/blob/development/apps/viewer/src/app/home/home.component.ts",
+   "name": "home.component.ts"
+  }
+ }
+]

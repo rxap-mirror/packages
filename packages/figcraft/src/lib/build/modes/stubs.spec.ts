@@ -12,10 +12,7 @@ describe('modeFor', () => {
   });
 });
 
-describe.each([
-  ['application', new ApplicationMode()],
-  ['kit', new KitMode()],
-])('%s mode (stub)', (name, mode) => {
+describe.each([['kit', new KitMode()]])('%s mode (stub)', (name, mode) => {
   it('is typed but not built yet', () => {
     expect(mode.name).toBe(name);
     const bc = testContext();

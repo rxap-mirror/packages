@@ -1,0 +1,47 @@
+{
+ "flows": [
+  {
+   "route": "/",
+   "name": "Main"
+  }
+ ],
+ "links": [
+  {
+   "on": "/",
+   "text": "About",
+   "to": "/about"
+  },
+  {
+   "on": "/about",
+   "text": "Back",
+   "back": true
+  },
+  {
+   "on": "/",
+   "text": "Open dialog",
+   "to": "/ + confirm"
+  },
+  {
+   "on": "/ + confirm",
+   "text": "Close",
+   "to": "{base}"
+  },
+  {
+   "on": "/",
+   "text": "Help",
+   "url": "https://x.test"
+  },
+  {
+   "on": "/",
+   "text": "Download",
+   "stay": true,
+   "effect": "outside",
+   "why": "a download"
+  },
+  {
+   "on": "/",
+   "text": "Nowhere",
+   "to": "/gone"
+  }
+ ]
+}

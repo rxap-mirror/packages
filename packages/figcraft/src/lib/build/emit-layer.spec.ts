@@ -63,6 +63,14 @@ describe('emitLayer (golden)', () => {
     expect(bc.report.kitSets).toEqual({ 'Compose/mat-card': 1 });
   });
 
+  it('an instance of a component of a linked library imports it from that library, not from the kit', () => {
+    const bc = testContext({ composeSets: { 'Compose/mat-card': { component: 'Compose/mat-card', id: '1', library: 'ui-lib' } } });
+    const s = new BuildScript('t');
+    const f = fixture('instance.input.json');
+    emitLayer(bc, s, f.layer, { $ref: 'r0' }, ctxOf(f));
+    expect(s.steps.filter((st) => st.command === 'library.import').map((st) => st.params)).toEqual([{ library: 'ui-lib', component: 'Compose/mat-card' }]);
+  });
+
   it('imports a kit component once per file', () => {
     const bc = testContext();
     const s = new BuildScript('t');

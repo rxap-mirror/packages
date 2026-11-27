@@ -1,6 +1,7 @@
 // The types of the build: its options, the context every emit function works in, the report, the extension points.
 import type { DesignSystemAdapter, KitInfo, TokenBinder } from '../adapters/adapter';
-import type { CacheEntry, CaptureFile, CaptureIndex, CaptureRecord } from '../capture/cache-types';
+import type { CacheEntry, CaptureFile, CaptureIndex, CaptureRecord, ScreensOutput } from '../capture/cache-types';
+import type { OverridesCatalog, PrototypeCatalog, ScreensCatalog } from '../catalog/catalog';
 import type { SelectorClass } from '../capture/selector-classes';
 import type { FigcraftConfig, FigcraftMode } from '../config/config';
 import type { CarryStats } from '../ids/keep-ids-core';
@@ -111,6 +112,8 @@ export interface BuildOptions {
   cli?: FigcraftCli;
   /** other libraries the design links, computed by the plugin from the project graph and `config.libraries` */
   linkedLibraries?: LinkedLibrary[];
+  /** (application mode) the catalogues of the project; default: `<project root>/figcraft/{screens,prototype,overrides}.json` */
+  catalogs?: BuildCatalogs;
   /** (application mode) carry design changes made in the file over a rebuild; read by the modes that need it */
   keepDesignChanges?: boolean;
   /** (application mode) write a migration annotation for every accepted override; default `config.annotations` */
@@ -126,6 +129,15 @@ export interface BuildOptions {
   log?: (message: string) => void;
   /** warnings (default: `log`) */
   warn?: (message: string) => void;
+}
+
+/** The catalogues the application build reads; what is missing is read from `<project root>/figcraft/`. */
+export interface BuildCatalogs {
+  screens?: ScreensCatalog;
+  prototype?: PrototypeCatalog;
+  overrides?: OverridesCatalog;
+  /** what the capture recorded per screen (`<cacheDir>/<project>/screens.json`) */
+  captured?: ScreensOutput;
 }
 
 /** What `build-report.json` holds. */
@@ -158,6 +170,8 @@ export type ReportState = Omit<BuildReport, 'rawColors' | 'tokens'> & { rawColor
 
 export interface ComposeSetInfo {
   component: string;
+  /** the library the set lives in: the kit (default) or a linked library */
+  library?: string;
   /** the id of the set (or of the single component) in the kit */
   id: string;
   type?: string;
@@ -214,6 +228,10 @@ export interface BuildContext {
   readonly imported: Set<string>;
   /** the variant component of every set, by `<className>/<capture key>` */
   readonly variantRefs: Map<string, { script: BuildScript; ref: string }>;
+  /** the node id of every variant component by `<className>/<capture key>`, filled while the pages run */
+  readonly variantIds: Map<string, string | number | undefined>;
+  /** the layers of a linked library (cache); undefined for an unknown library */
+  libraryNodes(library: string): KitInfo['nodes'] | undefined;
   /** the layers of the kit variant of an instance (cache) */
   readonly kitVariantLayers: Map<string, KitLayer[] | null>;
   readCapture(project: BuildProject, entry: CacheEntry, cap: CaptureRecord): CaptureFile;

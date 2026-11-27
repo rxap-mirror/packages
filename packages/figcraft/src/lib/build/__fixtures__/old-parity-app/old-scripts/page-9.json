@@ -1,0 +1,388 @@
+[
+ {
+  "command": "page.add",
+  "params": {
+   "name": "Screens"
+  }
+ },
+ {
+  "command": "page.select",
+  "params": {
+   "index": 9
+  }
+ },
+ {
+  "command": "library.setVariableMode",
+  "params": {
+   "library": "angular-components",
+   "collection": "mat-sys",
+   "mode": "Light"
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "section",
+   "x": 0,
+   "y": 0,
+   "width": 1560,
+   "height": 1760,
+   "name": "main",
+   "select": false
+  },
+  "as": "r1"
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "ids": [
+    {
+     "$ref": "r1"
+    }
+   ],
+   "props": {
+    "fill": {
+     "$var": "color/mat-sys-surface"
+    },
+    "pluginData": {
+     "prismKey": "viewer/screens/main"
+    }
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "frame",
+   "parent": {
+    "$ref": "r1"
+   },
+   "x": 40,
+   "y": 40,
+   "width": 1000,
+   "height": 600,
+   "name": "/ @ 1000x600",
+   "props": {
+    "clip": true,
+    "overflow": "vertical"
+   },
+   "select": false
+  },
+  "as": "r2"
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "ids": [
+    {
+     "$ref": "r2"
+    }
+   ],
+   "props": {
+    "fill": {
+     "$var": "color/mat-sys-surface"
+    },
+    "pluginData": {
+     "prismKey": "viewer/screen//@wide"
+    }
+   }
+  }
+ },
+ {
+  "command": "instance.create",
+  "params": {
+   "component": 43,
+   "parent": {
+    "$ref": "r2"
+   },
+   "x": 0,
+   "y": 0
+  },
+  "as": "r3"
+ },
+ {
+  "command": "instance.slotInsert",
+  "params": {
+   "id": {
+    "$ref": "r3"
+   },
+   "slot": "router-outlet",
+   "component": 78
+  },
+  "as": "r4"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "frame",
+   "parent": {
+    "$ref": "r1"
+   },
+   "x": 1120,
+   "y": 40,
+   "width": 400,
+   "height": 800,
+   "name": "/ @ 400x800",
+   "props": {
+    "clip": true,
+    "overflow": "vertical"
+   },
+   "select": false
+  },
+  "as": "r5"
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "ids": [
+    {
+     "$ref": "r5"
+    }
+   ],
+   "props": {
+    "fill": {
+     "$var": "color/mat-sys-surface"
+    },
+    "pluginData": {
+     "prismKey": "viewer/screen//@narrow"
+    }
+   }
+  }
+ },
+ {
+  "command": "instance.create",
+  "params": {
+   "component": 47,
+   "parent": {
+    "$ref": "r5"
+   },
+   "x": 0,
+   "y": 0
+  },
+  "as": "r6"
+ },
+ {
+  "command": "instance.slotInsert",
+  "params": {
+   "id": {
+    "$ref": "r6"
+   },
+   "slot": "router-outlet",
+   "component": 88
+  },
+  "as": "r7"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "frame",
+   "parent": {
+    "$ref": "r1"
+   },
+   "x": 40,
+   "y": 920,
+   "width": 1000,
+   "height": 600,
+   "name": "/about @ 1000x600",
+   "props": {
+    "clip": true,
+    "overflow": "vertical"
+   },
+   "select": false
+  },
+  "as": "r8"
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "ids": [
+    {
+     "$ref": "r8"
+    }
+   ],
+   "props": {
+    "fill": {
+     "$var": "color/mat-sys-surface"
+    },
+    "pluginData": {
+     "prismKey": "viewer/screen//about@wide"
+    }
+   }
+  }
+ },
+ {
+  "command": "instance.create",
+  "params": {
+   "component": 51,
+   "parent": {
+    "$ref": "r8"
+   },
+   "x": 0,
+   "y": 0
+  },
+  "as": "r9"
+ },
+ {
+  "command": "instance.slotInsert",
+  "params": {
+   "id": {
+    "$ref": "r9"
+   },
+   "slot": "router-outlet",
+   "component": 62
+  },
+  "as": "r10"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "section",
+   "x": 0,
+   "y": 1920,
+   "width": 1560,
+   "height": 880,
+   "name": "overlays",
+   "select": false
+  },
+  "as": "r11"
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "ids": [
+    {
+     "$ref": "r11"
+    }
+   ],
+   "props": {
+    "fill": {
+     "$var": "color/mat-sys-surface"
+    },
+    "pluginData": {
+     "prismKey": "viewer/screens/overlays"
+    }
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "frame",
+   "parent": {
+    "$ref": "r11"
+   },
+   "x": 40,
+   "y": 40,
+   "width": 1000,
+   "height": 600,
+   "name": "/ + confirm @ 1000x600",
+   "props": {
+    "clip": true,
+    "overflow": "none"
+   },
+   "select": false
+  },
+  "as": "r12"
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "ids": [
+    {
+     "$ref": "r12"
+    }
+   ],
+   "props": {
+    "fill": {
+     "$var": "color/mat-sys-surface"
+    },
+    "pluginData": {
+     "prismKey": "viewer/screen// + confirm@wide"
+    }
+   }
+  }
+ },
+ {
+  "command": "instance.create",
+  "params": {
+   "component": 107,
+   "parent": {
+    "$ref": "r12"
+   },
+   "x": 0,
+   "y": 0
+  },
+  "as": "r13"
+ },
+ {
+  "command": "instance.create",
+  "params": {
+   "component": 43,
+   "parent": {
+    "$ref": "r12"
+   },
+   "x": 0,
+   "y": 0
+  },
+  "as": "r14"
+ },
+ {
+  "command": "arrange.back",
+  "params": {
+   "ids": [
+    {
+     "$ref": "r14"
+    }
+   ]
+  }
+ },
+ {
+  "command": "instance.slotInsert",
+  "params": {
+   "id": {
+    "$ref": "r14"
+   },
+   "slot": "router-outlet",
+   "component": 78
+  },
+  "as": "r15"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "frame",
+   "parent": {
+    "$ref": "r11"
+   },
+   "x": 1120,
+   "y": 40,
+   "width": 400,
+   "height": 800,
+   "name": "/ + confirm @ 400x800",
+   "props": {
+    "clip": true,
+    "overflow": "none"
+   },
+   "select": false
+  },
+  "as": "r16"
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "ids": [
+    {
+     "$ref": "r16"
+    }
+   ],
+   "props": {
+    "fill": {
+     "$var": "color/mat-sys-surface"
+    },
+    "pluginData": {
+     "prismKey": "viewer/screen// + confirm@narrow"
+    }
+   }
+  }
+ }
+]

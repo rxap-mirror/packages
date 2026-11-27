@@ -1,0 +1,67 @@
+{
+ "tree": {
+  "width": 1000,
+  "height": 300,
+  "children": [
+   {
+    "type": "frame",
+    "fcId": "41",
+    "name": "main",
+    "x": 0,
+    "y": 0,
+    "width": 1000,
+    "height": 100,
+    "children": [
+     {
+      "type": "frame",
+      "fcId": "40",
+      "name": "button.mdc-button",
+      "x": 20,
+      "y": 20,
+      "width": 120,
+      "height": 36,
+      "children": [
+       {
+        "type": "text",
+        "fcId": "39",
+        "name": "span",
+        "x": 12,
+        "y": 8,
+        "width": 96,
+        "height": 20,
+        "characters": "Back",
+        "fontFamily": "DejaVu Sans",
+        "fontStyle": "Book",
+        "fontSize": 14,
+        "letterSpacing": 0,
+        "textAlign": "left",
+        "fontWeight": 400,
+        "color": {
+         "r": 0,
+         "g": 0,
+         "b": 0,
+         "a": 1
+        }
+       }
+      ],
+      "fill": {
+       "r": 30,
+       "g": 60,
+       "b": 200,
+       "a": 1
+      },
+      "radius": [
+       8,
+       8,
+       8,
+       8
+      ],
+      "clip": true
+     }
+    ]
+   }
+  ]
+ },
+ "dark": {},
+ "decl": {}
+}

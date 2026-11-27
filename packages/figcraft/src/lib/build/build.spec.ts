@@ -5,8 +5,9 @@ import { parseConfig, type FigcraftConfig } from '../config/config';
 import type { CaptureIndex } from '../capture/cache-types';
 import { hasZipTools, pack } from '../io/zip';
 import { buildProject, runBuild } from './build';
+import { LibraryMode } from './modes';
 import { FakeFigcraftCli, tinyTheme, type FakeFigcraftCliOptions } from './testing';
-import type { BuildOptions, PostProcessContext } from './types';
+import type { BuildMode, BuildOptions, PostProcessContext } from './types';
 
 const describeIfZip = hasZipTools() ? describe : describe.skip;
 
@@ -129,6 +130,29 @@ describeIfZip('buildProject (with the FakeFigcraftCli)', () => {
     expect(ctx.svgs.map((j) => [j.owner, typeof j.id])).toEqual([['Btn', 'number']]);
     expect([...ctx.variantIds.keys()]).toEqual(['Btn/0']);
     expect(typeof ctx.variantIds.get('Btn/0')).toBe('number');
+  });
+
+  it('links every linked library next to the kit', async () => {
+    const o = options({ linkedLibraries: [{ name: 'ui-lib', file: '/libs/ui-lib.figcraft' }] });
+    await buildProject(o);
+    expect(o.cli.runs[1].script.filter((s) => s.command === 'library.add').map((s) => s.params)).toEqual([{ path: path.join(dir, 'design/kit.figcraft') }, { path: '/libs/ui-lib.figcraft' }]);
+  });
+
+  it('emits a page only after the pages before it ran, so it can instance their variants by node id', async () => {
+    const seen: unknown[] = [];
+    const inner = new LibraryMode();
+    const mode: BuildMode = {
+      ...inner,
+      name: 'library',
+      validate: (bc) => inner.validate(bc),
+      pages: (bc) => [...inner.pages(bc), { name: 'Later', kind: 'screens', select: true }],
+      count: (bc, p) => inner.count(bc, p),
+      emitOverview: (bc, s, p) => inner.emitOverview(bc, s, p),
+      emitPage: (bc, s, p) => (p.kind === 'screens' ? (seen.push(bc.variantIds.get('Btn/0')), 0) : inner.emitPage(bc, s, p)),
+      handPages: () => [],
+    };
+    await buildProject(options({ mode }));
+    expect(typeof seen[0]).toBe('number');
   });
 
   it('publishes the file as a library when the config says so, and tolerates "no changes to publish"', async () => {

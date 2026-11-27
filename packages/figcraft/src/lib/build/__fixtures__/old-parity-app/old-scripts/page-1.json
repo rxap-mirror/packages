@@ -1,0 +1,22 @@
+[
+ {
+  "command": "page.add",
+  "params": {
+   "name": "Third-party"
+  }
+ },
+ {
+  "command": "page.select",
+  "params": {
+   "index": 1
+  }
+ },
+ {
+  "command": "library.setVariableMode",
+  "params": {
+   "library": "angular-components",
+   "collection": "mat-sys",
+   "mode": "Light"
+  }
+ }
+]
