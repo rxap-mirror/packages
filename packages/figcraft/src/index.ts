@@ -92,6 +92,7 @@ export * from './lib/build/annotations';
 export * from './lib/build/build';
 export * from './lib/build/catalogs';
 export * from './lib/build/context';
+export * from './lib/build/design-changes';
 export * from './lib/build/edge';
 export * from './lib/build/emit-common';
 export * from './lib/build/emit-kit';

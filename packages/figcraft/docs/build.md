@@ -34,9 +34,17 @@ same without throwing: the failure is the only entry of `errors` and `exitCode` 
 4. **Run.** Script *i* runs through `FigcraftCli.run` with `in` = the temporary file of the script before (none for the
    first) and `out` = `<designFile>.tmp.figcraft`. The result of every named step gives the node id of `as`; the ids of the
    imported svg layers and of the variant components are collected for the post processors.
-5. **Post processors** (`options.postProcessors`, after the built-in `bindSvgColors`).
+5. **Post processors**: the built-in `bindSvgColors`, those of the mode (`wirePrototype`, `annotateMigrations`), `options.postProcessors`,
+   and last `markGeneratedLayers`, which stamps the layers of the generated pages with `fcGenerated` (see docs/verify.md;
+   not the pages, hand pages, separators, `Library components`, instances) before `keepIds` renumbers the file.
 6. **`keepIds`** when the design file exists (and is larger than 4 KiB): carries the node, variable and style ids and the
-   published library of the previous file over, plus `mode.handPages(pages)` (pages the build does not generate).
+   published library of the previous file over, plus `mode.handPages(pages)` (pages the build does not generate). Before
+   anything is built the previous file is checked: it holds design changes (a stamped layer whose hash differs, i.e. an edit
+   made in the design tool), the build throws a `DesignChangesError` listing them (`runBuild`: exit code 2) and touches
+   nothing. With `keepDesignChanges` the edits are set again on the layers with the same ids once `keepIds` ran
+   (`applyDesignChanges`; the marker keeps the generated value, so they stay design changes until accepted in the code);
+   `BuildResult.designChanges` and `report.designChanges` say what was `kept` and what was `dropped` (the layer is gone, or
+   the snapshot was too big to name the property).
 7. **`arrangeLibraryPage`**: FigCraft puts its copy of every imported kit component on the `Library components` page at
    the place it has in the kit; the components are laid out in rows by name, 80 px apart.
 8. **Publish** (`config.publish`): `page.select 0`, `library.publish`; `no changes to publish` is not an error
@@ -131,7 +139,7 @@ library is added to the document (`library.add`).
 | `linkedLibraries` | `{name, file, composition?}[]` other libraries to link, computed by the plugin from the project graph and `config.libraries`; their composition contracts feed the instance geometry |
 | `catalogs` | `{screens?, prototype?, overrides?, captured?}` (application mode); default: the files of the project |
 | `annotations` | write Migration annotations for accepted overrides (application mode); default `config.annotations` |
-| `keepDesignChanges` | carry design changes made in the file over a rebuild (application mode, follow-up) |
+| `keepDesignChanges` | carry the design changes made in the file over a rebuild instead of refusing it (every mode) |
 | `overrides` | `{classes: {X: {skip: 'reason'}}}`: classes left out |
 | `forge` | `{kind: 'gitlab' | 'github' | 'none', baseUrl?, branch?}`; default from `git remote get-url origin`, branch from `origin/HEAD`, else `development` |
 | `overview` | `{generatedFrom?, tool?}` for the overview text |
@@ -167,6 +175,7 @@ test an orchestration without the binary.
 | `kitSets` | instances per kit set |
 | `tiers` | component to tier (application mode) |
 | `instances`, `missingSlots` | instances of kit sets; slots the kit variant does not have |
+| `designChanges` | `{kept, dropped}` counts with `keepDesignChanges` |
 | `screens`, `prototype`, `annotations`, `handPages` | application mode: `screens` `{drawn, missing}`, `prototype` `{links, flows, missing}`, `annotations` the Migration annotations written; `handPages` is the `keepIds` result |
 | `tokens` | `{bound, heuristic, raw, numeric, conflicts}` of the token model |
 

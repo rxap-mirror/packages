@@ -4,10 +4,13 @@
 import { execFileSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { assertNoConflicts, detectChanges, formatChanges, type DesignChange } from '../changes/detect';
 import { keepIds, type KeepIdsResult } from '../ids/keep-ids';
 import { probeFontsAsync } from '../io/figcraft-cli';
+import { readFigcraftDoc } from '../io/zip';
 import { writeJson } from '../util/fs';
 import { createBuildContext, resolveCli } from './context';
+import { applyDesignChanges, markGeneratedLayers } from './design-changes';
 import { arrangeLibraryPage, BUILTIN_POST_PROCESSORS } from './post-process';
 import { BuildScript } from './script';
 import { modeFor } from './modes';
@@ -22,6 +25,15 @@ export async function buildProject(options: BuildOptions): Promise<BuildResult> 
   mode.validate(bc);
   const out = path.resolve(options.workspaceRoot, options.output ?? config.designFile);
   const tmp = `${out}.tmp.figcraft`;
+
+  // Design changes made in the design tool since the last build: the rebuild refuses to overwrite them, or (with
+  // `keepDesignChanges`) carries them over once the new file has the ids of the old one.
+  let pendingChanges: DesignChange[] = [];
+  if (fs.existsSync(out) && fs.statSync(out).size > 4096) {
+    const previous = readFigcraftDoc(out);
+    assertNoConflicts(previous, { keepDesignChanges: options.keepDesignChanges });
+    if (options.keepDesignChanges) pendingChanges = detectChanges(previous);
+  }
 
   const pages = mode.pages(bc);
   for (const page of pages) page.count = mode.count(bc, page);
@@ -49,12 +61,23 @@ export async function buildProject(options: BuildOptions): Promise<BuildResult> 
   }
 
   const context: PostProcessContext = { bc, file: tmp, cli, pages: results, svgs, variantIds };
-  for (const p of [...BUILTIN_POST_PROCESSORS, ...(mode.postProcessors?.(bc) ?? []), ...(options.postProcessors ?? [])]) await p.run(context);
+  for (const p of [...BUILTIN_POST_PROCESSORS, ...(mode.postProcessors?.(bc) ?? []), ...(options.postProcessors ?? []), markGeneratedLayers]) await p.run(context);
 
   const warnings: string[] = [];
+  const designChanges: BuildResult['designChanges'] = { kept: [], dropped: [] };
   if (fs.existsSync(out) && fs.statSync(out).size > 4096) {
     const kept = keepIds(out, tmp, { handPages: mode.handPages(pages) });
     reportKept(bc, kept, out, warnings);
+    const carried = applyDesignChanges(tmp, pendingChanges);
+    designChanges.kept = carried.applied;
+    designChanges.dropped = carried.dropped;
+    if (pendingChanges.length) bc.report.designChanges = { kept: carried.applied.length, dropped: carried.dropped.length };
+    if (carried.applied.length) bc.log(`[figcraft-build] design changes kept:\n${formatChanges(carried.applied)}`);
+    for (const c of carried.dropped) {
+      const message = `design change dropped (the layer is gone or the change is not one property): ${formatChanges([c])}`;
+      warnings.push(message);
+      bc.warn(`[figcraft-build] WARNING ${message}`);
+    }
   }
   await arrangeLibraryPage(cli, tmp);
   const published = config.publish ? await publish(bc, cli, tmp) : 'no';
@@ -74,6 +97,7 @@ export async function buildProject(options: BuildOptions): Promise<BuildResult> 
     report,
     warnings,
     errors: [],
+    designChanges,
   };
 }
 
@@ -85,7 +109,7 @@ export async function runBuild(options: BuildOptions): Promise<BuildResult & { e
   } catch (e) {
     if (!(e instanceof Error)) throw e;
     const output = path.resolve(options.workspaceRoot, options.output ?? options.config.designFile);
-    return { output, pages: [], published: 'no', report: finishReport(undefined), warnings: [], errors: [e instanceof BuildError || e.message ? e.message : String(e)], exitCode: 2 };
+    return { output, pages: [], published: 'no', report: finishReport(undefined), warnings: [], designChanges: { kept: [], dropped: [] }, errors: [e instanceof BuildError || e.message ? e.message : String(e)], exitCode: 2 };
   }
 }
 

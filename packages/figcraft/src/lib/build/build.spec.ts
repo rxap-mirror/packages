@@ -1,8 +1,11 @@
+import { randomBytes } from 'node:crypto';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { parseConfig, type FigcraftConfig } from '../config/config';
 import type { CaptureIndex } from '../capture/cache-types';
+import { markGenerated } from '../changes/mark';
+import { DesignChangesError } from '../changes/detect';
 import { hasZipTools, pack } from '../io/zip';
 import { buildProject, runBuild } from './build';
 import { LibraryMode } from './modes';
@@ -176,6 +179,54 @@ describeIfZip('buildProject (with the FakeFigcraftCli)', () => {
     fs.writeFileSync(path.join(dir, 'out/lib.figcraft'), 'previous');
     await expect(buildProject(options({ config: configOf({ publish: true }) }, { failOn: { 'library.publish': 'boom' } }))).rejects.toThrow(/boom/);
     expect(fs.readFileSync(path.join(dir, 'out/lib.figcraft'), 'utf8')).toBe('previous');
+  });
+
+  describe('design changes', () => {
+    /** a previous design file with a generated layer that was edited in the design tool (width 100 -> 120) */
+    const previous = (edited: boolean): string => {
+      const nodes: Record<string, any> = {
+        '1': { id: '1', type: 'page', name: 'Overview', children: ['2'] },
+        '2': { id: '2', type: 'section', name: 'lib', parent: '1', children: [], width: 100, description: randomBytes(6000).toString('hex') },
+      };
+      markGenerated(nodes);
+      if (edited) nodes['2'].width = 120;
+      const src = fs.mkdtempSync(path.join(dir, 'prev-'));
+      fs.writeFileSync(path.join(src, 'document.json'), JSON.stringify({ nodes, pages: ['1'], next_id: 3, variables: { collections: [], variables: [] }, styles: [] }));
+      fs.mkdirSync(path.join(dir, 'out'), { recursive: true });
+      pack(src, path.join(dir, 'out/lib.figcraft'));
+      return path.join(dir, 'out/lib.figcraft');
+    };
+
+    it('refuses to rebuild over design changes, listing them, and leaves the file and the scripts alone', async () => {
+      const file = previous(true);
+      const before = fs.readFileSync(file);
+      const o = options();
+      const error = await buildProject(o).catch((e) => e);
+      expect(error).toBeInstanceOf(DesignChangesError);
+      expect(error.message).toContain('Overview / lib');
+      expect(error.message).toContain('width 100 -> 120');
+      expect(fs.readFileSync(file).equals(before)).toBe(true);
+      expect(o.cli.runs.map((r) => r.opts.label)).toEqual(['fonts-probe']);
+    });
+
+    it('is a failed build for runBuild: exit code 2 and the list', async () => {
+      previous(true);
+      const r = await runBuild(options());
+      expect([r.exitCode, r.errors[0]]).toEqual([2, expect.stringContaining('width 100 -> 120')]);
+    });
+
+    it('rebuilds a file without design changes, and one with them when keepDesignChanges is set (reporting what it kept or dropped)', async () => {
+      previous(false);
+      await expect(buildProject(options())).resolves.toBeDefined();
+      previous(true);
+      const warnings: string[] = [];
+      const result = await buildProject(options({ keepDesignChanges: true, warn: (m) => warnings.push(m) }));
+      // keepIds gives the layer of the page the fake cli did not draw back; its edit is carried over, and kept in the report
+      expect(result.designChanges.kept.map((c) => [c.nodeId, c.property, c.newValue])).toEqual([['2', 'width', 120]]);
+      expect(result.designChanges.dropped).toEqual([]);
+      expect(result.report.designChanges).toEqual({ kept: 1, dropped: 0 });
+      expect(warnings).toEqual([]);
+    });
   });
 
   it('writes to `output` instead of the configured design file, and builds only the classes of `only`', async () => {

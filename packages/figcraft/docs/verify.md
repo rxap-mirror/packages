@@ -139,6 +139,10 @@ conflictsForBuild(prevDoc, { keepDesignChanges }); // what a rebuild would overw
 assertNoConflicts(prevDoc); // throws DesignChangesError with the list
 ```
 
+The build (`buildProject`) does both ends: `markGeneratedLayers` is its last post processor (before `keepIds`, so the hashes
+survive the renumbering), and before building it runs `assertNoConflicts` on the previous file unless `keepDesignChanges`
+is set, in which case the edits are set again on the new file after `keepIds` (docs/build.md, "Pipeline").
+
 `prismKey` is the nearest `prismKey` up the tree (the variant, else the component set), `source` the plugin data
 `fcSource` up the tree or `sourceOf(prismKey)`. Layers that were deleted, or added by hand in a generated container,
 are not detected (the marker only knows the layers it stamped).

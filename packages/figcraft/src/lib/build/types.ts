@@ -4,6 +4,7 @@ import type { CacheEntry, CaptureFile, CaptureIndex, CaptureRecord, ScreensOutpu
 import type { OverridesCatalog, PrototypeCatalog, ScreensCatalog } from '../catalog/catalog';
 import type { SelectorClass } from '../capture/selector-classes';
 import type { FigcraftConfig, FigcraftMode } from '../config/config';
+import type { DesignChange } from '../changes/detect';
 import type { CarryStats } from '../ids/keep-ids-core';
 import type { FigcraftCli, StepRef, StepResult } from '../io/figcraft-cli';
 import type { Rgba } from '../model/types';
@@ -114,7 +115,7 @@ export interface BuildOptions {
   linkedLibraries?: LinkedLibrary[];
   /** (application mode) the catalogues of the project; default: `<project root>/figcraft/{screens,prototype,overrides}.json` */
   catalogs?: BuildCatalogs;
-  /** (application mode) carry design changes made in the file over a rebuild; read by the modes that need it */
+  /** carry the design changes made in the file (see the `fcGenerated` marker) over a rebuild instead of refusing it */
   keepDesignChanges?: boolean;
   /** (application mode) write a migration annotation for every accepted override; default `config.annotations` */
   annotations?: boolean;
@@ -163,6 +164,8 @@ export interface BuildReport {
   prototype?: Record<string, unknown>;
   /** Migration annotations written (application mode) */
   annotations?: number;
+  /** with `keepDesignChanges`: how many design changes were carried over and dropped */
+  designChanges?: { kept: number; dropped: number };
   handPages?: CarryStats;
   tokens: TokenBinder['stats'];
 }
@@ -330,6 +333,8 @@ export interface BuildResult {
   report: BuildReport;
   /** problems that did not stop the build (an instance without its main component, ...) */
   warnings: string[];
+  /** with `keepDesignChanges`: the edits of the previous file carried over, and the ones that could not be */
+  designChanges: { kept: DesignChange[]; dropped: DesignChange[] };
   /** problems that make the build fail: `runBuild` turns them into exit code 2 */
   errors: string[];
 }
