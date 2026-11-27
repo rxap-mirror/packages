@@ -280,6 +280,8 @@ export interface BuildMode {
   validate(bc: BuildContext): void;
   /** the pages of the file in order; the first one is the overview */
   pages(bc: BuildContext): PageSpec[];
+  /** how many classes a page will draw (the overview lists them before the pages are emitted) */
+  count(bc: BuildContext, page: PageSpec): number;
   /** the first page's content (after `library.add` and the rename) */
   emitOverview(bc: BuildContext, s: BuildScript, pages: PageSpec[]): void;
   /** the content of one page; returns the number of classes drawn */
@@ -294,4 +296,18 @@ export class BuildError extends Error {
     super(message);
     this.name = 'BuildError';
   }
+}
+
+/** What one build did. */
+export interface BuildResult {
+  /** the design file written (absolute) */
+  output: string;
+  pages: { name: string; classes: number; steps: number }[];
+  /** `yes`: published as a library; `unchanged`: nothing new to publish; `no`: `config.publish` is off */
+  published: 'yes' | 'unchanged' | 'no';
+  report: BuildReport;
+  /** problems that did not stop the build (an instance without its main component, ...) */
+  warnings: string[];
+  /** problems that make the build fail: `runBuild` turns them into exit code 2 */
+  errors: string[];
 }

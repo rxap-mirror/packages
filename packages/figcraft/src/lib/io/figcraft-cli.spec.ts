@@ -1,7 +1,7 @@
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { createFigcraftCli, parseStepResults, probeFonts, Script, type FigcraftCli, type ScriptStep } from './figcraft-cli';
+import { createFigcraftCli, parseStepResults, probeFonts, probeFontsAsync, Script, type FigcraftCli, type ScriptStep } from './figcraft-cli';
 
 describe('Script', () => {
   it('numbers refs and returns a $ref only for steps that are named', () => {
@@ -103,5 +103,12 @@ describe('probeFonts', () => {
   it('is empty when the result is not a list', () => {
     const cli: FigcraftCli = { run: () => [{ ok: true, step: 0, command: 'text.fonts', result: {} }] };
     expect(probeFonts(cli).size).toBe(0);
+  });
+});
+
+describe('probeFontsAsync', () => {
+  it('works with a cli that answers asynchronously', async () => {
+    const cli: FigcraftCli = { run: async () => [{ ok: true, step: 0, command: 'text.fonts', result: ['Inter'] }] };
+    expect([...(await probeFontsAsync(cli))]).toEqual(['Inter']);
   });
 });

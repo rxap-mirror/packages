@@ -1,0 +1,99 @@
+// What runs on the finished pages: the colours of imported svgs are bound to tokens (their layers are only known after
+// the commands ran), and the kit components FigCraft copies into the file are laid out.
+import { Script, type FigcraftCli } from '../io/figcraft-cli';
+import { readFigcraftDoc } from '../io/zip';
+import type { Rgba } from '../model/types';
+import { rawColor, useVar } from './emit-common';
+import { cssRgb, toRgba } from './naming';
+import type { PostProcessContext, PostProcessor } from './types';
+
+interface ColorEntry {
+  paint?: { type?: string; color?: string | { r: number; g: number; b: number; a?: number }; opacity?: number };
+  targets?: unknown[];
+}
+
+const parseHex = (c: string, opacity: number): Rgba => ({
+  r: parseInt(c.slice(1, 3), 16),
+  g: parseInt(c.slice(3, 5), 16),
+  b: parseInt(c.slice(5, 7), 16),
+  a: (c.length === 9 ? parseInt(c.slice(7, 9), 16) / 255 : 1) * opacity,
+});
+
+/** Imported SVGs (icons): bind their colours (read back with selection.colors) to the declared tokens. */
+export const bindSvgColors: PostProcessor = {
+  name: 'bindSvgColors',
+  async run({ bc, file, cli, svgs }: PostProcessContext): Promise<void> {
+    if (!svgs.length) return;
+    const q = new Script('svg-colors');
+    for (const j of svgs) q.add('selection.colors', { ids: [j.id] });
+    const res = await cli.run(q.steps, { in: file, label: 'svg-colors' });
+    const bind = new Script('svg-bind');
+    let n = 0;
+    svgs.forEach((j, i) => {
+      const lights = [...j.markup.matchAll(/(?<![\w-])(fill|stroke):\s*([^;"]+)/gi)].map((m) => m[2].trim());
+      const byLight = new Map<string, { dark: string | null | undefined; decl: string | null | undefined }>();
+      lights.forEach((l, k) => {
+        const key = cssRgb(l);
+        if (key && !byLight.has(key)) byLight.set(key, { dark: j.dark[k], decl: j.decl[k] });
+      });
+      const colors = ((res[i]?.result as { colors?: ColorEntry[] } | undefined)?.colors ?? []) as ColorEntry[];
+      for (const c of colors) {
+        const p = c.paint;
+        if (!p || p.type !== 'solid') continue;
+        const c0 = p.color;
+        if (c0 === undefined) continue;
+        const light: Rgba =
+          typeof c0 === 'string'
+            ? parseHex(c0, p.opacity ?? 1)
+            : { r: Math.round(c0.r * 255), g: Math.round(c0.g * 255), b: Math.round(c0.b * 255), a: (c0.a ?? 1) * (p.opacity ?? 1) };
+        const hit = byLight.get(`${light.r},${light.g},${light.b}`);
+        const dark = hit?.dark && cssRgb(hit.dark) ? toRgba(hit.dark) : null;
+        const decl = hit?.decl && /currentcolor/i.test(hit.decl) ? j.current : hit?.decl;
+        const r = bc.tokens.color(decl, j.current, light, dark, 'fill');
+        if ('var' in r) {
+          useVar(bc, bind, r.var);
+          bind.add('selection.bindColorVariable', { targets: c.targets, variable: r.var });
+          n++;
+        } else rawColor(bc, j.owner, light);
+      }
+    });
+    if (n) await cli.run(bind.steps, { in: file, out: file, label: 'svg-bind' });
+  },
+};
+
+/**
+ * FigCraft puts its copy of every imported kit component on the "Library components" page at the place the component
+ * has in the kit, and the kit spreads them over several pages: on the one page here they lay on top of each other.
+ * Laid out in rows by name instead, 80px apart, so a designer can find and read each.
+ */
+// DEVIATION: the old library build did not arrange the page (it imported no kit components); the viewer copy does,
+// and a library whose captures hold instances of the kit's composable sets needs it as well.
+export async function arrangeLibraryPage(cli: FigcraftCli, file: string): Promise<void> {
+  const doc = readFigcraftDoc<{ nodes: Record<string, { id: string; type: string; name: string; children?: string[]; width: number; height: number }> }>(file);
+  const page = Object.values(doc.nodes).find((n) => n.type === 'page' && n.name === 'Library components');
+  if (!page?.children?.length) return;
+  const items = page.children
+    .map((id) => doc.nodes[id])
+    .filter(Boolean)
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const GAP_LIB = 80;
+  const ROW = 2400;
+  const s = new Script('library-arrange');
+  let x = 0;
+  let y = 0;
+  let rowH = 0;
+  for (const n of items) {
+    if (x > 0 && x + n.width > ROW) {
+      x = 0;
+      y += rowH + GAP_LIB;
+      rowH = 0;
+    }
+    s.add('node.set', { ids: [n.id], props: { x, y } });
+    x += n.width + GAP_LIB;
+    rowH = Math.max(rowH, n.height);
+  }
+  await cli.run(s.steps, { in: file, out: file, label: 'library-arrange' });
+}
+
+/** The processors every build runs, in this order, before the ones of the options. */
+export const BUILTIN_POST_PROCESSORS: PostProcessor[] = [bindSvgColors];

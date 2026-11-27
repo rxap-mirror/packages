@@ -1,6 +1,6 @@
 import * as path from 'node:path';
 import { emitOverviewSection, type OverviewLine } from '../emit-overview';
-import { emitPage } from '../emit-page';
+import { emitPage, entriesOf } from '../emit-page';
 import type { BuildScript } from '../script';
 import { BuildError, type BuildContext, type BuildMode, type BuildProject, type PageSpec } from '../types';
 
@@ -42,6 +42,10 @@ export class LibraryMode implements BuildMode {
       ...byName.filter((p) => !groupOf(bc, p)).map(page),
       ...groups.flatMap((g): PageSpec[] => [{ name: g, kind: 'divider', select: false }, ...byName.filter((p) => groupOf(bc, p) === g).map(page)]),
     ];
+  }
+
+  count(bc: BuildContext, page: PageSpec): number {
+    return page.project ? entriesOf(bc, page.project).length : 0;
   }
 
   emitOverview(bc: BuildContext, s: BuildScript, pages: PageSpec[]): void {

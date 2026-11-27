@@ -23,6 +23,7 @@ describe.each([
     expect(() => mode.pages(bc)).toThrow('not implemented yet (follow-up)');
     expect(() => mode.emitOverview(bc, undefined as never, [])).toThrow('not implemented yet (follow-up)');
     expect(() => mode.emitPage(bc, undefined as never, undefined as never)).toThrow('not implemented yet (follow-up)');
+    expect(() => mode.count(bc, undefined as never)).toThrow('not implemented yet (follow-up)');
     expect(() => mode.handPages([])).toThrow('not implemented yet (follow-up)');
   });
 });

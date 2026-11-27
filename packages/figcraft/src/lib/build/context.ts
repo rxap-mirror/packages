@@ -146,7 +146,7 @@ export function createBuildContext(options: BuildOptions, seams: ContextSeams = 
       seams.readCapture ??
       ((project: BuildProject, entry: CacheEntry, cap: CaptureRecord): CaptureFile =>
         readJson<CaptureFile>(path.join(cachePaths(workspaceRoot, config.cacheDir, project.name).outDir, entry.className, `${cap.key}.json`))),
-    selectorClasses: seams.selectorClasses ?? ((project) => scanSelectorClasses(workspaceRoot, project)),
+    selectorClasses: seams.selectorClasses ?? ((project) => (fs.existsSync(path.join(workspaceRoot, project.root)) ? scanSelectorClasses(workspaceRoot, project) : [])),
     log,
     warn,
   };

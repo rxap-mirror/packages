@@ -17,6 +17,9 @@ export class KitMode implements BuildMode {
   pages(_bc: BuildContext): PageSpec[] {
     return todo();
   }
+  count(_bc: BuildContext, _page: PageSpec): number {
+    return todo();
+  }
   emitOverview(_bc: BuildContext, _s: BuildScript, _pages: PageSpec[]): void {
     todo();
   }

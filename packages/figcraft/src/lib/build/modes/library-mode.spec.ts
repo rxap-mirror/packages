@@ -63,6 +63,8 @@ describe('LibraryMode.emitPage', () => {
     const bc = testContext({ captures: { ui: { project: 'ui', packageName: '@x/ui', root: 'libs/ui', capturedAt: '', entries: [entry] } }, readCapture: () => file });
     const s = new BuildScript('t');
     const page: PageSpec = { name: '@x/ui', kind: 'library', project: TEST_PROJECT, select: true };
+    expect(mode.count(bc, page)).toBe(1);
+    expect(mode.count(bc, { name: 'Overview', kind: 'overview', select: false })).toBe(0);
     expect(mode.emitPage(bc, s, page)).toBe(1);
     expect(s.steps.some((st) => st.command === 'component.combineVariants')).toBe(true);
   });

@@ -1,8 +1,7 @@
 import type { Rgba } from '../model/types';
 import type { TokenRole } from '../tokens/tokens';
 import { hexa, parseExpr, type Expr } from '../tokens/token-model';
-import type { StepRef, VarRef } from '../io/figcraft-cli';
-import type { BuildScript } from './script';
+import type { Script, StepRef, VarRef } from '../io/figcraft-cli';
 import type { BuildContext, DarkColors, LayerCtx } from './types';
 
 /** A paint as the emit layer carries it: a kit variable (with the opacity it applies) or a literal colour. */
@@ -16,7 +15,7 @@ export interface BoundPaint {
  * Kit variables are copied into the file (linked, read-only) the first time a layer uses them; after that, layers
  * refer to them by name like local variables.
  */
-export function useVar(bc: BuildContext, s: BuildScript, name: string): VarRef {
+export function useVar(bc: BuildContext, s: Script, name: string): VarRef {
   if (!bc.imported.has(name)) {
     bc.imported.add(name);
     s.add('library.importVariable', { library: bc.kitName, variable: name });
@@ -25,13 +24,13 @@ export function useVar(bc: BuildContext, s: BuildScript, name: string): VarRef {
 }
 
 /** Styles are applied through the library every time; false when the kit has no such style. */
-export function applyStyle(bc: BuildContext, s: BuildScript, ids: StepRef[], style: string): boolean {
+export function applyStyle(bc: BuildContext, s: Script, ids: StepRef[], style: string): boolean {
   if (!bc.kit.styles.has(style)) return false;
   s.add('library.applyStyle', { library: bc.kitName, style, ids });
   return true;
 }
 
-export const paintOf = (bc: BuildContext, s: BuildScript, p: BoundPaint): VarRef | string | undefined => (p.var ? useVar(bc, s, p.var) : p.color);
+export const paintOf = (bc: BuildContext, s: Script, p: BoundPaint): VarRef | string | undefined => (p.var ? useVar(bc, s, p.var) : p.color);
 
 export function rawColor(bc: BuildContext, owner: string, c: Rgba): void {
   (bc.report.rawColors[owner] ??= new Set()).add(hexa(c));

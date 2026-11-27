@@ -49,6 +49,7 @@ export * from './lib/capture/usage';
 // endregion
 
 // region build
+export * from './lib/build/build';
 export * from './lib/build/context';
 export * from './lib/build/emit-common';
 export * from './lib/build/emit-kit';
@@ -64,6 +65,7 @@ export * from './lib/build/modes/index';
 export * from './lib/build/modes/kit-mode';
 export * from './lib/build/modes/library-mode';
 export * from './lib/build/naming';
+export * from './lib/build/post-process';
 export * from './lib/build/roles';
 export * from './lib/build/script';
 export * from './lib/build/svg';

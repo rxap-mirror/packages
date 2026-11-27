@@ -156,10 +156,21 @@ export function createFigcraftCli({ bin = 'figcraft-cli', scriptsDir, keepScript
 
 export const defaultFigcraftCli: FigcraftCli = createFigcraftCli();
 
-/** The font families FigCraft can lay text out with on this machine (installed, or built in): `text.fonts`. */
-export function probeFonts(cli: FigcraftCli): Set<string> {
-  const results = cli.run([{ command: 'text.fonts', params: {} }], { label: 'fonts-probe' });
-  if (results instanceof Promise) throw new Error('probeFonts needs a synchronous FigcraftCli');
+const FONTS_PROBE: ScriptStep[] = [{ command: 'text.fonts', params: {} }];
+
+const familiesOf = (results: StepResult[]): Set<string> => {
   const list = results[0]?.result;
   return new Set(Array.isArray(list) ? list.filter((f): f is string => typeof f === 'string') : []);
+};
+
+/** The font families FigCraft can lay text out with on this machine (installed, or built in): `text.fonts`. */
+export function probeFonts(cli: FigcraftCli): Set<string> {
+  const results = cli.run(FONTS_PROBE, { label: 'fonts-probe' });
+  if (results instanceof Promise) throw new Error('probeFonts needs a synchronous FigcraftCli; use probeFontsAsync');
+  return familiesOf(results);
+}
+
+/** `probeFonts` for a cli that may answer asynchronously. */
+export async function probeFontsAsync(cli: FigcraftCli): Promise<Set<string>> {
+  return familiesOf(await cli.run(FONTS_PROBE, { label: 'fonts-probe' }));
 }
