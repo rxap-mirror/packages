@@ -33,8 +33,15 @@ export * from './lib/catalog/catalog';
 
 // region capture
 export * from './lib/capture/browser';
+export * from './lib/capture/cache-types';
 export * from './lib/capture/declared';
+export * from './lib/capture/images';
+export * from './lib/capture/jobs';
 export * from './lib/capture/playwright-types';
+export * from './lib/capture/selector-classes';
 export * from './lib/capture/serialize-dom-path';
 export * from './lib/capture/server';
+export * from './lib/capture/source-index';
+export * from './lib/capture/targets';
+export * from './lib/capture/usage';
 // endregion

@@ -1,5 +1,5 @@
 import * as jsoncEslintParser from 'jsonc-eslint-parser';
-import baseConfig from '../../eslint.config.mjs';
+import baseConfig, { dependencyChecksOptions } from '../../eslint.config.mjs';
 
 export default [
   ...baseConfig,
@@ -7,6 +7,8 @@ export default [
     files: ['package.json'],
     rules: {
       '@nx/nx-plugin-checks': 'error',
+      // typescript is the workspace's compiler, loaded on demand by the capture's source index (not shipped)
+      '@nx/dependency-checks': ['error', dependencyChecksOptions(['typescript'])],
     },
     languageOptions: {
       parser: jsoncEslintParser,
