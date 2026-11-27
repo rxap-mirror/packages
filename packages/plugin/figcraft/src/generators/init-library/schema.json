@@ -4,14 +4,54 @@
   "title": "",
   "type": "object",
   "properties": {
-    "project": { "type": "string", "description": "The library project.", "$default": { "$source": "projectName" } },
-    "projects": { "type": "array", "items": { "type": "string" }, "description": "Several library projects." },
-    "designFile": { "type": "string", "description": "The design file. Default: one file per library, `<root>/src/<name>.figcraft`. Pass one path to share a file." },
-    "pageName": { "type": "string", "description": "Page of the library in its file. Default: the npm name." },
-    "group": { "type": "string", "description": "Separator page that groups libraries sharing a file, e.g. `- Material`." },
-    "publish": { "type": "boolean", "description": "Publish the file as a FigCraft library so other repositories can link it." },
-    "overwrite": { "type": "boolean", "default": false, "description": "Overwrite an existing figcraft.json." },
-    "skipFormat": { "type": "boolean", "default": false, "description": "Whether to skip formatting generated files." }
+    "project": {
+      "type": "string",
+      "description": "The library project.",
+      "$default": {
+        "$source": "projectName"
+      }
+    },
+    "projects": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Several library projects."
+    },
+    "designFile": {
+      "type": "string",
+      "description": "The design file. Default: one file per library, `<root>/src/<name>.figcraft`. Pass one path to share a file."
+    },
+    "pageName": {
+      "type": "string",
+      "description": "Page of the library in its file. Default: the npm name."
+    },
+    "group": {
+      "type": "string",
+      "description": "Separator page that groups libraries sharing a file, e.g. `- Material`."
+    },
+    "publish": {
+      "type": "boolean",
+      "description": "Publish the file as a FigCraft library so other repositories can link it."
+    },
+    "overwrite": {
+      "type": "boolean",
+      "default": false,
+      "description": "Overwrite an existing figcraft.json."
+    },
+    "skipFormat": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether to skip formatting generated files."
+    },
+    "kit": {
+      "type": "string",
+      "description": "The kit file the libraries link, relative to the workspace root."
+    },
+    "composition": {
+      "type": "string",
+      "description": "The kit contract next to it."
+    }
   },
   "required": []
 }

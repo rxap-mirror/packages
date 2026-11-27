@@ -71,6 +71,11 @@ describe('init-library generator', () => {
     }
   });
 
+  it('writes the kit file and its composition when given', async () => {
+    await initLibraryGenerator(tree, { project: 'tour', kit: 'design/kit.figcraft', composition: 'design/kit.composition.json', skipFormat: true });
+    expect(readJson(tree, 'packages/tour/figcraft/figcraft.json')).toMatchObject({ kit: 'design/kit.figcraft', composition: 'design/kit.composition.json' });
+  });
+
   it('honours pageName and publish', async () => {
     await initLibraryGenerator(tree, { project: 'tour', pageName: 'Tour', publish: true, skipFormat: true });
     expect(readJson(tree, 'packages/tour/figcraft/figcraft.json')).toMatchObject({ pageName: 'Tour', publish: true });

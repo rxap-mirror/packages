@@ -5,6 +5,8 @@ export interface InitLibraryGeneratorSchema {
   pageName?: string;
   group?: string;
   publish?: boolean;
+  kit?: string;
+  composition?: string;
   overwrite?: boolean;
   skipFormat?: boolean;
 }

@@ -41,6 +41,8 @@ export async function initLibraryGenerator(tree: Tree, options: InitLibraryGener
         pageName: options.pageName ?? npmName ?? name,
         group: options.group,
         publish: options.publish,
+        kit: options.kit,
+        composition: options.composition,
         prismOutputPath: prismOutputPath(project, name),
       },
       options.overwrite,
@@ -57,6 +59,8 @@ export async function initLibraryGenerator(tree: Tree, options: InitLibraryGener
       pageName: options.pageName,
       group: options.group,
       publish: options.publish,
+      kit: options.kit,
+      composition: options.composition,
     });
   }
 
