@@ -40,7 +40,14 @@ export async function initGenerator(tree: Tree, options: InitGeneratorSchema) {
 
 function initTargetDefaults(tree: Tree, designDir: string) {
   const nxJson = readNxJson(tree) ?? {};
-  const inputs = ['default', '{projectRoot}/figcraft/**/*', `{workspaceRoot}/${designDir}/*.figcraft`];
+  // A build is invalidated by its sources, the sources of its dependencies (their design files link into it), the
+  // configuration and the kit. Design files themselves are outputs and change bytes on every build, so they are
+  // excluded first; the kit file is added back after the exclusion.
+  const exclude = '!{workspaceRoot}/**/*.figcraft';
+  const configuration = '{projectRoot}/figcraft/**/*';
+  const kit = `{workspaceRoot}/${designDir}/*.figcraft`;
+  const inputs = ['default', '^default', exclude, configuration, kit];
+  const readInputs = ['default', exclude, configuration];
 
   CoerceTargetDefaults(
     nxJson,
@@ -67,10 +74,10 @@ function initTargetDefaults(tree: Tree, designDir: string) {
   CoerceTargetDefaults(
     nxJson,
     'figcraft-verify',
-    { cache: false, dependsOn: ['figcraft-build'], inputs },
+    { cache: false, dependsOn: ['figcraft-build'], inputs: readInputs },
     Strategy.MERGE,
   );
-  CoerceTargetDefaults(nxJson, 'figcraft-changes', { cache: false, inputs }, Strategy.MERGE);
+  CoerceTargetDefaults(nxJson, 'figcraft-changes', { cache: false, inputs: readInputs }, Strategy.MERGE);
 
   updateNxJson(tree, nxJson);
 }

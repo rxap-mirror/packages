@@ -15,6 +15,7 @@ export async function initKitGenerator(tree: Tree, options: InitKitGeneratorSche
   for (const name of options.projects) {
     const project = getProjects(tree).get(name);
     if (!project) throw new Error(`unknown project ${name}`);
+    const designFile = options.designFile ?? joinPathFragments(project.root, `${options.libraryName}.figcraft`);
     writeConfig(
       tree,
       name,
@@ -22,7 +23,7 @@ export async function initKitGenerator(tree: Tree, options: InitKitGeneratorSche
         mode: 'kit',
         adapter: 'material',
         docName: options.libraryName,
-        designFile: options.designFile ?? joinPathFragments(project.root, `${options.libraryName}.figcraft`),
+        designFile,
         composition: options.composition ?? joinPathFragments(project.root, `${options.libraryName}.composition.json`),
         compose: joinPathFragments(project.root, 'figcraft', 'compose.json'),
         publish: true,
@@ -33,7 +34,7 @@ export async function initKitGenerator(tree: Tree, options: InitKitGeneratorSche
     const dir = joinPathFragments(project.root, 'figcraft');
     writeIfMissing(tree, joinPathFragments(dir, 'compose.json'), '{}\n');
     writeIfMissing(tree, joinPathFragments(dir, 'overrides.json'), JSON.stringify(emptyOverrides(), null, 2) + '\n');
-    applyTargets(tree, name);
+    applyTargets(tree, name, {}, designFile);
 
     const configured = readProjectConfiguration(tree, name);
     configured.targets!['figcraft-update-test'] ??= {

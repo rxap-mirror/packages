@@ -40,11 +40,23 @@ describe('init-library generator', () => {
     const p = readProjectConfiguration(tree, 'tour');
     expect(p.tags).toContain('figcraft');
     for (const t of ['capture', 'build', 'verify', 'changes']) {
-      expect(p.targets![`figcraft-${t}`]).toEqual({
+      expect(p.targets![`figcraft-${t}`]).toMatchObject({
         executor: `@rxap/plugin-figcraft:${t}`,
         options: { config: '{projectRoot}/figcraft/figcraft.json' },
       });
     }
+  });
+
+  it('declares the design file as the output of the build', async () => {
+    await initLibraryGenerator(tree, { project: 'tour', skipFormat: true });
+    expect(readProjectConfiguration(tree, 'tour').targets!['figcraft-build'].options.output).toBe('packages/tour/src/tour.figcraft');
+  });
+
+  it('a second run leaves project.json byte-identical', async () => {
+    await initLibraryGenerator(tree, { project: 'tour', skipFormat: true });
+    const once = tree.read('packages/tour/project.json', 'utf-8');
+    await initLibraryGenerator(tree, { project: 'tour', skipFormat: true });
+    expect(tree.read('packages/tour/project.json', 'utf-8')).toBe(once);
   });
 
   it('creates empty overrides.json and runs init for the workspace', async () => {

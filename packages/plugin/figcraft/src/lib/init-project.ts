@@ -14,17 +14,31 @@ export function figcraftTargets(): NonNullable<ProjectConfiguration['targets']> 
   );
 }
 
-/** Adds the figcraft targets and tag; existing targets are kept, so a re-run changes nothing. */
-export function applyTargets(tree: Tree, projectName: string, extra: Record<string, Record<string, unknown>> = {}): void {
+/**
+ * Adds the figcraft targets and tag. Existing targets are kept and only get what they lack, appended after
+ * their own keys, so a re-run changes nothing (not even the key order). `extra` holds target-level additions
+ * (e.g. `syncGenerators`); `outputs` maps a target to the design file it writes, declared as `options.output`
+ * so Nx can store and restore it.
+ */
+export function applyTargets(
+  tree: Tree,
+  projectName: string,
+  extra: Record<string, Record<string, unknown>> = {},
+  designFile?: string,
+): void {
   const project = readProjectConfiguration(tree, projectName);
   project.targets ??= {};
   for (const [name, target] of Object.entries(figcraftTargets())) {
-    project.targets[name] ??= target;
-    Object.assign(project.targets[name], { ...extra[name], ...project.targets[name] });
+    const existing = (project.targets[name] ??= target) as Record<string, any>;
+    for (const [key, value] of Object.entries(extra[name] ?? {})) existing[key] ??= value;
+    if (designFile && name === 'figcraft-build') (existing['options'] ??= {})['output'] ??= designFile;
   }
   project.tags ??= [];
   if (!project.tags.includes('figcraft')) project.tags.push('figcraft');
   updateProjectConfiguration(tree, projectName, project);
+  // Nx writes the keys of a target in its own order the next time it reads the file; write that order now, so a
+  // re-run changes nothing.
+  updateProjectConfiguration(tree, projectName, readProjectConfiguration(tree, projectName));
 }
 
 /** The folder of the static styleguide build: the declared output of `prism-build`, else the default. */

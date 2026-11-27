@@ -30,6 +30,8 @@ export async function initLibraryGenerator(tree: Tree, options: InitLibraryGener
 
     const pkgFile = joinPathFragments(project.root, 'package.json');
     const npmName: string | undefined = tree.exists(pkgFile) ? readJson(tree, pkgFile).name : undefined;
+    const designFile =
+      options.designFile ?? joinPathFragments(project.sourceRoot ?? joinPathFragments(project.root, 'src'), `${name}.figcraft`);
     writeConfig(
       tree,
       name,
@@ -37,7 +39,7 @@ export async function initLibraryGenerator(tree: Tree, options: InitLibraryGener
         mode: 'library',
         adapter: 'material',
         docName: options.docName ?? name,
-        designFile: options.designFile ?? joinPathFragments(project.sourceRoot ?? joinPathFragments(project.root, 'src'), `${name}.figcraft`),
+        designFile,
         pageName: options.pageName ?? npmName ?? name,
         group: options.group,
         publish: options.publish,
@@ -52,7 +54,7 @@ export async function initLibraryGenerator(tree: Tree, options: InitLibraryGener
       joinPathFragments(project.root, 'figcraft', 'overrides.json'),
       JSON.stringify(emptyOverrides(), null, 2) + '\n',
     );
-    applyTargets(tree, name);
+    applyTargets(tree, name, {}, designFile);
 
     GenerateSerializedSchematicFile(tree, project.root, '@rxap/plugin-figcraft', 'init-library', {
       designFile: options.designFile,

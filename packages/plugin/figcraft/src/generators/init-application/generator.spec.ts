@@ -72,6 +72,18 @@ describe('init-application generator', () => {
     expect(p.targets!['figcraft-build'].syncGenerators).toEqual(['@rxap/plugin-figcraft:sync-screens']);
   });
 
+  it('declares the design file as the output of the build, so Nx can restore it from the cache', async () => {
+    await initApplicationGenerator(tree, { project: 'viewer', skipFormat: true });
+    expect(readProjectConfiguration(tree, 'viewer').targets!['figcraft-build'].options.output).toBe('apps/viewer/src/app.figcraft');
+  });
+
+  it('a second run leaves project.json byte-identical', async () => {
+    await initApplicationGenerator(tree, { project: 'viewer', skipFormat: true });
+    const once = tree.read('apps/viewer/project.json', 'utf-8');
+    await initApplicationGenerator(tree, { project: 'viewer', skipFormat: true });
+    expect(tree.read('apps/viewer/project.json', 'utf-8')).toBe(once);
+  });
+
   it('writes the design profile from a template unless skipped', async () => {
     await initApplicationGenerator(tree, { project: 'viewer', skipFormat: true });
     const profile = tree.read('docs/design/figcraft-guidelines.md', 'utf-8')!;

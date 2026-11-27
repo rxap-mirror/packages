@@ -33,6 +33,19 @@ describe('init generator', () => {
     expect(defaults['figcraft-capture'].outputs).toEqual(['{workspaceRoot}/tmp/figcraft-cache/{projectName}']);
   });
 
+  it('invalidates a build when a dependency changed, but never because of a design file', async () => {
+    await initGenerator(tree, { skipFormat: true });
+    const inputs: string[] = readJson(tree, 'nx.json').targetDefaults['figcraft-build'].inputs;
+    expect(inputs).toContain('^default');
+    const exclude = inputs.indexOf('!{workspaceRoot}/**/*.figcraft');
+    expect(exclude).toBeGreaterThan(-1);
+    // the kit file is an input again after the exclusion, so a new kit version still invalidates
+    expect(inputs.indexOf('{workspaceRoot}/design/*.figcraft')).toBeGreaterThan(exclude);
+    for (const t of ['figcraft-capture', 'figcraft-verify', 'figcraft-changes']) {
+      expect(readJson(tree, 'nx.json').targetDefaults[t].inputs).toContain('!{workspaceRoot}/**/*.figcraft');
+    }
+  });
+
   it('stores *.figcraft files in git lfs and ignores the capture cache', async () => {
     await initGenerator(tree, { skipFormat: true });
     expect(tree.read('.gitattributes', 'utf-8')).toContain('*.figcraft filter=lfs diff=lfs merge=lfs -text');

@@ -118,7 +118,7 @@ export async function initApplicationGenerator(tree: Tree, options: InitApplicat
     );
   }
 
-  applyTargets(tree, name, { 'figcraft-build': { syncGenerators: ['@rxap/plugin-figcraft:sync-screens'] } });
+  applyTargets(tree, name, { 'figcraft-build': { syncGenerators: ['@rxap/plugin-figcraft:sync-screens'] } }, designFile);
 
   GenerateSerializedSchematicFile(tree, project.root, '@rxap/plugin-figcraft', 'init-application', {
     designFile: options.designFile,

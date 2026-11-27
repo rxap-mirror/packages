@@ -44,6 +44,11 @@ describe('init-kit generator', () => {
     });
   });
 
+  it('declares the kit file as the output of the build', async () => {
+    await initKitGenerator(tree, { projects: ['material'], libraryName: 'angular-components', skipFormat: true });
+    expect(readProjectConfiguration(tree, 'material').targets!['figcraft-build'].options.output).toBe('src/material/angular-components.figcraft');
+  });
+
   it('honours designFile and composition', async () => {
     await initKitGenerator(tree, {
       projects: ['material'],
