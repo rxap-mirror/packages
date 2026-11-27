@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json-schema.org/schema",
+  "version": 2,
+  "title": "Verify",
+  "description": "Check the design file against the rendered code without changing it: coverage, visual edge diff, layout, prototype, references, tiers. Exit 2 on findings.",
+  "type": "object",
+  "properties": {
+    "config": { "type": "string", "description": "The figcraft.json of the project. Default: `<projectRoot>/figcraft/figcraft.json`." },
+    "checks": { "type": "array", "items": { "type": "string", "enum": ["coverage", "visual", "layout", "prototype", "tiers", "references"] }, "description": "The checks to run; default all." },
+    "modes": { "type": "array", "items": { "type": "string", "enum": ["light", "dark"] }, "description": "Colour schemes the visual check renders; default both." },
+    "report": { "type": "string", "description": "Folder of report.json, report.md and the diff images. Default: `<cacheDir>/verify`." },
+    "kitName": { "type": "string", "description": "Name of the kit library; default: the first library of the config." }
+  },
+  "required": []
+}

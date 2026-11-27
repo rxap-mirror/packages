@@ -4,6 +4,21 @@
       "implementation": "./src/executors/capture/executor",
       "schema": "./src/executors/capture/schema.json",
       "description": "Render the ng-prism styleguide with Playwright and serialize every variant, state and screen"
+    },
+    "build": {
+      "implementation": "./src/executors/build/executor",
+      "schema": "./src/executors/build/schema.json",
+      "description": "Write the .figcraft design file from the capture (pages, sets, instances, tokens, screens, prototype)"
+    },
+    "verify": {
+      "implementation": "./src/executors/verify/executor",
+      "schema": "./src/executors/verify/schema.json",
+      "description": "Check the design file against the rendered code: coverage, edge diff, layout, prototype, references, tiers"
+    },
+    "changes": {
+      "implementation": "./src/executors/changes/executor",
+      "schema": "./src/executors/changes/schema.json",
+      "description": "List what a designer changed on generated nodes (design to code); exit 2 while open"
     }
   }
 }
