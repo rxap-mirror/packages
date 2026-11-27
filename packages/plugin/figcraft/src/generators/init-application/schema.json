@@ -1,0 +1,20 @@
+{
+  "$schema": "http://json-schema.org/schema",
+  "$id": "FigcraftInitApplication",
+  "title": "",
+  "type": "object",
+  "properties": {
+    "project": { "type": "string", "description": "The application project.", "$default": { "$source": "projectName" } },
+    "prismProject": { "type": "string", "description": "The project that provides the styleguide build. Default: the application itself." },
+    "designFile": { "type": "string", "description": "The design file. Default: `<root>/src/app.figcraft`." },
+    "docName": { "type": "string", "description": "Name of the FigCraft document. Default: the project name." },
+    "rootSelector": { "type": "string", "description": "Selector of the root component. Default: read from the bootstrap component." },
+    "routes": { "type": "string", "description": "The router file. Default: `<sourceRoot>/app/app.routes.ts` when it exists." },
+    "viewports": { "type": "array", "items": { "type": "number" }, "description": "Reference viewport widths.", "default": [1440, 390] },
+    "selectorPrefix": { "type": "string", "description": "Selector prefix of the application's own components." },
+    "skipProfile": { "type": "boolean", "default": false, "description": "Do not write docs/design/figcraft-guidelines.md." },
+    "overwrite": { "type": "boolean", "default": false, "description": "Overwrite an existing figcraft.json." },
+    "skipFormat": { "type": "boolean", "default": false, "description": "Whether to skip formatting generated files." }
+  },
+  "required": []
+}

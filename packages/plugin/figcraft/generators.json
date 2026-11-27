@@ -24,6 +24,16 @@
       "factory": "./src/generators/sync-screens/generator",
       "schema": "./src/generators/sync-screens/schema.json",
       "description": "Keep screens.json in step with the router: add new routes, mark vanished ones (Nx sync generator for figcraft-build)"
+    },
+    "init-library": {
+      "factory": "./src/generators/init-library/generator",
+      "schema": "./src/generators/init-library/schema.json",
+      "description": "Set up libraries for generated FigCraft designs: figcraft.json, targets, one design file per library or a shared one"
+    },
+    "init-application": {
+      "factory": "./src/generators/init-application/generator",
+      "schema": "./src/generators/init-application/schema.json",
+      "description": "Set up an application for generated FigCraft designs: config, screens from the router, targets, design profile, override audit"
     }
   },
   "schematics": {
@@ -51,6 +61,16 @@
       "factory": "./src/generators/sync-screens/index",
       "schema": "./src/generators/sync-screens/schema.json",
       "description": "Keep screens.json in step with the router: add new routes, mark vanished ones (Nx sync generator for figcraft-build)"
+    },
+    "init-library": {
+      "factory": "./src/generators/init-library/index",
+      "schema": "./src/generators/init-library/schema.json",
+      "description": "Set up libraries for generated FigCraft designs: figcraft.json, targets, one design file per library or a shared one"
+    },
+    "init-application": {
+      "factory": "./src/generators/init-application/index",
+      "schema": "./src/generators/init-application/schema.json",
+      "description": "Set up an application for generated FigCraft designs: config, screens from the router, targets, design profile, override audit"
     }
   }
 }
