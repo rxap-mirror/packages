@@ -1,6 +1,8 @@
 // The pure part of `keepIds`: matching the nodes and assets of a rebuilt document to the previous one,
 // renumbering, and carrying hand-drawn pages over. No file access; see `keep-ids.ts` for the zip handling.
 
+import { pageOfNode } from '../util/ancestry';
+
 type Json = any;
 
 /** A saved FigCraft document (`document.json`), typed as far as the pipeline touches it. */
@@ -232,8 +234,7 @@ export function libraryPage(doc: FigDoc): Json | undefined {
   const named = Object.values(doc.nodes).find((n) => n.type === 'page' && n.name === 'Library components');
   if (named) return named;
   for (const e of doc.libraries?.components ?? []) {
-    let n = doc.nodes[e.root];
-    while (n && n.type !== 'page') n = doc.nodes[n.parent];
+    const n = pageOfNode(doc.nodes as never, e.root);
     if (n && !doc.pages.includes(n.id)) return n;
   }
   return undefined;

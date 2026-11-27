@@ -15,6 +15,7 @@ export * from './lib/verify/visual';
 // endregion
 
 // region util
+export * from './lib/util/ancestry';
 export * from './lib/util/clickable';
 export * from './lib/util/fs';
 // endregion

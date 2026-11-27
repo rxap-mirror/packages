@@ -89,3 +89,21 @@ describeIfZip('keepIds (needs zip and unzip)', () => {
     expect(readFigcraftDoc(next).nodes['9'].parent).toBe('8');
   });
 });
+
+describeIfZip('keepIds on a corrupt previous file (needs zip and unzip)', () => {
+  it('stops with a clear error instead of looping forever', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'figcraft-keep-corrupt-'));
+    try {
+      const prev = path.join(dir, 'prev.figcraft');
+      const next = path.join(dir, 'next.figcraft');
+      const corrupt = baseDoc('5', '7');
+      (corrupt.nodes['7'] as any).parent = '8';
+      (corrupt.nodes as any)['8'] = { id: '8', type: 'frame', name: 'x', parent: '7', children: [] };
+      write(dir, prev, corrupt);
+      write(dir, next, baseDoc('1', '2'));
+      expect(() => keepIds(prev, next)).toThrow(/corrupt.*cycle/);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});

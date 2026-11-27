@@ -13,6 +13,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { pack, unpack } from '../io/zip';
+import { assertAcyclic } from '../util/ancestry';
 import {
   carryPages,
   matchAssets,
@@ -41,6 +42,8 @@ export function keepIds(prevFile: string, nextFile: string, { handPages = [] }: 
   try {
     const prev = readDoc(prevDir);
     const next = readDoc(nextDir);
+    // a corrupt previous file would send every walk up the tree into a loop: stop with a clear error
+    assertAcyclic(prev.nodes);
     const nodeMap = matchNodes(prev, next);
     // Nodes without a match get ids above everything the previous file (or its library) ever used.
     const libDoc = path.join(prevDir, 'library', 'document.json');

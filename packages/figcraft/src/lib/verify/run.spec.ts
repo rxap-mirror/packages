@@ -65,6 +65,14 @@ describe('runVerify', () => {
     ...over,
   });
 
+  it('refuses a corrupt design file (parent cycle) before it calls the cli, instead of looping forever', async () => {
+    const corrupt = doc();
+    (corrupt.nodes['s'] as any).parent = 'v'; // s -> v -> s
+    const cli = fakeCli(solid(20, 20, WHITE));
+    await expect(runVerify(options({ doc: corrupt, cli }))).rejects.toThrow(/corrupt.*cycle/);
+    expect(cli.calls).toHaveLength(0);
+  });
+
   it('exports the variants through the cli for light and dark, compares and writes the report', async () => {
     const cli = fakeCli(solid(20, 20, WHITE));
     const out = await runVerify(options({ cli }));

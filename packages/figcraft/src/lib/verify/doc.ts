@@ -1,4 +1,5 @@
 import type { DocNode } from '../model/types';
+import { pageOfNode as pageOf_ } from '../util/ancestry';
 
 /** A layer of a saved document, with the fields the verify checks read typed. */
 export interface VerifyNode extends DocNode {
@@ -23,9 +24,7 @@ export interface VerifyDoc {
 
 /** The page a layer is on. */
 export function pageOf(doc: VerifyDoc, id: string): VerifyNode | undefined {
-  let n: VerifyNode | undefined = doc.nodes[id];
-  while (n && n.type !== 'page') n = doc.nodes[n.parent as string];
-  return n;
+  return pageOf_(doc.nodes as never, id) as VerifyNode | undefined;
 }
 
 /**

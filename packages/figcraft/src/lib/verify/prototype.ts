@@ -1,3 +1,4 @@
+import { ancestors } from '../util/ancestry';
 import { clickOf, isClickable } from '../util/clickable';
 import { isBackdrop } from './accept';
 import { kidsOf, screenFrames, VerifyDoc, VerifyNode } from './doc';
@@ -30,7 +31,7 @@ export function checkPrototype(doc: VerifyDoc): Finding[] {
   /** A disabled button (its kit variant `disabled=true`) does nothing in the app either. */
   const disabled = (n: VerifyNode) => n.type === 'instance' && /(^|, )disabled=true\b/.test(N[n.component as string]?.name ?? '');
   const hidden = (start: VerifyNode) => {
-    for (let n: VerifyNode | undefined = start; n && n.type !== 'page'; n = N[n.parent as string]) if (n.visible === false) return true;
+    for (const n of ancestors(N as never, start.id)) if (n.type !== 'page' && (n as VerifyNode).visible === false) return true;
     return false;
   };
   const label = (n: VerifyNode) => {
