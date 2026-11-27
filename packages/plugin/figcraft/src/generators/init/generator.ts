@@ -38,8 +38,17 @@ export async function initGenerator(tree: Tree, options: InitGeneratorSchema) {
   }
 }
 
+const DESIGN_FILES = '!{projectRoot}/**/*.figcraft';
+
 function initTargetDefaults(tree: Tree, designDir: string) {
   const nxJson = readNxJson(tree) ?? {};
+
+  // The design file of a project lives inside the project and changes bytes on every build: left in the
+  // `default` input it would invalidate the next run of every task of that project (and, through `^default`, of
+  // every dependent). Excluding it here applies to all tasks and to `^default`.
+  nxJson.namedInputs ??= {};
+  const named = (nxJson.namedInputs['default'] ??= ['{projectRoot}/**/*']);
+  if (!named.includes(DESIGN_FILES)) named.push(DESIGN_FILES);
   // A build is invalidated by its sources, the sources of its dependencies (their design files link into it), the
   // configuration and the kit. Design files themselves are outputs and change bytes on every build, so they are
   // excluded first; the kit file is added back after the exclusion.

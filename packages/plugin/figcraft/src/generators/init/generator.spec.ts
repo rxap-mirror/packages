@@ -46,6 +46,27 @@ describe('init generator', () => {
     }
   });
 
+  it('excludes design files from the default input, so a build never invalidates the next one', async () => {
+    updateJson(tree, 'nx.json', (j) => {
+      j.namedInputs = { default: ['{projectRoot}/**/*', 'sharedGlobals'], sharedGlobals: [] };
+      return j;
+    });
+    await initGenerator(tree, { skipFormat: true });
+    const named = readJson(tree, 'nx.json').namedInputs.default;
+    expect(named).toEqual(['{projectRoot}/**/*', 'sharedGlobals', '!{projectRoot}/**/*.figcraft']);
+    await initGenerator(tree, { skipFormat: true });
+    expect(readJson(tree, 'nx.json').namedInputs.default).toEqual(named); // idempotent
+  });
+
+  it('creates the default input when the workspace has none', async () => {
+    updateJson(tree, 'nx.json', (j) => {
+      delete j.namedInputs;
+      return j;
+    });
+    await initGenerator(tree, { skipFormat: true });
+    expect(readJson(tree, 'nx.json').namedInputs.default).toEqual(['{projectRoot}/**/*', '!{projectRoot}/**/*.figcraft']);
+  });
+
   it('stores *.figcraft files in git lfs and ignores the capture cache', async () => {
     await initGenerator(tree, { skipFormat: true });
     expect(tree.read('.gitattributes', 'utf-8')).toContain('*.figcraft filter=lfs diff=lfs merge=lfs -text');
