@@ -54,6 +54,8 @@ export interface DesignSystemAdapter {
   readonly name: string;
   /** names of the kit's variable collections: system tokens and component tokens */
   readonly collections: { sys: string; comp: string };
+  /** what the kit is, for the overview page: `Angular Material + CDK` */
+  readonly kitDescription: string;
   /** the mode of the system collection the pages are drawn in */
   readonly baseMode: string;
   /** kit variables the generated page chrome (sections, overview, notes) is painted with */
@@ -116,6 +118,7 @@ class KitTokenModel extends TokenModel {
 export const materialAdapter: DesignSystemAdapter = {
   name: 'material',
   collections: { sys: SYS, comp: COMP },
+  kitDescription: 'Angular Material + CDK',
   baseMode: 'Light',
   chrome: {
     surface: `color/${SYS}-surface`,

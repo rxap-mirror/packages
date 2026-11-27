@@ -51,18 +51,18 @@ describe('kitLayers', () => {
 
 describe('kitRoom', () => {
   it('is the room the kit holds above the first part that the app does not', () => {
-    expect(kitRoom(kitWith(), { component: 'Compose/mat-form-field', variants: {}, parts: [part('infix')] })).toBe(6.75);
+    expect(kitRoom(kitWith(), { type: 'instance', component: 'Compose/mat-form-field', variants: {}, parts: [part('infix')] })).toBe(6.75);
   });
 
   it('is 0 for sets without geometry handling, without captured parts, or with an auto-layout root', () => {
     const bc = kitWith();
-    expect(kitRoom(bc, { component: 'Compose/other', parts: [part('infix')] })).toBe(0);
-    expect(kitRoom(bc, { component: 'Compose/mat-form-field', parts: [] })).toBe(0);
+    expect(kitRoom(bc, { type: 'instance', component: 'Compose/other', parts: [part('infix')] })).toBe(0);
+    expect(kitRoom(bc, { type: 'instance', component: 'Compose/mat-form-field', parts: [] })).toBe(0);
     const layouted = testContext({
       kit: { nodes: { '1': node({ id: '1', name: 'field', layout: { mode: 'vertical' }, children: ['2'] }), '2': node({ id: '2', name: 'infix', transform: [1, 0, 0, 1, 0, 6.75] }) } },
       composeSets: { 'Compose/mat-form-field': { component: 'Compose/mat-form-field', id: '1' } },
     });
-    expect(kitRoom(layouted, { component: 'Compose/mat-form-field', parts: [part('infix')] })).toBe(0);
+    expect(kitRoom(layouted, { type: 'instance', component: 'Compose/mat-form-field', parts: [part('infix')] })).toBe(0);
   });
 });
 
@@ -70,7 +70,7 @@ describe('emitPartGeometry', () => {
   it('sizes the matched kit layers like the app parts and moves the instance up by the room the kit holds', () => {
     const bc = kitWith();
     const s = new BuildScript('t');
-    emitPartGeometry(bc, s, 'r1', { component: 'Compose/mat-form-field', variants: {}, y: 50, height: 40, parts: [part('infix')] });
+    emitPartGeometry(bc, s, 'r1', { type: 'instance', component: 'Compose/mat-form-field', variants: {}, y: 50, height: 40, parts: [part('infix')] });
     expect(JSON.parse(JSON.stringify(s.steps))).toEqual([
       { command: 'node.find', params: { root: { $ref: 'r1' }, name: 'infix', limit: 1 }, as: 'r1' },
       { command: 'node.set', params: { ids: [{ $ref: 'r1', field: 'ids/0' }], props: { width: 100, height: 20 } } },
@@ -80,13 +80,13 @@ describe('emitPartGeometry', () => {
 
   it('does not move an instance that sits in an auto-layout frame', () => {
     const s = new BuildScript('t');
-    emitPartGeometry(kitWith(), s, 'r1', { component: 'Compose/mat-form-field', variants: {}, y: 50, height: 40, inFlow: true, parts: [part('infix')] });
+    emitPartGeometry(kitWith(), s, 'r1', { type: 'instance', component: 'Compose/mat-form-field', variants: {}, y: 50, height: 40, inFlow: true, parts: [part('infix')] });
     expect(s.steps).toHaveLength(2);
   });
 
   it('does nothing for a set that is drawn as the kit has it', () => {
     const s = new BuildScript('t');
-    emitPartGeometry(kitWith(), s, 'r1', { component: 'Compose/other', parts: [part('infix')] });
+    emitPartGeometry(kitWith(), s, 'r1', { type: 'instance', component: 'Compose/other', parts: [part('infix')] });
     expect(s.steps).toEqual([]);
   });
 });
@@ -97,6 +97,7 @@ describe('emitTextOverrides', () => {
     const s = new BuildScript('t');
     s.ref(); // r1 is the instance
     emitTextOverrides(bc, s, 'r1', {
+      type: 'instance',
       textAligns: { title: { align: 'center', width: 99 } },
       textFonts: { suffix: { fontFamily: 'Roboto', fontStyle: 'Regular', fontSize: 14, color: { r: 0, g: 0, b: 0, a: 1 } } },
       texts: { suffix: 'MB' },

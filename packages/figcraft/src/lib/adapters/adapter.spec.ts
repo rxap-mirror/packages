@@ -19,6 +19,7 @@ describe('materialAdapter', () => {
     expect(materialAdapter.name).toBe('material');
     expect(materialAdapter.collections).toEqual({ sys: 'mat-sys', comp: 'mat-components' });
     expect(materialAdapter.baseMode).toBe('Light');
+    expect(materialAdapter.kitDescription).toBe('Angular Material + CDK');
     expect(materialAdapter.chrome).toEqual({
       surface: 'color/mat-sys-surface',
       surfaceContainerLow: 'color/mat-sys-surface-container-low',

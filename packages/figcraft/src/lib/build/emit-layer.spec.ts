@@ -4,6 +4,7 @@ import type { StepRef } from '../io/figcraft-cli';
 import { emitLayer, type LayerCtx } from './emit-layer';
 import { BuildScript } from './script';
 import { testContext } from './testing';
+import type { BuildLayer } from './types';
 
 const fixture = (name: string) => JSON.parse(fs.readFileSync(path.join(__dirname, '__fixtures__', name), 'utf8'));
 const stepsOf = (s: BuildScript) => JSON.parse(JSON.stringify(s.steps));
@@ -74,7 +75,7 @@ describe('emitLayer (golden)', () => {
 
 describe('emitLayer (frame details)', () => {
   const frame = (extra: Record<string, unknown>) => ({ type: 'frame', fcId: 'f', name: 'box', x: 1, y: 2, width: 30, height: 20, ...extra });
-  const run = (layer: Record<string, unknown>, ctx: Partial<LayerCtx> = {}) => {
+  const run = (layer: BuildLayer, ctx: Partial<LayerCtx> = {}) => {
     const bc = testContext();
     const s = new BuildScript('t');
     emitLayer(bc, s, layer, { $ref: 'r0' }, { owner: 'O', ownerName: 'o', backdrop: '#EEEEEE', decl: {}, dark: {}, ...ctx });

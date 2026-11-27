@@ -11,7 +11,7 @@ import type { BuildScript } from './script';
 
 /** One layer of a captured tree (serialize-dom.js): the fields the emit layer reads, loosely typed like the capture. */
 export interface BuildLayer {
-  type?: string;
+  type: string;
   fcId?: string;
   name?: string;
   x?: number;
