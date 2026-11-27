@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/schema",
+  "$id": "FigcraftLink",
+  "title": "",
+  "type": "object",
+  "properties": {
+    "project": { "type": "string", "description": "The application project.", "$default": { "$source": "projectName" } },
+    "screen": { "type": "string", "description": "The screen the click happens on.", "examples": ["/"] },
+    "on": { "type": "string", "description": "The text of the element to click (the nearest clickable ancestor is wired, never the text)." },
+    "layer": { "type": "string", "description": "A layer name to click instead of a text." },
+    "to": { "type": "string", "description": "The route the click leads to." },
+    "back": { "type": "boolean", "description": "The click goes back." },
+    "url": { "type": "string", "description": "An external URL." },
+    "stay": { "type": "boolean", "description": "The click leads nowhere new; needs effect and why." },
+    "effect": { "type": "string", "description": "What a stay click does (prefix `same:` or `outside:`)." },
+    "why": { "type": "string", "description": "Why the click stays." },
+    "exact": { "type": "boolean", "description": "Match the text exactly." },
+    "nth": { "type": "number", "description": "Which match to take when several elements fit." },
+    "viewport": { "type": "string", "description": "Only at this viewport." },
+    "skipFormat": { "type": "boolean", "default": false, "description": "Whether to skip formatting generated files." }
+  },
+  "required": ["screen"]
+}

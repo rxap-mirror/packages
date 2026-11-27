@@ -5,6 +5,7 @@
   "license": "GPL-3.0-or-later",
   "dependencies": {
     "@nx/devkit": "24.0.6",
+    "@rxap/figcraft": "^0.0.1-dev.0",
     "@rxap/workspace-utilities": "^24.0.0-dev.5",
     "tslib": "2.9.1"
   },

@@ -1,0 +1,16 @@
+{
+  "$schema": "http://json-schema.org/schema",
+  "$id": "FigcraftRecordFinding",
+  "title": "",
+  "type": "object",
+  "properties": {
+    "project": { "type": "string", "description": "The project whose verify finding this is.", "$default": { "$source": "projectName" } },
+    "key": { "type": "string", "description": "Pattern on `<variant key> (<mode>)`, e.g. `AppComponent/0 `." },
+    "region": { "type": "string", "description": "`x,y,width,height` in the variant image; omitted: the whole variant." },
+    "category": { "type": "string", "enum": ["override", "kit-gap", "rendering", "fixture"], "description": "What caused the difference." },
+    "why": { "type": "string", "description": "The cause, in a sentence." },
+    "set": { "type": "string", "description": "kit-gap: the kit set that lacks the feature." },
+    "skipFormat": { "type": "boolean", "default": false, "description": "Whether to skip formatting generated files." }
+  },
+  "required": ["key", "category", "why"]
+}

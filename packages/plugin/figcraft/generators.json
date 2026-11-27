@@ -4,6 +4,21 @@
       "factory": "./src/generators/init/generator",
       "schema": "./src/generators/init/schema.json",
       "description": "Set up the workspace for generated FigCraft designs: target defaults, git lfs for *.figcraft, cache ignore, devDependencies"
+    },
+    "screen": {
+      "factory": "./src/generators/screen/generator",
+      "schema": "./src/generators/screen/schema.json",
+      "description": "Add a screen, a state (act steps), an overlay or an edge case to screens.json"
+    },
+    "link": {
+      "factory": "./src/generators/link/generator",
+      "schema": "./src/generators/link/schema.json",
+      "description": "Add a prototype link to prototype.json"
+    },
+    "record-finding": {
+      "factory": "./src/generators/record-finding/generator",
+      "schema": "./src/generators/record-finding/schema.json",
+      "description": "Classify a verify finding: accept it with category and reason (override list, kit gap in the profile)"
     }
   },
   "schematics": {
@@ -11,6 +26,21 @@
       "factory": "./src/generators/init/index",
       "schema": "./src/generators/init/schema.json",
       "description": "Set up the workspace for generated FigCraft designs: target defaults, git lfs for *.figcraft, cache ignore, devDependencies"
+    },
+    "screen": {
+      "factory": "./src/generators/screen/index",
+      "schema": "./src/generators/screen/schema.json",
+      "description": "Add a screen, a state (act steps), an overlay or an edge case to screens.json"
+    },
+    "link": {
+      "factory": "./src/generators/link/index",
+      "schema": "./src/generators/link/schema.json",
+      "description": "Add a prototype link to prototype.json"
+    },
+    "record-finding": {
+      "factory": "./src/generators/record-finding/index",
+      "schema": "./src/generators/record-finding/schema.json",
+      "description": "Classify a verify finding: accept it with category and reason (override list, kit gap in the profile)"
     }
   }
 }
