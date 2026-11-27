@@ -1,6 +1,6 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { SERIALIZE_DOM_FILE, serializeDomPath } from './serialize-dom-path';
+import { CAPTURE_PAGE_FILE, SERIALIZE_DOM_FILE, capturePagePath, serializeDomPath } from './serialize-dom-path';
 
 describe('serializeDomPath', () => {
   it('resolves next to the module', () => {
@@ -17,5 +17,12 @@ describe('serializeDomPath', () => {
 
   it('is syntactically valid javascript', () => {
     expect(() => new Function(fs.readFileSync(serializeDomPath(), 'utf8'))).not.toThrow();
+  });
+
+  it('also resolves the page helpers next to the module', () => {
+    expect(path.basename(capturePagePath())).toBe(CAPTURE_PAGE_FILE);
+    const source = fs.readFileSync(capturePagePath(), 'utf8');
+    expect(source).toContain('window.__fcPage =');
+    expect(() => new Function(source)).not.toThrow();
   });
 });

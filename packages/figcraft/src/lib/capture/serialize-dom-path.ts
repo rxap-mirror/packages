@@ -11,3 +11,11 @@ export const SERIALIZE_DOM_FILE = 'serialize-dom.js';
 export function serializeDomPath(): string {
   return path.join(__dirname, SERIALIZE_DOM_FILE);
 }
+
+/** File name of the page-side helpers (settling, outlet measurement, demo serialisation) shipped next to this module. */
+export const CAPTURE_PAGE_FILE = 'capture-page.js';
+
+/** Absolute path of `capture-page.js`, injected next to the serializer; it exposes `window.__fcPage`. */
+export function capturePagePath(): string {
+  return path.join(__dirname, CAPTURE_PAGE_FILE);
+}
