@@ -235,6 +235,7 @@
     "nx": "24.0.6",
     "nx-cloud": "19.1.5",
     "openapi-types": "10.0.0",
+    "playwright": "1.65.1",
     "postcss": "8.5.33",
     "postcss-import": "17.0.1",
     "postcss-preset-env": "11.6.2",
