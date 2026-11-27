@@ -15,6 +15,7 @@ export * from './lib/model/types';
 // endregion
 
 // region io
+export * from './lib/io/figcraft-cli';
 export * from './lib/io/zip';
 // endregion
 
