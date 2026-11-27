@@ -34,6 +34,16 @@
       "factory": "./src/generators/init-application/generator",
       "schema": "./src/generators/init-application/schema.json",
       "description": "Set up an application for generated FigCraft designs: config, screens from the router, targets, design profile, override audit"
+    },
+    "init-kit": {
+      "factory": "./src/generators/init-kit/generator",
+      "schema": "./src/generators/init-kit/schema.json",
+      "description": "Set up the angular/components fork for the kit mode: compose.json, publish, update-test target"
+    },
+    "update-library": {
+      "factory": "./src/generators/update-library/generator",
+      "schema": "./src/generators/update-library/schema.json",
+      "description": "Fetch a new version of an external library (kit, rxap): copy file and composition, record the version, report closed kit gaps"
     }
   },
   "schematics": {
@@ -71,6 +81,16 @@
       "factory": "./src/generators/init-application/index",
       "schema": "./src/generators/init-application/schema.json",
       "description": "Set up an application for generated FigCraft designs: config, screens from the router, targets, design profile, override audit"
+    },
+    "init-kit": {
+      "factory": "./src/generators/init-kit/index",
+      "schema": "./src/generators/init-kit/schema.json",
+      "description": "Set up the angular/components fork for the kit mode: compose.json, publish, update-test target"
+    },
+    "update-library": {
+      "factory": "./src/generators/update-library/index",
+      "schema": "./src/generators/update-library/schema.json",
+      "description": "Fetch a new version of an external library (kit, rxap): copy file and composition, record the version, report closed kit gaps"
     }
   }
 }

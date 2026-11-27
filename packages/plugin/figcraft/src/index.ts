@@ -5,3 +5,5 @@ export * from './generators/record-finding/generator';
 export * from './generators/sync-screens/generator';
 export * from './generators/init-library/generator';
 export * from './generators/init-application/generator';
+export * from './generators/init-kit/generator';
+export * from './generators/update-library/generator';

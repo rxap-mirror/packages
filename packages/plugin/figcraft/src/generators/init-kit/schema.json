@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json-schema.org/schema",
+  "$id": "FigcraftInitKit",
+  "title": "",
+  "type": "object",
+  "properties": {
+    "projects": { "type": "array", "items": { "type": "string" }, "description": "The styleguide projects of the framework fork." },
+    "libraryName": { "type": "string", "description": "Name of the published library, e.g. angular-components." },
+    "designFile": { "type": "string", "description": "The kit file. Default: `<root>/<libraryName>.figcraft` of the first project." },
+    "composition": { "type": "string", "description": "The kit contract. Default: `<root>/<libraryName>.composition.json`." },
+    "overwrite": { "type": "boolean", "default": false, "description": "Overwrite an existing figcraft.json." },
+    "skipFormat": { "type": "boolean", "default": false, "description": "Whether to skip formatting generated files." }
+  },
+  "required": ["projects", "libraryName"]
+}

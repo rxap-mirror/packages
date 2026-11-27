@@ -1,0 +1,14 @@
+{
+  "$schema": "http://json-schema.org/schema",
+  "$id": "FigcraftUpdateLibrary",
+  "title": "",
+  "type": "object",
+  "properties": {
+    "name": { "type": "string", "description": "The library, e.g. angular-components or rxap." },
+    "source": { "type": "string", "description": "A folder, an npm package or a release URL that holds `<name>.figcraft` and `<name>.composition.json`." },
+    "designDir": { "type": "string", "default": "design", "description": "Workspace folder the files are copied into." },
+    "force": { "type": "boolean", "default": false, "description": "Allow a downgrade." },
+    "skipFormat": { "type": "boolean", "default": false, "description": "Whether to skip formatting generated files." }
+  },
+  "required": ["name", "source"]
+}
