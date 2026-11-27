@@ -52,7 +52,7 @@ export function sectionPath(projectRoot: string, file: string): string[] {
   const rel = path.relative(projectRoot, path.dirname(file)).split(path.sep);
   const src = rel.indexOf('src');
   if (src < 0) return [];
-  const parts = [...rel.slice(0, src), ...rel.slice(src + (rel[src + 1] === 'app' ? 2 : 1))];
+  const parts = [...rel.slice(0, src), ...rel.slice(src + (['app', 'lib'].includes(rel[src + 1]) ? 2 : 1))];
   const base = path.basename(file).split('.')[0];
   if (parts.length > src && parts[parts.length - 1] === base) parts.pop();
   return parts;

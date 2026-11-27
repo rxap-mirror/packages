@@ -55,10 +55,10 @@ describe('sectionPath', () => {
   });
 
   it('uses the folders below src/lib and drops the class own folder', () => {
-    // `lib` stays a section: only `src/app` is skipped (identical to the viewer copy)
-    expect(sectionPath(root, '/w/lib/src/lib/button/primary/primary.component.ts')).toEqual(['lib', 'button']);
-    expect(sectionPath(root, '/w/lib/src/lib/button/button.component.ts')).toEqual(['lib']);
-    expect(sectionPath(root, '/w/lib/src/lib/forms/field.ts')).toEqual(['lib', 'forms']);
+    // `src/lib` is not a section of its own (the libraries' behaviour of the old tools/figcraft), like `src/app`
+    expect(sectionPath(root, '/w/lib/src/lib/button/primary/primary.component.ts')).toEqual(['button']);
+    expect(sectionPath(root, '/w/lib/src/lib/button/button.component.ts')).toEqual([]);
+    expect(sectionPath(root, '/w/lib/src/lib/forms/field.ts')).toEqual(['forms']);
   });
 
   it('skips the app folder of an application', () => {
@@ -67,8 +67,8 @@ describe('sectionPath', () => {
   });
 
   it('puts the secondary entry point folders first', () => {
-    expect(sectionPath(root, '/w/lib/table/src/lib/cell/cell.component.ts')).toEqual(['table', 'lib']);
-    expect(sectionPath(root, '/w/lib/table/src/lib/rows/cell/other.ts')).toEqual(['table', 'lib', 'rows', 'cell']);
+    expect(sectionPath(root, '/w/lib/table/src/lib/cell/cell.component.ts')).toEqual(['table']);
+    expect(sectionPath(root, '/w/lib/table/src/lib/rows/cell/other.ts')).toEqual(['table', 'rows', 'cell']);
   });
 });
 
@@ -117,7 +117,7 @@ export class DirDirective {}`,
       kind: 'component',
       selector: 'ui-button, [uiButton]',
       source: path.join('libs/ui/src/lib/button/button.component.ts'),
-      sections: ['lib'],
+      sections: [],
       description: 'A button',
     });
     expect(button.variants).toEqual([
