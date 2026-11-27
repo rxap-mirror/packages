@@ -1,3 +1,19 @@
+// region verify
+export * from './lib/verify/accept';
+export * from './lib/verify/coverage';
+export * from './lib/verify/diff';
+export * from './lib/verify/doc';
+export * from './lib/verify/layout';
+export * from './lib/verify/png';
+export * from './lib/verify/prototype';
+export * from './lib/verify/references';
+export * from './lib/verify/report';
+export * from './lib/verify/run';
+export * from './lib/verify/tiers';
+export * from './lib/verify/types';
+export * from './lib/verify/visual';
+// endregion
+
 // region util
 export * from './lib/util/clickable';
 export * from './lib/util/fs';
@@ -8,6 +24,10 @@ export * from './lib/tokens/system-color';
 export * from './lib/tokens/token-catalog';
 export * from './lib/tokens/token-model';
 export * from './lib/tokens/tokens';
+// endregion
+
+// region routes
+export * from './lib/routes/routes';
 // endregion
 
 // region model
@@ -26,6 +46,12 @@ export * from './lib/ids/keep-ids';
 
 // region config
 export * from './lib/config/config';
+// endregion
+
+// region changes
+export * from './lib/changes/detect';
+export * from './lib/changes/hash';
+export * from './lib/changes/mark';
 // endregion
 
 // region catalog
@@ -48,6 +74,13 @@ export * from './lib/capture/targets';
 export * from './lib/capture/usage';
 // endregion
 
+// region build modes
+export * from './lib/build/modes/application-mode';
+export * from './lib/build/modes/index';
+export * from './lib/build/modes/kit-mode';
+export * from './lib/build/modes/library-mode';
+// endregion
+
 // region build
 export * from './lib/build/build';
 export * from './lib/build/context';
@@ -60,10 +93,6 @@ export * from './lib/build/emit-set';
 export * from './lib/build/emit-text';
 export * from './lib/build/forge';
 export * from './lib/build/geometry';
-export * from './lib/build/modes/application-mode';
-export * from './lib/build/modes/index';
-export * from './lib/build/modes/kit-mode';
-export * from './lib/build/modes/library-mode';
 export * from './lib/build/naming';
 export * from './lib/build/post-process';
 export * from './lib/build/roles';
