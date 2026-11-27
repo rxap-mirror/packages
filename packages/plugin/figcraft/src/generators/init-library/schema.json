@@ -51,6 +51,10 @@
     "composition": {
       "type": "string",
       "description": "The kit contract next to it."
+    },
+    "docName": {
+      "type": "string",
+      "description": "Name of the FigCraft document. Default: the project name; set it when libraries share one file."
     }
   },
   "required": []

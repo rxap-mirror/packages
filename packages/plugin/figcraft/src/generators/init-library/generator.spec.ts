@@ -76,6 +76,13 @@ describe('init-library generator', () => {
     expect(readJson(tree, 'packages/tour/figcraft/figcraft.json')).toMatchObject({ kit: 'design/kit.figcraft', composition: 'design/kit.composition.json' });
   });
 
+  it('names the document with docName, shared by libraries that share a file', async () => {
+    addLib(tree, 'table', 'packages/table');
+    await initLibraryGenerator(tree, { projects: ['tour', 'table'], docName: 'rxap', designFile: 'packages/rxap.figcraft', skipFormat: true });
+    expect(readJson(tree, 'packages/tour/figcraft/figcraft.json').docName).toBe('rxap');
+    expect(readJson(tree, 'packages/table/figcraft/figcraft.json').docName).toBe('rxap');
+  });
+
   it('honours pageName and publish', async () => {
     await initLibraryGenerator(tree, { project: 'tour', pageName: 'Tour', publish: true, skipFormat: true });
     expect(readJson(tree, 'packages/tour/figcraft/figcraft.json')).toMatchObject({ pageName: 'Tour', publish: true });

@@ -36,7 +36,7 @@ export async function initLibraryGenerator(tree: Tree, options: InitLibraryGener
       {
         mode: 'library',
         adapter: 'material',
-        docName: name,
+        docName: options.docName ?? name,
         designFile: options.designFile ?? joinPathFragments(project.sourceRoot ?? joinPathFragments(project.root, 'src'), `${name}.figcraft`),
         pageName: options.pageName ?? npmName ?? name,
         group: options.group,
@@ -56,6 +56,7 @@ export async function initLibraryGenerator(tree: Tree, options: InitLibraryGener
 
     GenerateSerializedSchematicFile(tree, project.root, '@rxap/plugin-figcraft', 'init-library', {
       designFile: options.designFile,
+      docName: options.docName,
       pageName: options.pageName,
       group: options.group,
       publish: options.publish,

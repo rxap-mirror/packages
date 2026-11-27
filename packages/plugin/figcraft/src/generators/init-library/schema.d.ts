@@ -2,6 +2,7 @@ export interface InitLibraryGeneratorSchema {
   project?: string;
   projects?: string[];
   designFile?: string;
+  docName?: string;
   pageName?: string;
   group?: string;
   publish?: boolean;
