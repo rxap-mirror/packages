@@ -2,10 +2,10 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import type { OverridesCatalog } from '../catalog/catalog';
 import { DEFAULT_THRESHOLDS, Thresholds } from '../config/config';
+import { createFigcraftCli, FigcraftCli, ScriptStep } from '../io/figcraft-cli';
 import { readFigcraftDoc } from '../io/zip';
 import { readJson, writeJson } from '../util/fs';
 import { overlayPanels } from './accept';
-import { FigcraftCli, createFigcraftCli } from './cli';
 import { checkCoverage, CoverageProject, VisualItem } from './coverage';
 import { diffRasters, Rgb } from './diff';
 import type { VerifyDoc } from './doc';
@@ -64,8 +64,8 @@ export interface RunVerifyOutput {
 const keyFile = (key: string) => `${key.replace(/\//g, '__')}.png`;
 
 /** The commands that render every compared variant to a PNG in the given mode (`figcraft-cli run`). */
-export function exportScript(doc: VerifyDoc, items: VisualItem[], dir: string, mode: VerifyMode, kitName: string, collection = 'mat-sys'): unknown[] {
-  const steps: unknown[] = [];
+export function exportScript(doc: VerifyDoc, items: VisualItem[], dir: string, mode: VerifyMode, kitName: string, collection = 'mat-sys'): ScriptStep[] {
+  const steps: ScriptStep[] = [];
   for (const pageId of doc.pages) {
     if (doc.nodes[pageId].name.startsWith('-')) continue;
     steps.push({ command: 'page.select', params: { id: pageId } });

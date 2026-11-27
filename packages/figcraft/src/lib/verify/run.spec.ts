@@ -2,7 +2,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { emptyOverrides } from '../catalog/catalog';
-import type { FigcraftCli } from './cli';
+import type { FigcraftCli } from '../io/figcraft-cli';
 import { at, buildDoc } from './doc.test-support';
 import { encodePng, Raster } from './png';
 import { runVerify, RunVerifyOptions } from './run';
