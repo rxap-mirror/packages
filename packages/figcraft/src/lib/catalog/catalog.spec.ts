@@ -7,6 +7,7 @@ import {
   emptyOverrides,
   emptyPrototype,
   emptyScreens,
+  syncScreens,
 } from './catalog';
 
 describe('screens catalog', () => {
@@ -152,5 +153,54 @@ describe('overrides catalog', () => {
     const o = emptyOverrides();
     acceptFinding(o, { key: 'X', category: 'kit-gap', why: 'w', set: 'Compose/mat-select' });
     expect(o.accept[0].set).toBe('Compose/mat-select');
+  });
+});
+
+describe('syncScreens', () => {
+  const found = [
+    { route: '/', classes: ['HomeComponent'] },
+    { route: '/a', classes: ['AComponent'] },
+  ];
+
+  it('adds a screen per new route with the root class in front', () => {
+    const c = emptyScreens();
+    const result = syncScreens(c, found, 'AppComponent');
+    expect(result).toEqual({ added: ['/', '/a'], removed: [], restored: [] });
+    expect(c.screens[1].chain).toEqual([{ class: 'AppComponent' }, { class: 'AComponent' }]);
+  });
+
+  it('keeps existing screens untouched', () => {
+    const c = emptyScreens();
+    addScreen(c, { route: '/a', group: 'mine', chain: [{ class: 'AppComponent' }, { class: 'Custom' }] });
+    syncScreens(c, found, 'AppComponent');
+    expect(c.screens[0].chain[1].class).toBe('Custom');
+    expect(c.screens).toHaveLength(2);
+  });
+
+  it('marks a screen removed when its route is gone, but not its states while the base route exists', () => {
+    const c = emptyScreens();
+    addScreen(c, { route: '/gone', chain: [{ class: 'AppComponent' }, { class: 'G' }] });
+    addScreen(c, { route: '/a', chain: [{ class: 'AppComponent' }, { class: 'A' }] });
+    addScreen(c, { route: '/a (open)', chain: [{ class: 'AppComponent' }, { class: 'A', act: ['x'] }] });
+    const result = syncScreens(c, found, 'AppComponent');
+    expect(result.removed).toEqual(['/gone']);
+    expect(c.screens.find((s) => s.route === '/a (open)')!.removed).toBeUndefined();
+  });
+
+  it('marks the states of a removed route as removed too and restores them with the route', () => {
+    const c = emptyScreens();
+    addScreen(c, { route: '/gone', chain: [{ class: 'AppComponent' }, { class: 'G' }] });
+    addScreen(c, { route: '/gone (x)', chain: [{ class: 'AppComponent' }, { class: 'G' }] });
+    syncScreens(c, [], 'AppComponent');
+    expect(c.screens.every((s) => s.removed)).toBe(true);
+    const result = syncScreens(c, [{ route: '/gone', classes: ['G'] }], 'AppComponent');
+    expect(result.restored).toEqual(['/gone', '/gone (x)']);
+    expect(c.screens.some((s) => s.removed)).toBe(false);
+  });
+
+  it('reports no change when in sync', () => {
+    const c = emptyScreens();
+    syncScreens(c, found, 'AppComponent');
+    expect(syncScreens(c, found, 'AppComponent')).toEqual({ added: [], removed: [], restored: [] });
   });
 });

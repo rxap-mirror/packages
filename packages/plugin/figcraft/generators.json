@@ -19,6 +19,11 @@
       "factory": "./src/generators/record-finding/generator",
       "schema": "./src/generators/record-finding/schema.json",
       "description": "Classify a verify finding: accept it with category and reason (override list, kit gap in the profile)"
+    },
+    "sync-screens": {
+      "factory": "./src/generators/sync-screens/generator",
+      "schema": "./src/generators/sync-screens/schema.json",
+      "description": "Keep screens.json in step with the router: add new routes, mark vanished ones (Nx sync generator for figcraft-build)"
     }
   },
   "schematics": {
@@ -41,6 +46,11 @@
       "factory": "./src/generators/record-finding/index",
       "schema": "./src/generators/record-finding/schema.json",
       "description": "Classify a verify finding: accept it with category and reason (override list, kit gap in the profile)"
+    },
+    "sync-screens": {
+      "factory": "./src/generators/sync-screens/index",
+      "schema": "./src/generators/sync-screens/schema.json",
+      "description": "Keep screens.json in step with the router: add new routes, mark vanished ones (Nx sync generator for figcraft-build)"
     }
   }
 }

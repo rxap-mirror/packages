@@ -1,0 +1,12 @@
+{
+  "$schema": "http://json-schema.org/schema",
+  "$id": "FigcraftSyncScreens",
+  "title": "",
+  "type": "object",
+  "properties": {
+    "project": { "type": "string", "description": "The application project; without it every application with a figcraft.json is synced." },
+    "rootClass": { "type": "string", "description": "The root component class; default: the first chain level of the existing screens, else AppComponent." },
+    "skipFormat": { "type": "boolean", "default": false, "description": "Whether to skip formatting generated files." }
+  },
+  "required": []
+}

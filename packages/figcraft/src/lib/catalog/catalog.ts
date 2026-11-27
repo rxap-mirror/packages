@@ -34,6 +34,8 @@ export interface ScreenEntry {
   viewports?: string[];
   storage?: Record<string, string>;
   edgeCase?: boolean;
+  /** the route no longer exists in the router; verify reports it until the entry is deleted */
+  removed?: boolean;
 }
 
 export interface OverlayEntry {
@@ -115,6 +117,46 @@ export function addScreenState(catalog: ScreensCatalog, input: ScreenStateInput)
   if (input.viewports?.length) state.viewports = input.viewports;
   if (input.edgeCase) state.edgeCase = true;
   addScreen(catalog, state);
+}
+
+export interface DiscoveredRoute {
+  route: string;
+  /** components from the outermost layout to the view (without the root class) */
+  classes: string[];
+}
+
+export interface SyncResult {
+  added: string[];
+  removed: string[];
+  restored: string[];
+}
+
+const baseRoute = (route: string) => route.replace(/ \(.*\)$/, '');
+
+/**
+ * Brings the screens in line with the routes of the router: new routes get a screen (root class + chain),
+ * screens of vanished routes are marked `removed` (never deleted: they may carry states a human wrote), and
+ * a route that returns clears the mark. States (`<route> (<label>)`) follow their base route.
+ */
+export function syncScreens(catalog: ScreensCatalog, routes: DiscoveredRoute[], rootClass: string): SyncResult {
+  const result: SyncResult = { added: [], removed: [], restored: [] };
+  const live = new Set(routes.map((r) => r.route));
+  for (const s of catalog.screens) {
+    const exists = live.has(baseRoute(s.route));
+    if (!exists && !s.removed) {
+      s.removed = true;
+      result.removed.push(s.route);
+    } else if (exists && s.removed) {
+      delete s.removed;
+      result.restored.push(s.route);
+    }
+  }
+  for (const r of routes) {
+    if (catalog.screens.some((s) => s.route === r.route)) continue;
+    catalog.screens.push({ route: r.route, chain: [{ class: rootClass }, ...r.classes.map((c) => ({ class: c }))] });
+    result.added.push(r.route);
+  }
+  return result;
 }
 
 // ---------------------------------------------------------------------------------------------------------------
