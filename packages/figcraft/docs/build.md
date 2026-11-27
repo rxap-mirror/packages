@@ -127,6 +127,9 @@ test an orchestration without the binary.
 
 ## Deviations from the old pipeline
 
+`src/lib/build/old-parity.spec.ts` replays a fixture capture (`__fixtures__/old-parity`) and compares the page scripts with the ones
+the old `tools/figcraft/build.mjs` produced for it; the only difference is the overview text below.
+
 Where the viewer copy fixed a bug that also affects library mode, the fix is taken (marked `// DEVIATION:` in the code):
 
 * variant rows are keyed by variant, viewport and label: a labelled capture (`<variant>@<viewport>:<label>`) no longer lands
