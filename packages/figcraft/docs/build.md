@@ -104,6 +104,14 @@ checks treat them like any other variant). A class none of whose drawn captures 
 page. When there is an edge case the page is generated (the previous file's version is replaced); without one it stays a
 hand page that `keepIds` carries over. Name edge screens `<route> (edge: <case>)`: the frame is `<route> @ <w>x<h>`.
 
+**Migration annotations** (`annotateMigrations`, a post processor of the application mode, `BuildOptions.annotations`, default
+`config.annotations` = true). Where the code restyles a framework element outside its theme or token API, an `accept` of
+category `override` (overrides.json) records it. The design draws the plain kit instance; every instance inside a variant
+whose key the accept's pattern matches (on `<project>/<Class>/<key> (light|dark)`, like verify) and that meets its `region`
+(in the variant's coordinates) gets a FigCraft annotation of the category `Migration` (created when the file has none)
+with the reason as label (`annotation.addCategory`, `annotation.add`). An instance is annotated once. `report.annotations`
+counts them.
+
 **Linked libraries.** An element whose selector is in the composition contract of a linked library
 (`LinkedLibrary.composition`) is captured as an instance (hand the merged `sets` of the kit and the linked libraries to
 the capture's `composition` option) and drawn as an instance of that library's set: `library.import` names the library
@@ -122,7 +130,8 @@ library is added to the document (`library.add`).
 | `cli` | a `FigcraftCli`; default the real `figcraft-cli` |
 | `linkedLibraries` | `{name, file, composition?}[]` other libraries to link, computed by the plugin from the project graph and `config.libraries`; their composition contracts feed the instance geometry |
 | `catalogs` | `{screens?, prototype?, overrides?, captured?}` (application mode); default: the files of the project |
-| `keepDesignChanges`, `annotations` | read by the application mode (follow-up) |
+| `annotations` | write Migration annotations for accepted overrides (application mode); default `config.annotations` |
+| `keepDesignChanges` | carry design changes made in the file over a rebuild (application mode, follow-up) |
 | `overrides` | `{classes: {X: {skip: 'reason'}}}`: classes left out |
 | `forge` | `{kind: 'gitlab' | 'github' | 'none', baseUrl?, branch?}`; default from `git remote get-url origin`, branch from `origin/HEAD`, else `development` |
 | `overview` | `{generatedFrom?, tool?}` for the overview text |
@@ -158,7 +167,7 @@ test an orchestration without the binary.
 | `kitSets` | instances per kit set |
 | `tiers` | component to tier (application mode) |
 | `instances`, `missingSlots` | instances of kit sets; slots the kit variant does not have |
-| `screens`, `prototype`, `handPages` | application mode: `screens` `{drawn, missing}`; `handPages` is the `keepIds` result |
+| `screens`, `prototype`, `annotations`, `handPages` | application mode: `screens` `{drawn, missing}`, `prototype` `{links, flows, missing}`, `annotations` the Migration annotations written; `handPages` is the `keepIds` result |
 | `tokens` | `{bound, heuristic, raw, numeric, conflicts}` of the token model |
 
 ## Extension points (application and kit mode)

@@ -64,8 +64,8 @@ describe('ApplicationMode.pages', () => {
 });
 
 describe('ApplicationMode.postProcessors', () => {
-  it('wires the prototype after the pages', () => {
-    expect(mode.postProcessors(context()).map((p) => p.name)).toEqual(['wirePrototype']);
+  it('wires the prototype after the pages, then annotates the accepted overrides', () => {
+    expect(mode.postProcessors(context()).map((p) => p.name)).toEqual(['wirePrototype', 'annotateMigrations']);
   });
 });
 

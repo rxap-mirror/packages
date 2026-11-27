@@ -161,6 +161,8 @@ export interface BuildReport {
   missingSlots?: Record<string, number>;
   screens?: { drawn: string[]; missing: string[] };
   prototype?: Record<string, unknown>;
+  /** Migration annotations written (application mode) */
+  annotations?: number;
   handPages?: CarryStats;
   tokens: TokenBinder['stats'];
 }

@@ -4,6 +4,7 @@ import { emitPage, entriesOf } from '../emit-page';
 import { emitScreens, screensOf } from '../emit-screens';
 import type { BuildScript } from '../script';
 import { splitEdge } from '../edge';
+import { annotateMigrations } from '../annotations';
 import { wirePrototype } from '../prototype';
 import { diskIo, resolveTiers, type AppIo, type Tier } from '../tiers';
 import { BuildError, type BuildContext, type BuildMode, type BuildProject, type PageSpec, type PostProcessor } from '../types';
@@ -118,7 +119,7 @@ export class ApplicationMode implements BuildMode {
   }
 
   postProcessors(_bc: BuildContext): PostProcessor[] {
-    return [wirePrototype];
+    return [wirePrototype, annotateMigrations];
   }
 
   handPages(pages: PageSpec[]): string[] {

@@ -88,6 +88,7 @@ export * from './lib/build/modes/library-mode';
 // endregion
 
 // region build
+export * from './lib/build/annotations';
 export * from './lib/build/build';
 export * from './lib/build/catalogs';
 export * from './lib/build/context';
