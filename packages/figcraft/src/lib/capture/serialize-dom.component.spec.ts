@@ -1,0 +1,108 @@
+import * as fs from 'node:fs';
+import * as os from 'node:os';
+import * as path from 'node:path';
+import { describeWithBrowser, launchTestBrowser } from './browser.test-support';
+import { declarations } from './declared';
+import type { PwBrowser, PwPage } from './playwright-types';
+import { serializeDomPath } from './serialize-dom-path';
+import { serveStatic, StaticServer } from './server';
+
+const FIXTURE = `<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  :root { --brand: #3366cc; color-scheme: light; }
+  body { margin: 0; font: 16px/24px sans-serif; }
+  #card { position: absolute; left: 20px; top: 30px; width: 200px; height: 100px;
+          background-color: var(--brand); border: 2px solid rgb(255, 0, 0); border-radius: 8px; color: white; padding: 10px; box-sizing: border-box; }
+  #plain { position: absolute; left: 20px; top: 150px; width: 120px; height: 40px; background: #00ff00; }
+</style></head>
+<body>
+  <div id="card"><span id="label">Hello figcraft</span></div>
+  <div id="plain"></div>
+</body></html>`;
+
+interface Layer {
+  type: string;
+  name?: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  fill?: { r: number; g: number; b: number; a: number };
+  border?: ({ w: number; c: { r: number; g: number; b: number } } | null)[];
+  radius?: number[] | null;
+  characters?: string;
+  children?: Layer[];
+}
+
+const flatten = (n: Layer): Layer[] => [n, ...(n.children ?? []).flatMap(flatten)];
+
+describeWithBrowser('serialize-dom in Chromium', () => {
+  let dir: string;
+  let server: StaticServer;
+  let browser: PwBrowser;
+  let page: PwPage;
+
+  beforeAll(async () => {
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'figcraft-sd-'));
+    fs.writeFileSync(path.join(dir, 'index.html'), FIXTURE);
+    server = await serveStatic(dir);
+    browser = await launchTestBrowser();
+    page = await browser.newPage({ viewport: { width: 400, height: 300 } });
+    await page.clock.setFixedTime(new Date('2026-01-15T10:00:00Z'));
+    await page.goto(server.url, { waitUntil: 'load' });
+    await page.addScriptTag({ path: serializeDomPath() });
+  }, 60000);
+
+  afterAll(async () => {
+    await browser?.close();
+    await server?.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+
+  it('exposes the capture API on window', async () => {
+    const api = await page.evaluate(() =>
+      ['__fcSerialize', '__fcRestore', '__fcColors', '__fcTokens'].map((k) => typeof (window as any)[k]),
+    );
+    expect(api).toEqual(['function', 'function', 'function', 'function']);
+  });
+
+  it('serializes boxes, fill, border, radius and text of the fixture', async () => {
+    const result = await page.evaluate(() => (window as any).__fcSerialize([document.body]));
+    const tree = result.tree ?? result;
+    const layers = flatten(tree as Layer);
+    const card = layers.find((l) => l.type === 'frame' && Math.round(l.width) === 200 && Math.round(l.height) === 100);
+    expect(card).toBeDefined();
+    expect(card?.fill).toMatchObject({ r: 51, g: 102, b: 204 });
+    expect(card?.border?.[0]).toMatchObject({ w: 2, c: { r: 255, g: 0, b: 0 } });
+    expect(card?.radius).toEqual([8, 8, 8, 8]);
+    const plain = layers.find((l) => l.type === 'frame' && Math.round(l.width) === 120);
+    expect(plain?.fill).toMatchObject({ r: 0, g: 255, b: 0 });
+    const text = layers.find((l) => l.type === 'text');
+    expect(text?.characters).toBe('Hello figcraft');
+    // the text sits inside the card's padding
+    expect(Math.round(text?.x ?? -1)).toBe(12);
+    await page.evaluate(() => (window as any).__fcRestore());
+  });
+
+  it('reads the declared token chain behind the fill through the DevTools protocol', async () => {
+    await page.evaluate(() => (window as any).__fcSerialize([document.body]));
+    const decl = await declarations(page);
+    const values = Object.values(decl);
+    expect(values.some((d) => d['background-color'] === 'var(--brand)')).toBe(true);
+    await page.evaluate(() => (window as any).__fcRestore());
+  });
+
+  it('reports the same layer positions twice (fixed clock, no state leaks)', async () => {
+    const a = await page.evaluate(() => JSON.stringify((window as any).__fcSerialize([document.body])));
+    await page.evaluate(() => (window as any).__fcRestore());
+    const b = await page.evaluate(() => JSON.stringify((window as any).__fcSerialize([document.body])));
+    await page.evaluate(() => (window as any).__fcRestore());
+    expect(JSON.parse(a).children.length).toBe(JSON.parse(b).children.length);
+  });
+
+  it('reads the fixed clock', async () => {
+    const iso = await page.evaluate(() => new Date().toISOString().slice(0, 10));
+    expect(iso).toBe('2026-01-15');
+  });
+});

@@ -26,3 +26,15 @@ export * from './lib/ids/keep-ids';
 // region config
 export * from './lib/config/config';
 // endregion
+
+// region catalog
+export * from './lib/catalog/catalog';
+// endregion
+
+// region capture
+export * from './lib/capture/browser';
+export * from './lib/capture/declared';
+export * from './lib/capture/playwright-types';
+export * from './lib/capture/serialize-dom-path';
+export * from './lib/capture/server';
+// endregion
