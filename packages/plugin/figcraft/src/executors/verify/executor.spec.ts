@@ -46,6 +46,16 @@ describe('verify executor', () => {
     expect(call.kitName).toBe('kit');
   });
 
+  it('covers every library that shares the design file, not only the project itself', async () => {
+    write('libs/m/figcraft/figcraft.json', { mode: 'library', docName: 'shared', designFile: 'libs/shared.figcraft' });
+    write('libs/n/figcraft/figcraft.json', { mode: 'library', docName: 'shared', designFile: 'libs/shared.figcraft' });
+    (context.projectsConfigurations.projects as any).m = { root: 'libs/m' };
+    (context.projectsConfigurations.projects as any).n = { root: 'libs/n' };
+    context = { ...context, projectName: 'm' } as ExecutorContext;
+    await verifyExecutor({}, context);
+    expect((runVerify as jest.Mock).mock.calls[0][0].projects.map((p: any) => p.name)).toEqual(['m', 'n']);
+  });
+
   it('describes all design files of the workspace for the tiers check', async () => {
     await verifyExecutor({}, context);
     const docs = (runVerify as jest.Mock).mock.calls[0][0].designDocs;

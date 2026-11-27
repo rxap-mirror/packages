@@ -2,7 +2,7 @@ import { ExecutorContext } from '@nx/devkit';
 import { runVerify, selectorClasses } from '@rxap/figcraft';
 import * as path from 'node:path';
 import { loadProject } from '../../lib/load-project';
-import { figcraftProjects, linkedLibraries } from '../../lib/workspace-projects';
+import { figcraftProjects, linkedLibraries, projectsSharingFile } from '../../lib/workspace-projects';
 import { VerifyExecutorSchema } from './schema';
 
 export default async function verifyExecutor(options: VerifyExecutorSchema, context: ExecutorContext): Promise<{ success: boolean }> {
@@ -24,7 +24,12 @@ export default async function verifyExecutor(options: VerifyExecutorSchema, cont
       file: path.resolve(context.root, config.designFile),
       outDir: options.report ? path.resolve(context.root, options.report) : path.join(cacheDir, 'verify'),
       cacheDir,
-      projects: [{ name, packageName: name, classes: selectorClasses(context.root, { root }) }],
+      // libraries that share the design file are verified together: the file holds all their pages
+      projects: projectsSharingFile(context, name).map((p) => ({
+        name: p.name,
+        packageName: p.loaded.config.pageName ?? p.name,
+        classes: selectorClasses(context.root, { root: p.root }),
+      })),
       overrides: project.overrides ?? { defaults: {}, classes: {}, accept: [] },
       thresholds: config.thresholds,
       kitName: options.kitName ?? config.libraries[0]?.name ?? 'angular-components',
