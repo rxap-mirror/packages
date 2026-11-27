@@ -14,6 +14,15 @@ export * from './lib/tokens/tokens';
 export * from './lib/model/types';
 // endregion
 
-// region 
-export * from './lib/version';
+// region io
+export * from './lib/io/zip';
+// endregion
+
+// region ids
+export * from './lib/ids/keep-ids-core';
+export * from './lib/ids/keep-ids';
+// endregion
+
+// region config
+export * from './lib/config/config';
 // endregion

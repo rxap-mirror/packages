@@ -1,0 +1,229 @@
+import {
+  carryPages,
+  matchAssets,
+  matchNodes,
+  renameStrings,
+  renumber,
+  subtree,
+  type FigDoc,
+} from './keep-ids-core';
+
+/** Builds a minimal document: pages with nested children given as [id, type, name, key?, children?]. */
+type Spec = [string, string, string, string?, Spec[]?];
+function doc(pages: Spec[], extra: Partial<FigDoc> = {}): FigDoc {
+  const nodes: FigDoc['nodes'] = {};
+  const add = (s: Spec, parent?: string) => {
+    const [id, type, name, key, kids] = s;
+    nodes[id] = {
+      id,
+      type,
+      name,
+      ...(parent !== undefined && { parent }),
+      ...(key && { plugin_data: { prismKey: key } }),
+      children: (kids ?? []).map((k) => k[0]),
+    };
+    (kids ?? []).forEach((k) => add(k, id));
+  };
+  pages.forEach((p) => add(p));
+  return {
+    nodes,
+    pages: pages.map((p) => p[0]),
+    next_id: 1000,
+    variables: { collections: [], variables: [] },
+    styles: [],
+    ...extra,
+  } as FigDoc;
+}
+
+describe('matchNodes', () => {
+  it('matches pages by name and nodes by prismKey anywhere in the old file', () => {
+    const prev = doc([['1', 'page', 'A', undefined, [['2', 'frame', 'sec', undefined, [['3', 'component_set', 'x', 'p/X']]]]]]);
+    const next = doc([['10', 'page', 'A', undefined, [['11', 'frame', 'other', undefined, [['12', 'component_set', 'y', 'p/X']]]]]]);
+    const map = matchNodes(prev, next);
+    expect(map.get('10')).toBe('1');
+    expect(map.get('12')).toBe('3'); // moved to another section, same key
+    expect(map.get('11')).toBe('2'); // same type in order under the matched parent
+  });
+
+  it('matches by type and name before type and order', () => {
+    const prev = doc([['1', 'page', 'A', undefined, [['2', 'text', 'one'], ['3', 'text', 'two']]]]);
+    const next = doc([['10', 'page', 'A', undefined, [['11', 'text', 'two'], ['12', 'text', 'three']]]]);
+    const map = matchNodes(prev, next);
+    expect(map.get('11')).toBe('3');
+    expect(map.get('12')).toBe('2');
+  });
+
+  it('never matches a keyed node by position', () => {
+    const prev = doc([['1', 'page', 'A', undefined, [['2', 'frame', 'f', 'p/Old']]]]);
+    const next = doc([['10', 'page', 'A', undefined, [['11', 'frame', 'f', 'p/New']]]]);
+    expect(matchNodes(prev, next).has('11')).toBe(false);
+  });
+
+  it('ignores the key of instances and of layers inside one (they copy the main component)', () => {
+    const prev = doc([['1', 'page', 'A', undefined, [['2', 'instance', 'i', 'p/Main']]]]);
+    const next = doc([['10', 'page', 'A', undefined, [['11', 'instance', 'i', 'p/Main']]]]);
+    expect(matchNodes(prev, next).get('11')).toBe('2'); // by type + name, not by key
+  });
+
+  it('does not match a page that has no counterpart', () => {
+    const prev = doc([['1', 'page', 'A']]);
+    const next = doc([['10', 'page', 'B']]);
+    expect(matchNodes(prev, next).size).toBe(0);
+  });
+});
+
+describe('renumber', () => {
+  it('renames ids, parents, children, sources, flows, interactions and page lists', () => {
+    const d = doc([['10', 'page', 'A', undefined, [['11', 'frame', 'f'], ['12', 'instance', 'i']]]]);
+    (d.nodes['12'] as any).source = '11';
+    (d.nodes['12'] as any).interactions = [{ actions: [{ dest: '11', blocks: [{ actions: [{ dest: '10' }] }] }] }];
+    (d.nodes['11'] as any).flows = [{ name: 'x', start: '12' }];
+    d.current_page = '10';
+    renumber(d, new Map([['10', '1'], ['11', '2'], ['12', '3']]));
+    expect(Object.keys(d.nodes).sort()).toEqual(['1', '2', '3']);
+    expect(d.nodes['3'].parent).toBe('1');
+    expect(d.nodes['1'].children).toEqual(['2', '3']);
+    expect((d.nodes['3'] as any).source).toBe('2');
+    expect((d.nodes['3'] as any).interactions[0].actions[0].dest).toBe('2');
+    expect((d.nodes['3'] as any).interactions[0].actions[0].blocks[0].actions[0].dest).toBe('1');
+    expect((d.nodes['2'] as any).flows[0].start).toBe('3');
+    expect(d.pages).toEqual(['1']);
+    expect(d.current_page).toBe('1');
+  });
+
+  it('remaps the copy table of linked library components', () => {
+    const d = doc([['10', 'page', 'A']], {
+      libraries: { components: [{ library: 'L', key: 'k', root: '10', ids: { kit: '10' } }] },
+    } as any);
+    renumber(d, new Map([['10', '1']]));
+    expect(d.libraries!.components![0]).toMatchObject({ root: '1', ids: { kit: '1' } });
+  });
+});
+
+describe('renameStrings', () => {
+  it('renames values and keys but leaves text content alone', () => {
+    const out = renameStrings({ a: 'old', old: 1, characters: 'old', plugin_data: { x: 'old' }, list: ['old'] }, new Map([['old', 'new']]));
+    expect(out).toEqual({ a: 'new', new: 1, characters: 'old', plugin_data: { x: 'old' }, list: ['new'] });
+  });
+});
+
+describe('subtree', () => {
+  it('lists a node and all descendants', () => {
+    const d = doc([['1', 'page', 'A', undefined, [['2', 'frame', 'f', undefined, [['3', 'text', 't']]]]]]);
+    expect(subtree(d, '1')).toEqual(['1', '2', '3']);
+    expect(subtree(d, 'missing')).toEqual([]);
+  });
+});
+
+describe('matchAssets', () => {
+  const withVars = (ids: { coll: string; mode: string; variable: string; style: string }): Partial<FigDoc> => ({
+    variables: {
+      collections: [{ id: ids.coll, name: 'mat-sys', modes: [{ id: ids.mode, name: 'Light' }] }],
+      variables: [{ id: ids.variable, name: 'color/x', collection: ids.coll }],
+    },
+    styles: [{ id: ids.style, name: 'Body', type: 'text' }],
+  });
+
+  it('maps new ids to the ids of the same-named assets in the previous file', () => {
+    const prev = doc([], withVars({ coll: 'VariableCollectionId:1', mode: 'VariableCollectionId:1/mode1', variable: 'VariableID:7', style: 'S:3' }));
+    const next = doc([], withVars({ coll: 'VariableCollectionId:9', mode: 'VariableCollectionId:9/mode1', variable: 'VariableID:2', style: 'S:1' }));
+    const map = matchAssets(prev, next);
+    expect(map.get('VariableCollectionId:9')).toBe('VariableCollectionId:1');
+    expect(map.get('VariableCollectionId:9/mode1')).toBe('VariableCollectionId:1/mode1');
+    expect(map.get('VariableID:2')).toBe('VariableID:7');
+    expect(map.get('S:1')).toBe('S:3');
+  });
+
+  it('allocates fresh ids above the previous ones for new assets', () => {
+    const prev = doc([], withVars({ coll: 'VariableCollectionId:1', mode: 'm', variable: 'VariableID:7', style: 'S:3' }));
+    const next = doc([], {
+      variables: { collections: [], variables: [{ id: 'VariableID:1', name: 'brand-new', collection: 'c' }] },
+      styles: [],
+    } as any);
+    expect(matchAssets(prev, next).get('VariableID:1')).toBe('VariableID:8');
+  });
+
+  it('leaves copies of a linked library alone', () => {
+    const prev = doc([], withVars({ coll: 'VariableCollectionId:1', mode: 'm', variable: 'VariableID:7', style: 'S:3' }));
+    const next = doc([], {
+      variables: { collections: [{ id: 'abcdef012345:VariableCollectionId:4', name: 'mat-sys', modes: [] }], variables: [{ id: 'abcdef012345:VariableID:28', name: 'color/x', collection: 'abcdef012345:VariableCollectionId:4' }] },
+      styles: [{ id: 'abcdef012345:S:2', name: 'Body', type: 'text' }],
+    } as any);
+    expect(matchAssets(prev, next).size).toBe(0);
+  });
+
+  it('drops identity mappings', () => {
+    const same = withVars({ coll: 'VariableCollectionId:1', mode: 'VariableCollectionId:1/mode1', variable: 'VariableID:7', style: 'S:3' });
+    expect(matchAssets(doc([], same), doc([], same)).size).toBe(0);
+  });
+});
+
+describe('carryPages', () => {
+  const lib = (extra: Partial<FigDoc> = {}) => ({ libraries: { components: [] }, imageIndex: [], comments: [], ...extra });
+
+  it('moves the content of a hand page into the empty rebuilt page', () => {
+    const prev = doc([
+      ['1', 'page', 'Generated'],
+      ['2', 'page', 'Third-party', undefined, [['3', 'frame', 'drawn']]],
+    ], lib());
+    const next = doc([['20', 'page', 'Generated'], ['21', 'page', 'Third-party']], lib());
+    const stats = carryPages(prev, next, ['Third-party']);
+    expect(stats.pages).toEqual(['Third-party']);
+    expect(stats.layers).toBe(1);
+    expect(next.nodes['21'].children).toEqual(['3']);
+    expect(next.nodes['3'].parent).toBe('21');
+  });
+
+  it('appends a page the build does not know at all', () => {
+    const prev = doc([['1', 'page', 'Mine', undefined, [['2', 'frame', 'x']]]], lib());
+    const next = doc([['20', 'page', 'Generated']], lib());
+    const stats = carryPages(prev, next, []);
+    expect(stats.pages).toEqual(['Mine']);
+    expect(next.pages).toEqual(['20', '1']);
+  });
+
+  it('does not carry the Library components page', () => {
+    const prev = doc([['1', 'page', 'Library components', undefined, [['2', 'frame', 'x']]]], lib());
+    const next = doc([['20', 'page', 'Generated']], lib());
+    expect(carryPages(prev, next, []).pages).toEqual([]);
+  });
+
+  it('redirects instances of linked library components to the new local copy', () => {
+    const prev = doc([['1', 'page', 'Hand', undefined, [['2', 'instance', 'inst']]]], lib({
+      libraries: { components: [{ library: 'L', key: 'k', root: '90', ids: { kit1: '90' } }] },
+    } as any));
+    (prev.nodes['2'] as any).component = '90';
+    const next = doc([['20', 'page', 'Hand']], lib({
+      libraries: { components: [{ library: 'L', key: 'k', root: '95', ids: { kit1: '95' } }] },
+    } as any));
+    carryPages(prev, next, ['Hand']);
+    expect((next.nodes['2'] as any).component).toBe('95');
+  });
+
+  it('reports instances whose main component no longer exists', () => {
+    const prev = doc([['1', 'page', 'Hand', undefined, [['2', 'instance', 'ghost']]]], lib());
+    (prev.nodes['2'] as any).component = '777';
+    const next = doc([['20', 'page', 'Hand']], lib());
+    expect(carryPages(prev, next, ['Hand']).dangling).toEqual(['Hand: ghost (#2)']);
+  });
+
+  it('keeps comments of surviving pages and copies used images through the callback', () => {
+    const prev = doc([['1', 'page', 'Hand', undefined, [['2', 'rectangle', 'img']]]], lib({
+      comments: [{ page: '1', text: 'keep' }, { page: '99', text: 'drop' }],
+      imageIndex: [{ hash: 'abcdef0123456789abcdef' }],
+    } as any));
+    (prev.nodes['2'] as any).fills = [{ image: 'abcdef0123456789abcdef' }];
+    const next = doc([['1', 'page', 'Hand']], lib()); // ids are already renumbered when pages are carried
+    const copied: string[] = [];
+    carryPages(prev, next, ['Hand'], (hash) => copied.push(hash));
+    expect(next.comments!.map((c: any) => c.text)).toEqual(['keep']);
+    expect(copied).toEqual(['abcdef0123456789abcdef']);
+  });
+
+  it('raises next_id above every node', () => {
+    const prev = doc([['1', 'page', 'Hand', undefined, [['2500', 'frame', 'x']]]], lib());
+    const next = doc([['20', 'page', 'Hand']], lib());
+    carryPages(prev, next, ['Hand']);
+    expect(next.next_id).toBeGreaterThanOrEqual(2501);
+  });
+});
