@@ -1,1 +1,16 @@
-{ "generators": {}, "schematics": {} }
+{
+  "generators": {
+    "init": {
+      "factory": "./src/generators/init/generator",
+      "schema": "./src/generators/init/schema.json",
+      "description": "Set up the workspace for generated FigCraft designs: target defaults, git lfs for *.figcraft, cache ignore, devDependencies"
+    }
+  },
+  "schematics": {
+    "init": {
+      "factory": "./src/generators/init/index",
+      "schema": "./src/generators/init/schema.json",
+      "description": "Set up the workspace for generated FigCraft designs: target defaults, git lfs for *.figcraft, cache ignore, devDependencies"
+    }
+  }
+}

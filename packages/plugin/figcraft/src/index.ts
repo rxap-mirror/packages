@@ -1,1 +1,1 @@
-export {};
+export * from './generators/init/generator';

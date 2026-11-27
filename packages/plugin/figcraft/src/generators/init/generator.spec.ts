@@ -1,0 +1,89 @@
+import { readJson, Tree, updateJson } from '@nx/devkit';
+import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
+import { initGenerator, PLAYWRIGHT_VERSION } from './generator';
+
+describe('init generator', () => {
+  let tree: Tree;
+
+  beforeEach(() => {
+    tree = createTreeWithEmptyWorkspace();
+    jest.spyOn(console, 'log').mockImplementation();
+  });
+
+  afterEach(() => jest.restoreAllMocks());
+
+  it('chains the targets through targetDefaults', async () => {
+    await initGenerator(tree, { skipFormat: true });
+    const defaults = readJson(tree, 'nx.json').targetDefaults;
+    expect(defaults['figcraft-capture'].dependsOn).toEqual(['prism-build']);
+    expect(defaults['figcraft-build'].dependsOn).toEqual(['^figcraft-build', 'figcraft-capture']);
+    expect(defaults['figcraft-verify'].dependsOn).toEqual(['figcraft-build']);
+    expect(defaults['figcraft-changes'].dependsOn).toBeUndefined();
+  });
+
+  it('caches capture and build with the styleguide build, the configuration and the kit as inputs', async () => {
+    await initGenerator(tree, { skipFormat: true });
+    const defaults = readJson(tree, 'nx.json').targetDefaults;
+    expect(defaults['figcraft-build'].cache).toBe(true);
+    expect(defaults['figcraft-capture'].cache).toBe(true);
+    expect(defaults['figcraft-verify'].cache).toBe(false);
+    expect(defaults['figcraft-build'].inputs).toEqual(
+      expect.arrayContaining(['{projectRoot}/figcraft/**/*', '{workspaceRoot}/design/*.figcraft']),
+    );
+    expect(defaults['figcraft-capture'].outputs).toEqual(['{workspaceRoot}/tmp/figcraft-cache/{projectName}']);
+  });
+
+  it('stores *.figcraft files in git lfs and ignores the capture cache', async () => {
+    await initGenerator(tree, { skipFormat: true });
+    expect(tree.read('.gitattributes', 'utf-8')).toContain('*.figcraft filter=lfs diff=lfs merge=lfs -text');
+    expect(tree.read('.gitignore', 'utf-8')).toContain('tmp/figcraft-cache');
+  });
+
+  it('adds @rxap/figcraft and playwright as devDependencies and keeps a newer playwright', async () => {
+    updateJson(tree, 'package.json', (j) => {
+      j.devDependencies = { playwright: '9.0.0' };
+      return j;
+    });
+    await initGenerator(tree, { skipFormat: true });
+    const pkg = readJson(tree, 'package.json');
+    expect(pkg.devDependencies['@rxap/figcraft']).toBeDefined();
+    expect(pkg.devDependencies['playwright']).toBe('9.0.0');
+  });
+
+  it('raises an older playwright to the supported version', async () => {
+    updateJson(tree, 'package.json', (j) => {
+      j.devDependencies = { playwright: '1.0.0' };
+      return j;
+    });
+    await initGenerator(tree, { skipFormat: true });
+    expect(readJson(tree, 'package.json').devDependencies['playwright']).toBe(PLAYWRIGHT_VERSION);
+  });
+
+  it('is idempotent', async () => {
+    await initGenerator(tree, { skipFormat: true });
+    const snapshot = Object.fromEntries(
+      ['nx.json', '.gitattributes', '.gitignore', 'package.json'].map((f) => [f, tree.read(f, 'utf-8')]),
+    );
+    await initGenerator(tree, { skipFormat: true });
+    for (const [f, content] of Object.entries(snapshot)) expect(tree.read(f, 'utf-8')).toBe(content);
+  });
+
+  it('does not duplicate an existing lfs rule', async () => {
+    tree.write('.gitattributes', '*.figcraft filter=lfs diff=lfs merge=lfs -text\n');
+    await initGenerator(tree, { skipFormat: true });
+    expect(tree.read('.gitattributes', 'utf-8')!.match(/\*\.figcraft/g)).toHaveLength(1);
+  });
+
+  it('honours the designDir option in the inputs', async () => {
+    await initGenerator(tree, { skipFormat: true, designDir: 'ui-design' });
+    const inputs = readJson(tree, 'nx.json').targetDefaults['figcraft-build'].inputs;
+    expect(inputs).toContain('{workspaceRoot}/ui-design/*.figcraft');
+  });
+
+  it('records the invocation in a serialized schematic file at the workspace root', async () => {
+    await initGenerator(tree, { skipFormat: true });
+    const change = tree.listChanges().find((c) => /(^|\/)schematics?\.yaml$/.test(c.path));
+    expect(change).toBeDefined();
+    expect(change!.content!.toString()).toContain('@rxap/plugin-figcraft');
+  });
+});
