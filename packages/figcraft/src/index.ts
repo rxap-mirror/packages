@@ -47,3 +47,9 @@ export * from './lib/capture/source-index';
 export * from './lib/capture/targets';
 export * from './lib/capture/usage';
 // endregion
+
+// region build
+export * from './lib/build/geometry';
+export * from './lib/build/naming';
+export * from './lib/build/svg';
+// endregion
