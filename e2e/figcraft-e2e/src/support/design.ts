@@ -28,33 +28,8 @@ export function patchConfig(ws: Workspace, root: string, patch: Record<string, u
   ws.writeJson(file, { ...ws.json<Record<string, unknown>>(file), ...patch });
 }
 
-/**
- * WORKAROUND for a bug of the published packages (TODO(bug-1), see library-chain.e2e-spec.ts): the capture executor and the CLI
- * pass `overrides.json#classes` where the capture expects `{ classes }`, so `figcraft-capture` crashes ("Cannot read
- * properties of undefined (reading '<Class>')") for every project that has an overrides.json - which init-library and
- * init-application always generate. The scenarios that are about something else run without the file; the bug has its
- * own `it.failing` test. Remove the workaround when the bug is fixed.
- */
-export function withoutOverridesFile(ws: Workspace, roots: string[]): void {
-  for (const root of roots) fs.rmSync(ws.path(`${root}/figcraft/overrides.json`), { force: true });
-}
-
-/**
- * WORKAROUND for TODO(bug-2, see library-chain.e2e-spec.ts): the design file is written into the library (`<root>/src/<name>.figcraft`)
- * and its bytes differ on every build, but the target defaults of `init` list the project's own files (`default`) as inputs of
- * figcraft-capture and figcraft-build: every run changes the input of the next one, so neither is ever a cache hit.
- * The consumer fix is to leave the design files out of the inputs.
- */
-export function excludeDesignFilesFromInputs(ws: Workspace): void {
-  const nx = ws.json('nx.json');
-  for (const target of ['figcraft-capture', 'figcraft-build']) {
-    nx.targetDefaults[target].inputs = [...nx.targetDefaults[target].inputs, '!{projectRoot}/**/*.figcraft'];
-  }
-  ws.writeJson('nx.json', nx);
-}
-
 /** A workspace with the two libraries (ui-forms uses ui-core), set up with init-library and linked to the kit. */
-export async function createLibraryWorkspace(name: string, options: { keepOverrides?: boolean; keepDesignInputs?: boolean } = {}): Promise<Workspace> {
+export async function createLibraryWorkspace(name: string): Promise<Workspace> {
   const ws = await createWorkspace(name);
   writeLibrary(ws, CORE);
   writeLibrary(ws, FORMS);
@@ -66,9 +41,6 @@ export async function createLibraryWorkspace(name: string, options: { keepOverri
   patchConfig(ws, 'libs/ui-core', { kit: KIT, publish: true });
   patchConfig(ws, 'libs/ui-forms', { kit: KIT });
   await ws.commit('init-library');
-  if (!options.keepOverrides) withoutOverridesFile(ws, ['libs/ui-core', 'libs/ui-forms']);
-  if (!options.keepDesignInputs) excludeDesignFilesFromInputs(ws);
-  await ws.commit('workarounds for bug-1 (no overrides.json) and bug-2 (design files are no inputs)');
   return ws;
 }
 
@@ -86,8 +58,6 @@ export async function createApplicationWorkspace(name: string): Promise<Workspac
   patchConfig(ws, 'libs/ui-core', { kit: KIT, publish: true });
   patchConfig(ws, 'libs/ui-forms', { kit: KIT, publish: true });
   patchConfig(ws, 'apps/viewer', { kit: KIT });
-  withoutOverridesFile(ws, ['libs/ui-core', 'libs/ui-forms', 'apps/viewer']);
-  excludeDesignFilesFromInputs(ws);
   await ws.commit('init');
   return ws;
 }

@@ -52,8 +52,12 @@ describe('generators', () => {
     it('sets up target defaults, the LFS rule, the cache ignore and the devDependencies', async () => {
       expectExit(await g('init'), 0, 'g init');
       const nx = ws.json('nx.json');
+      // the design files the build writes are no inputs of capture; the build depends on its dependencies' design files (^default)
       const inputs = ['default', '{projectRoot}/figcraft/**/*', '{workspaceRoot}/design/*.figcraft'];
-      expect(nx.targetDefaults['figcraft-capture']).toMatchObject({ cache: true, dependsOn: ['prism-build'], inputs, outputs: ['{workspaceRoot}/tmp/figcraft-cache/{projectName}'] });
+      expect(nx.targetDefaults['figcraft-capture'].inputs).toEqual(expect.arrayContaining(inputs));
+      expect(nx.targetDefaults['figcraft-capture'].inputs.join()).toContain('!');
+      expect(nx.targetDefaults['figcraft-capture']).toMatchObject({ cache: true, dependsOn: ['prism-build'], outputs: ['{workspaceRoot}/tmp/figcraft-cache/{projectName}'] });
+      expect(nx.targetDefaults['figcraft-build'].inputs).toEqual(expect.arrayContaining([...inputs, '^default']));
       expect(nx.targetDefaults['figcraft-build']).toMatchObject({ cache: true, dependsOn: ['^figcraft-build', 'figcraft-capture'], outputs: ['{options.output}'] });
       expect(nx.targetDefaults['figcraft-verify']).toMatchObject({ cache: false, dependsOn: ['figcraft-build'] });
       expect(nx.targetDefaults['figcraft-changes']).toMatchObject({ cache: false });
@@ -90,7 +94,8 @@ describe('generators', () => {
         const project = ws.json(`${root}/project.json`);
         // explicit targets in project.json: nothing is inferred
         for (const executor of ['capture', 'build', 'verify', 'changes']) {
-          expect(project.targets[`figcraft-${executor}`]).toEqual({ executor: `@rxap/plugin-figcraft:${executor}`, options: { config: '{projectRoot}/figcraft/figcraft.json' } });
+          const options = { config: '{projectRoot}/figcraft/figcraft.json', ...(executor === 'build' && { output: `${root}/src/${name}.figcraft` }) };
+          expect(project.targets[`figcraft-${executor}`]).toEqual({ executor: `@rxap/plugin-figcraft:${executor}`, options });
         }
         expect(project.tags).toContain('figcraft');
       }
@@ -153,10 +158,7 @@ describe('generators', () => {
       expect((await ws.dirty()).split('\n').filter((l) => l && !l.endsWith('apps/viewer/project.json'))).toEqual([]);
     });
 
-    // TODO(bug, @rxap/plugin-figcraft): applyTargets (lib/init-project.ts) does `Object.assign(target, { ...extra, ...existing })`,
-    // which moves `syncGenerators` before `options` in the figcraft-build target on the second run, so `git diff` is not
-    // clean. `it.failing` passes while the bug exists; when it is fixed this test fails: change it to a plain `it`.
-    it.failing('TODO(bug): a second init-application run leaves project.json byte-identical', async () => {
+    it('a second init-application run leaves project.json byte-identical', async () => {
       expect(await ws.dirty()).toBe('');
     });
 

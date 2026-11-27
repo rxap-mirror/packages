@@ -142,10 +142,7 @@ describeWith(['playwright', 'chromium', 'figcraftCli', 'zip', 'kit'], 'standalon
     expectExit(res, 0, 'figcraft capture --only');
   });
 
-  // TODO(bug-1, @rxap/figcraft cli/cli.ts): the capture command passes `overrides.json#classes` where `{ classes }` is expected,
-  // so it crashes ("Cannot read properties of undefined (reading '<Class>')") as soon as figcraft/overrides.json exists.
-  // `it.failing` passes while the bug exists; when it is fixed it fails: make it a plain `it`.
-  it.failing('TODO(bug-1): capture works when figcraft/overrides.json exists', async () => {
+  it('capture works when figcraft/overrides.json exists', async () => {
     ws.writeJson('figcraft/overrides.json', { defaults: { maxDiff: 0.1, minPixels: 200, tile: 16, tileShare: 0.12, minTiles: 4, edge: 40 }, classes: {}, accept: [] });
     const res = await ws.figcraft(['capture', ...ARGS]);
     expectExit(res, 0, 'figcraft capture (with overrides.json)');

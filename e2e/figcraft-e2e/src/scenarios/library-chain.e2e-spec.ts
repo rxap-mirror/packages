@@ -89,11 +89,7 @@ describeWith(['playwright', 'chromium', 'figcraftCli', 'zip', 'kit'], 'library c
     expect(state(log, 'ui-forms:prism-build')?.cached).toBe(true);
   });
 
-  // TODO(bug-3, @rxap/plugin-figcraft init): ui-forms links the design file of ui-core (library.add), but the inputs of its
-  // figcraft-build are `default` of its own project: the hash does not change when ui-core is rebuilt, the task is
-  // a cache hit and the design file keeps linking the OLD ui-core. Fix: `{ dependentTasksOutputFiles: '**/*.figcraft' }`
-  // (needs a real output) or `^default` as input. `it.failing` passes while the bug exists.
-  it.failing('TODO(bug-3): changing the dependency invalidates the figcraft-build of its dependent', async () => {
+  it('changing the dependency invalidates the figcraft-build of its dependent', async () => {
     const file = 'libs/ui-core/src/lib/core-button.component.ts';
     ws.write(file, ws.read(file).replace("label: 'Save v2'", "label: 'Save v3'"));
     const res = await ws.nx('run', BUILD, '--outputStyle=static');
@@ -103,10 +99,7 @@ describeWith(['playwright', 'chromium', 'figcraftCli', 'zip', 'kit'], 'library c
     expect(state(log, BUILD)?.cached).toBe(false);
   });
 
-  // TODO(bug-4, @rxap/plugin-figcraft init): the figcraft-build target default declares `outputs: ['{options.output}']`, an option
-  // that is never set, so Nx stores no file: on a cache hit a deleted design file is NOT restored, the task still reports
-  // success ("existing outputs match the cache"). Fix: output `{projectRoot}/src/*.figcraft` or resolve the designFile.
-  it.failing('TODO(bug-4): a deleted design file is restored by the cache hit of figcraft-build', async () => {
+  it('a deleted design file is restored by the cache hit of figcraft-build', async () => {
     const file = ws.path('libs/ui-core/src/ui-core.figcraft');
     expectExit(await ws.nx('run', 'ui-core:figcraft-build', '--outputStyle=static'), 0, 'nx run ui-core:figcraft-build');
     fs.rmSync(file);
@@ -115,34 +108,8 @@ describeWith(['playwright', 'chromium', 'figcraftCli', 'zip', 'kit'], 'library c
     expect(fs.existsSync(file)).toBe(true);
   });
 
-  // TODO(bug-1, @rxap/plugin-figcraft + @rxap/figcraft): executors/capture/executor.ts and cli/cli.ts pass
-  // `project.overrides?.classes` as the capture's `overrides`, which is typed `{ classes }`: buildJobs reads
-  // `overrides.classes[className]` and throws "Cannot read properties of undefined (reading '<Class>')". `it.failing` passes
-  // while the bug exists; when it is fixed it fails: make it a plain `it` and drop `withoutOverridesFile` in support/design.ts.
-  it.failing('TODO(bug-1): figcraft-capture works with the overrides.json that init-library generated', async () => {
-    const generated = await createLibraryWorkspace('library-chain-overrides', { keepOverrides: true });
-    try {
-      expect(generated.exists('libs/ui-core/figcraft/overrides.json')).toBe(true);
-      expectExit(await generated.nx('run', 'ui-core:figcraft-capture', '--outputStyle=static'), 0, 'nx run ui-core:figcraft-capture');
-    } finally {
-      generated.remove();
-    }
-  });
-
-  // TODO(bug-2, @rxap/plugin-figcraft init): the targetDefaults list `default` (all files of the project) as inputs of
-  // figcraft-capture and figcraft-build, and the design file is written into the project (`<root>/src/<name>.figcraft`) with
-  // different bytes on every build. Every run therefore changes the inputs of the next one: the second run is no cache hit.
-  // `it.failing` passes while the bug exists; when it is fixed it fails: make it a plain `it` and drop
-  // `excludeDesignFilesFromInputs` in support/design.ts.
-  it.failing('TODO(bug-2): the second figcraft-build of an untouched workspace is a cache hit with the default targetDefaults', async () => {
-    const plain = await createLibraryWorkspace('library-chain-inputs', { keepDesignInputs: true });
-    try {
-      expectExit(await plain.nx('run', BUILD, '--outputStyle=static'), 0, 'nx run (first)');
-      const res = await plain.nx('run', BUILD, '--outputStyle=static');
-      expectExit(res, 0, 'nx run (second)');
-      expect(taskLog(res.output).filter((t) => !t.cached)).toEqual([]);
-    } finally {
-      plain.remove();
-    }
+  it('figcraft-capture works with the overrides.json that init-library generated', async () => {
+    expect(ws.exists('libs/ui-core/figcraft/overrides.json')).toBe(true);
+    expectExit(await ws.nx('run', 'ui-core:figcraft-capture', '--skip-nx-cache', '--outputStyle=static'), 0, 'nx run ui-core:figcraft-capture');
   });
 });
