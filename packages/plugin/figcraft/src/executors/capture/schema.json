@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/schema",
+  "version": 2,
+  "title": "Capture",
+  "description": "Serve the static ng-prism build, render every variant, state and screen with Playwright and serialize the DOM.",
+  "type": "object",
+  "properties": {
+    "config": { "type": "string", "description": "The figcraft.json of the project.", "default": "{projectRoot}/figcraft/figcraft.json" },
+    "prismOutputPath": { "type": "string", "description": "The static styleguide build; overrides the config." },
+    "only": { "type": "array", "items": { "type": "string" }, "description": "Capture only these classes; the others keep their previous captures." },
+    "viewports": { "type": "array", "items": { "type": "number" }, "description": "Viewport widths; overrides the config." },
+    "hinting": { "type": "string", "enum": ["none", "default"], "description": "Font hinting of Chromium; `none` avoids text overflow differences." },
+    "cacheDir": { "type": "string", "description": "The capture cache; overrides the config." },
+    "concurrency": { "type": "number", "description": "Parallel pages.", "default": 4 }
+  },
+  "required": []
+}

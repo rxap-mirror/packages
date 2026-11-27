@@ -1,1 +1,9 @@
-{ "executors": {} }
+{
+  "executors": {
+    "capture": {
+      "implementation": "./src/executors/capture/executor",
+      "schema": "./src/executors/capture/schema.json",
+      "description": "Render the ng-prism styleguide with Playwright and serialize every variant, state and screen"
+    }
+  }
+}
