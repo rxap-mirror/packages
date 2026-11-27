@@ -85,6 +85,17 @@ the pages before it ran (`BuildContext.variantIds` holds the node id of every va
 The catalogues come from `BuildOptions.catalogs` or from `<project root>/figcraft/{screens,prototype,overrides}.json` and
 `<cacheDir>/<project>/screens.json` (what the capture recorded).
 
+**Prototype** (`wirePrototype`, a post processor of the application mode; `prototype.json`): per viewport and link the text
+layers containing `text` in the screen (`scope: "screen"` the whole screen, else its overlay when it has one; `layer` finds
+a layer by name, `backdrop` the overlay's backdrop; `exact` takes the whole text, `nth` / `"all"` pick among the buttons)
+are traced to the nearest clickable ancestor (`clickableAround`, never the text) and get one `onClick` interaction: the
+first link that reaches a button wins. `to` navigates to the screen at the same viewport (`{on}`, `{base}` are replaced;
+`on` may be a list), `back` goes back, `url` opens it, `stay` + `effect` + `why` keeps the screen and stores the reason as
+plugin data `stay`, `after` is an `afterDelay` on the frame, `viewport` limits a link to one viewport, `flows` start at a
+route's frames (`<name> <width>`). A link whose screen or button is missing is left out and listed in
+`report.prototype.missing`. Frames on every page that drew screens (Screens, Edge Cases) are wired. With neither links nor
+flows nothing runs.
+
 **Linked libraries.** An element whose selector is in the composition contract of a linked library
 (`LinkedLibrary.composition`) is captured as an instance (hand the merged `sets` of the kit and the linked libraries to
 the capture's `composition` option) and drawn as an instance of that library's set: `library.import` names the library
@@ -107,7 +118,7 @@ library is added to the document (`library.add`).
 | `overrides` | `{classes: {X: {skip: 'reason'}}}`: classes left out |
 | `forge` | `{kind: 'gitlab' | 'github' | 'none', baseUrl?, branch?}`; default from `git remote get-url origin`, branch from `origin/HEAD`, else `development` |
 | `overview` | `{generatedFrom?, tool?}` for the overview text |
-| `postProcessors` | `PostProcessor[]` |
+| `postProcessors` | `PostProcessor[]` (after the built-in ones and those of the mode, e.g. `wirePrototype`) |
 | `mode` | a `BuildMode`, instead of `modeFor(config.mode)` |
 | `log`, `warn` | progress and warnings |
 
@@ -144,7 +155,7 @@ test an orchestration without the binary.
 
 ## Extension points (application and kit mode)
 
-* **`BuildMode`**: `validate`, `pages`, `count`, `emitOverview`, `emitPage`, `handPages`. A `PageSpec` has a `kind`
+* **`BuildMode`**: `validate`, `pages`, `count`, `emitOverview`, `emitPage`, `handPages`, optional `postProcessors`. A `PageSpec` has a `kind`
   (`overview`, `library`, `divider`, `hand`, `tier`, `screens`), an optional `project`/`tier`, `select` and the `count`.
   `kind` `hand`, `divider` and `overview` are not drawn by `emitPage`; hand pages are carried over by `keepIds`.
   `emitPage(bc, s, project, {entries, missing, rootName})` draws any subset of a project's classes (a tier) and

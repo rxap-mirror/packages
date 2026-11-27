@@ -174,7 +174,7 @@ export interface LinkEntry {
   effect?: string;
   why?: string;
   exact?: boolean;
-  nth?: number;
+  nth?: number | 'all';
   viewport?: string;
   after?: number;
   scope?: string;

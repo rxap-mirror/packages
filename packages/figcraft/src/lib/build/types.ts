@@ -304,6 +304,8 @@ export interface BuildMode {
   emitOverview(bc: BuildContext, s: BuildScript, pages: PageSpec[]): void;
   /** the content of one page; returns the number of classes drawn */
   emitPage(bc: BuildContext, s: BuildScript, page: PageSpec): number;
+  /** post processors of the mode, run after the built-in ones and before the ones of the options */
+  postProcessors?(bc: BuildContext): PostProcessor[];
   /** pages the build does not generate: `keepIds` carries their content over from the previous file */
   handPages(pages: PageSpec[]): string[];
 }

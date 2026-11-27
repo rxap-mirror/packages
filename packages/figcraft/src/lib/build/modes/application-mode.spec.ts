@@ -63,6 +63,12 @@ describe('ApplicationMode.pages', () => {
   });
 });
 
+describe('ApplicationMode.postProcessors', () => {
+  it('wires the prototype after the pages', () => {
+    expect(mode.postProcessors(context()).map((p) => p.name)).toEqual(['wirePrototype']);
+  });
+});
+
 describe('ApplicationMode.validate', () => {
   it('needs an application project with a capture', () => {
     expect(() => mode.validate(context())).not.toThrow();

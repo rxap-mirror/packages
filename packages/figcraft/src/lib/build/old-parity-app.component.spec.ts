@@ -49,6 +49,10 @@ describeIfPossible('application mode equals the old build', () => {
     expect(kept(name)).toEqual(golden(name));
   });
 
+  it.each(['prototype-find', 'prototype-wire'])('wires the prototype like the old build (%s)', (name) => {
+    expect(kept(name)).toEqual(golden(name));
+  });
+
   it('draws the overview like the old build, but for the documented text deviation', () => {
     const strip = (steps: any[]) => steps.filter((s) => !(s.command === 'node.create' && s.params.type === 'text') && !(s.command === 'node.create' && s.params.name === 'viewer'));
     expect(strip(kept('page-0') as any[]).map((s) => s.command)).toEqual(strip(golden('page-0') as any[]).map((s) => s.command));

@@ -3,8 +3,9 @@ import { emitOverviewSection, type OverviewLine } from '../emit-overview';
 import { emitPage, entriesOf } from '../emit-page';
 import { emitScreens, screensOf } from '../emit-screens';
 import type { BuildScript } from '../script';
+import { wirePrototype } from '../prototype';
 import { diskIo, resolveTiers, type AppIo, type Tier } from '../tiers';
-import { BuildError, type BuildContext, type BuildMode, type BuildProject, type PageSpec } from '../types';
+import { BuildError, type BuildContext, type BuildMode, type BuildProject, type PageSpec, type PostProcessor } from '../types';
 import type { CacheEntry } from '../../capture/cache-types';
 
 /** The pages of the design profile (docs/design/figcraft-guidelines.md), in order; `-` entries are separators. */
@@ -97,6 +98,10 @@ export class ApplicationMode implements BuildMode {
     if (page.kind !== 'tier' || !page.tier) return 0;
     const entries = this.entries(bc, page.tier);
     return emitPage(bc, s, project, { entries, missing: page.tier === 'Components', rootName: path.basename(bc.config.sourceRoot ?? 'src/app') });
+  }
+
+  postProcessors(_bc: BuildContext): PostProcessor[] {
+    return [wirePrototype];
   }
 
   handPages(pages: PageSpec[]): string[] {

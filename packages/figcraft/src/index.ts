@@ -103,6 +103,7 @@ export * from './lib/build/forge';
 export * from './lib/build/geometry';
 export * from './lib/build/naming';
 export * from './lib/build/post-process';
+export * from './lib/build/prototype';
 export * from './lib/build/roles';
 export * from './lib/build/script';
 export * from './lib/build/svg';

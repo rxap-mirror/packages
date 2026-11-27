@@ -49,7 +49,7 @@ export async function buildProject(options: BuildOptions): Promise<BuildResult> 
   }
 
   const context: PostProcessContext = { bc, file: tmp, cli, pages: results, svgs, variantIds };
-  for (const p of [...BUILTIN_POST_PROCESSORS, ...(options.postProcessors ?? [])]) await p.run(context);
+  for (const p of [...BUILTIN_POST_PROCESSORS, ...(mode.postProcessors?.(bc) ?? []), ...(options.postProcessors ?? [])]) await p.run(context);
 
   const warnings: string[] = [];
   if (fs.existsSync(out) && fs.statSync(out).size > 4096) {
