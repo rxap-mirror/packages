@@ -56,6 +56,10 @@ Captures that are `compose <set>: ...` variants of the kit use the plain `<v>` k
 }
 ```
 
+A showcase variant with `edgeCase: true` (an extreme: long text, many items, empty) carries `"edgeCase": true` in its
+`variants` entry (read from the `@Showcase` of the source); the build draws it, like a variant whose name starts with
+`edge`, on the Edge Cases page.
+
 A capture record carries one of: `width`/`height` (stored), `excluded: "<reason>"` (the showcase set
 `data-prism-excluded`), `empty: true` (nothing drawn) or `error: "<first line>"`. Screen captures add `viewport`, `box`
 (the box the level was drawn in), `outletFor` and, for overlays, `overlayOver` (the route). Captures are sorted by

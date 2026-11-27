@@ -12,6 +12,8 @@ export interface CacheVariant {
   /** the template that stands for the variant (host template, else the selector with inputs bound) */
   template: string | null;
   inputs: Record<string, unknown> | null;
+  /** the showcase variant sets `edgeCase: true`: the build draws it on the Edge Cases page */
+  edgeCase?: true;
 }
 
 /** An outlet box (`<router-outlet>`) relative to the drawn root. */

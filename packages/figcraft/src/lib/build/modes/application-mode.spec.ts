@@ -124,3 +124,61 @@ describe('ApplicationMode.emitOverview', () => {
     expect(texts).toContain('Overlays · 0 components');
   });
 });
+
+describe('ApplicationMode with edge cases', () => {
+  const edgeVariant = { index: 1, name: 'Many items', description: null, template: null, inputs: null, edgeCase: true as const };
+  const withEdge = (): CacheEntry => ({
+    ...entry('Card', 'x-card', ['ui']),
+    variants: [entry('Card', 'x-card').variants[0], edgeVariant],
+    captures: [
+      { key: '0', variant: 0, state: null, width: 10, height: 10 },
+      { key: '1', variant: 1, state: null, width: 10, height: 30 },
+    ],
+  });
+  const edgeContext = (extra: Record<string, unknown> = {}) =>
+    testContext({
+      projects: [app],
+      config: { mode: 'application', rootSelector: 'app-root', routes: 'src/app/app.routes.ts' },
+      captures: { app: { project: 'app', packageName: 'app', root: 'apps/app', capturedAt: '', entries: [withEdge()] } },
+      readCapture: () => file,
+      selectorClasses: () => [],
+      ...extra,
+    });
+  const edgeScreen = { route: '/a (edge: long)', group: 'main', chain: [{ class: 'Shell' }], edgeCase: true };
+
+  it('generates the Edge Cases page instead of carrying it when a variant or a screen is an edge case', () => {
+    const bc = edgeContext();
+    const edge = mode.pages(bc).find((p) => p.name === 'Edge Cases')!;
+    expect([edge.kind, edge.tier]).toEqual(['tier', 'Edge Cases']);
+    expect(mode.handPages(mode.pages(bc))).toEqual(['Third-party']);
+    const screens = edgeContext({ options: { catalogs: { screens: { viewports: [{ name: 'w', width: 100, height: 100 }], hide: {}, storage: {}, screens: [edgeScreen], overlays: [] } } } });
+    screens.captures['app'].entries = [];
+    expect(mode.pages(screens).find((p) => p.name === 'Edge Cases')?.kind).toBe('tier');
+  });
+
+  it('draws the edge variant on the Edge Cases page and leaves it off the page of its tier', () => {
+    const bc = edgeContext();
+    const pages = mode.pages(bc);
+    const page = (n: string) => pages.find((p) => p.name === n)!;
+    expect(mode.count(bc, page('Components'))).toBe(1);
+    expect(mode.count(bc, page('Edge Cases'))).toBe(1);
+    const components = new BuildScript('c');
+    mode.emitPage(bc, components, page('Components'));
+    const edge = new BuildScript('e');
+    expect(mode.emitPage(bc, edge, page('Edge Cases'))).toBe(1);
+    const keys = (s: BuildScript) => s.steps.map((st) => (st.params as any)?.props?.pluginData?.prismKey).filter(Boolean);
+    expect(keys(components)).toEqual(['app/section/ui', 'app/Card/0', 'app/Card']);
+    expect(keys(edge)).toEqual(['app/edge/section/ui', 'app/Card/1', 'app/edge/Card']);
+  });
+
+  it('draws the edge screens above the edge sets', () => {
+    const bc = edgeContext({ options: { catalogs: { screens: { viewports: [{ name: 'w', width: 100, height: 100 }], hide: {}, storage: {}, screens: [edgeScreen], overlays: [] } } } });
+    const edge = new BuildScript('e');
+    const page = mode.pages(bc).find((p) => p.name === 'Edge Cases')!;
+    expect(mode.count(bc, page)).toBe(2);
+    expect(mode.emitPage(bc, edge, page)).toBe(2);
+    const sections = edge.steps.filter((st) => st.command === 'node.create' && (st.params as any).type === 'section').map((st) => [(st.params as any).name, (st.params as any).y]);
+    expect(sections[0]).toEqual(['main', 0]);
+    expect(sections[1][1]).toBeGreaterThan(280);
+  });
+});

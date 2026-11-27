@@ -64,6 +64,8 @@ export interface SourceVariant {
   template: string | null;
   inputs: Record<string, unknown> | null;
   content: string | null;
+  /** the showcase marks the variant as an extreme (long text, many items, empty): drawn on the Edge Cases page */
+  edgeCase?: true;
 }
 
 /** What the runtime manifest does not expose about a showcased class. */
@@ -114,6 +116,7 @@ export function sourceIndex(workspaceRoot: string, project: { root: string }): R
             template: v?.host?.template ?? v?.template ?? null,
             inputs: v?.inputs ?? null,
             content: typeof v?.content === 'string' ? v.content : null,
+            ...(v?.edgeCase === true && { edgeCase: true as const }),
           }));
         }
       }

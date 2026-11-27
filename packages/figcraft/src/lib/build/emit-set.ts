@@ -30,6 +30,8 @@ export function emitComponentSet(
   project: BuildProject,
   at: { x: number; y: number },
   usedNames: Set<string>,
+  /** a page that draws part of a class (Edge Cases) keys its sets apart from the page of the tier */
+  scope?: string,
 ): void {
   const geo = setGeometry(entry);
   const stateNames = ['default', ...entry.states];
@@ -103,7 +105,7 @@ export function emitComponentSet(
   usedNames.add(name);
   s.add('node.set', {
     ids: [{ $ref: setRef }],
-    props: { name, description: setDescription(entry, project), pluginData: { prismKey: `${project.name}/${entry.className}` } },
+    props: { name, description: setDescription(entry, project), pluginData: { prismKey: `${scope ? `${project.name}/${scope}` : project.name}/${entry.className}` } },
   });
   if (bc.forge && entry.source) s.add('devResource.add', { id: { $ref: setRef }, url: `${bc.forge}/${entry.source}`, name: path.basename(entry.source) });
 }

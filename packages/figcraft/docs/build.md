@@ -96,6 +96,14 @@ route's frames (`<name> <width>`). A link whose screen or button is missing is l
 `report.prototype.missing`. Frames on every page that drew screens (Screens, Edge Cases) are wired. With neither links nor
 flows nothing runs.
 
+**Edge cases.** Showcase variants with `edgeCase: true` (or a name that starts with `edge`, any case) and screens with
+`edgeCase: true` are drawn on `Edge Cases` instead of their normal place: the screens first (their sections keyed
+`<project>/screens/edge/<group>`), the component sets of the edge variants below them (keyed
+`<project>/edge/<Class>`, sections `<project>/edge/section/...`; variant keys do not change, so the coverage and visual
+checks treat them like any other variant). A class none of whose drawn captures is a normal one stays whole on its tier
+page. When there is an edge case the page is generated (the previous file's version is replaced); without one it stays a
+hand page that `keepIds` carries over. Name edge screens `<route> (edge: <case>)`: the frame is `<route> @ <w>x<h>`.
+
 **Linked libraries.** An element whose selector is in the composition contract of a linked library
 (`LinkedLibrary.composition`) is captured as an instance (hand the merged `sets` of the kit and the linked libraries to
 the capture's `composition` option) and drawn as an instance of that library's set: `library.import` names the library
@@ -179,6 +187,8 @@ Where the viewer copy fixed a bug that also affects library mode, the fix is tak
 * the `Library components` page is arranged (`arrangeLibraryPage`);
 * the overview text is parametrized (document name, library folder, tool, kit name); `(tools/figcraft)` became
   `(@rxap/figcraft)`;
+* edge cases (new): a generated Edge Cases page does not carry hand-drawn frames of the previous file, and a class with
+  only edge variants is not moved off its tier page;
 * application mode: the overview text is parametrized (document name, kit) instead of naming the viewer and its tools;
 * the forge link supports GitLab, GitHub and none; the default branch can be configured;
 * publishing happens only when `config.publish` is set.

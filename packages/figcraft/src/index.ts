@@ -91,6 +91,7 @@ export * from './lib/build/modes/library-mode';
 export * from './lib/build/build';
 export * from './lib/build/catalogs';
 export * from './lib/build/context';
+export * from './lib/build/edge';
 export * from './lib/build/emit-common';
 export * from './lib/build/emit-kit';
 export * from './lib/build/emit-layer';

@@ -3,10 +3,13 @@ import { emitOverviewSection, type OverviewLine } from '../emit-overview';
 import { emitPage, entriesOf } from '../emit-page';
 import { emitScreens, screensOf } from '../emit-screens';
 import type { BuildScript } from '../script';
+import { splitEdge } from '../edge';
 import { wirePrototype } from '../prototype';
 import { diskIo, resolveTiers, type AppIo, type Tier } from '../tiers';
 import { BuildError, type BuildContext, type BuildMode, type BuildProject, type PageSpec, type PostProcessor } from '../types';
 import type { CacheEntry } from '../../capture/cache-types';
+
+const EDGE = 'Edge Cases';
 
 /** The pages of the design profile (docs/design/figcraft-guidelines.md), in order; `-` entries are separators. */
 const TIER_PAGES: Tier[] = ['Components', 'Patterns', 'Layouts', 'Views', 'Overlays'];
@@ -39,12 +42,19 @@ export class ApplicationMode implements BuildMode {
     return f;
   }
 
+  /** the classes of a tier without their edge variants; the page `Edge Cases` holds the edge parts of every class */
   private entries(bc: BuildContext, tier: string): CacheEntry[] {
     const tierOf = this.tierOf(bc);
-    return entriesOf(bc, this.project(bc)).filter((e) => tierOf(e) === tier);
+    const all = entriesOf(bc, this.project(bc));
+    if (tier === EDGE) return all.flatMap((e) => splitEdge(e).edge ?? []);
+    return all.filter((e) => tierOf(e) === tier).map((e) => splitEdge(e).normal);
   }
 
-  pages(_bc: BuildContext): PageSpec[] {
+  private hasEdgeCases(bc: BuildContext): boolean {
+    return this.entries(bc, EDGE).length > 0 || screensOf(bc, this.project(bc), 'edge').length > 0;
+  }
+
+  pages(bc: BuildContext): PageSpec[] {
     const tier = (name: Tier): PageSpec => ({ name, kind: 'tier', tier: name, select: true });
     const divider = (name: string): PageSpec => ({ name, kind: 'divider', select: false });
     return [
@@ -58,11 +68,14 @@ export class ApplicationMode implements BuildMode {
       tier('Overlays'),
       divider('- - -'),
       { name: 'Screens', kind: 'screens', select: true },
-      { name: 'Edge Cases', kind: 'hand', select: true },
+      // Generated when a showcase variant or a screen is an edge case, else drawn by hand and carried over.
+      // DEVIATION: a generated Edge Cases page replaces the page of the previous file; hand-drawn frames on it are not carried.
+      this.hasEdgeCases(bc) ? { name: EDGE, kind: 'tier', tier: EDGE, select: true } : { name: EDGE, kind: 'hand', select: true },
     ];
   }
 
   count(bc: BuildContext, page: PageSpec): number {
+    if (page.kind === 'tier' && page.tier === EDGE) return this.entries(bc, EDGE).length + screensOf(bc, this.project(bc), 'edge').length;
     if (page.kind === 'tier' && page.tier) return this.entries(bc, page.tier).length;
     if (page.kind === 'screens') return screensOf(bc, this.project(bc), 'screens').length;
     return 0;
@@ -97,7 +110,11 @@ export class ApplicationMode implements BuildMode {
     if (page.kind === 'screens') return emitScreens(bc, s, project, 'screens').count;
     if (page.kind !== 'tier' || !page.tier) return 0;
     const entries = this.entries(bc, page.tier);
-    return emitPage(bc, s, project, { entries, missing: page.tier === 'Components', rootName: path.basename(bc.config.sourceRoot ?? 'src/app') });
+    const rootName = path.basename(bc.config.sourceRoot ?? 'src/app');
+    if (page.tier !== EDGE) return emitPage(bc, s, project, { entries, missing: page.tier === 'Components', rootName });
+    // The edge screens first, the sets of the edge variants below them.
+    const screens = emitScreens(bc, s, project, 'edge');
+    return screens.count + emitPage(bc, s, project, { entries, missing: false, rootName, y0: screens.height, scope: 'edge' });
   }
 
   postProcessors(_bc: BuildContext): PostProcessor[] {

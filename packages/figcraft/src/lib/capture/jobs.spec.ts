@@ -83,7 +83,7 @@ const sources: Record<string, SourceInfo> = {
     description: 'desc',
     variants: [
       { name: 'v0', description: 'd0', template: null, inputs: { x: 1 }, content: null },
-      { name: 'v1', description: null, template: '<ui-a big/>', inputs: null, content: null },
+      { name: 'v1', description: null, template: '<ui-a big/>', inputs: null, content: null, edgeCase: true },
     ],
   },
   B: { className: 'B', source: 'p/b.ts', sections: [], kind: 'directive', selector: '[b]', variants: [] },
@@ -125,7 +125,7 @@ describe('buildJobs', () => {
     });
     expect(entries[0].variants).toEqual([
       { index: 0, name: 'v0', description: 'd0', template: '<ui-a [x]="1"></ui-a>', inputs: { x: 1 } },
-      { index: 1, name: 'v1', description: null, template: '<ui-a big/>', inputs: null },
+      { index: 1, name: 'v1', description: null, template: '<ui-a big/>', inputs: null, edgeCase: true },
     ]);
     expect(jobs.map((j) => [j.entry.className, j.variant, j.state])).toEqual([
       ['A', 0, undefined],

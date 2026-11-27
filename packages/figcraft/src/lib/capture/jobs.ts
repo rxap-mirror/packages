@@ -178,6 +178,7 @@ export function buildJobs(
         description: info.variants?.[v.index]?.description ?? null,
         template: usage(info.selector, info.variants?.[v.index]),
         inputs: info.variants?.[v.index]?.inputs ?? null,
+        ...(info.variants?.[v.index]?.edgeCase && { edgeCase: true as const }),
       })),
       captures: [],
     };

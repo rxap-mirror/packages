@@ -98,7 +98,7 @@ export class NotShowcased {}
     );
     write(
       'libs/ui/src/lib/dir/dir.directive.ts',
-      `@Showcase({ variants: [{ name: 'A', template: '<div uiDir></div>' }] })
+      `@Showcase({ variants: [{ name: 'A', template: '<div uiDir></div>' }, { name: 'Many items', edgeCase: true, template: '<div uiDir></div>' }] })
 @Directive({ selector: '[uiDir]' })
 export class DirDirective {}`,
     );
@@ -126,5 +126,7 @@ export class DirDirective {}`,
     ]);
     expect(index['DirDirective']).toMatchObject({ kind: 'directive', selector: '[uiDir]' });
     expect(index['DirDirective'].variants?.[0].template).toBe('<div uiDir></div>');
+    // `edgeCase: true` of a showcase variant (an extreme: long text, many items) is kept, the default is not marked
+    expect(index['DirDirective'].variants?.map((v) => v.edgeCase)).toEqual([undefined, true]);
   });
 });

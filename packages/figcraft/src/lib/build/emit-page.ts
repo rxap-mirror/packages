@@ -42,7 +42,7 @@ export function helperArea(s: BuildScript, y: number): HelperArea {
   };
 }
 
-export function emitSection(bc: BuildContext, s: BuildScript, node: MeasuredSection, parent: StepRef | null, at: { x: number; y: number }, project: BuildProject, usedNames: Set<string>): void {
+export function emitSection(bc: BuildContext, s: BuildScript, node: MeasuredSection, parent: StepRef | null, at: { x: number; y: number }, project: BuildProject, usedNames: Set<string>, scope?: string): void {
   const ref = s.ref();
   s.add(
     'node.create',
@@ -53,11 +53,11 @@ export function emitSection(bc: BuildContext, s: BuildScript, node: MeasuredSect
     ids: [{ $ref: ref }],
     props: {
       fill: useVar(bc, s, parent ? bc.adapter.chrome.surfaceContainerLow : bc.adapter.chrome.surface),
-      pluginData: { prismKey: `${project.name}/section${node.key}` },
+      pluginData: { prismKey: `${scope ? `${project.name}/${scope}` : project.name}/section${node.key}` },
     },
   });
-  node.sets.forEach((set, i) => emitComponentSet(bc, s, { $ref: ref }, set.entry, project, node.setShelf.pos[i], usedNames));
-  for (const k of node.kids) emitSection(bc, s, k, { $ref: ref }, k.at, project, usedNames);
+  node.sets.forEach((set, i) => emitComponentSet(bc, s, { $ref: ref }, set.entry, project, node.setShelf.pos[i], usedNames, scope));
+  for (const k of node.kids) emitSection(bc, s, k, { $ref: ref }, k.at, project, usedNames, scope);
 }
 
 /** The classes of a project that were drawn: not left out by `only` or a skip, with at least one capture. */
@@ -157,6 +157,10 @@ export interface PageSelection {
   missing?: boolean;
   /** the name of the section that holds the classes directly in the library; default the library folder */
   rootName?: string;
+  /** the page starts this far down (something else is drawn above); default 0 */
+  y0?: number;
+  /** keys the sections and sets apart from the ones of the same classes on another page (`ui/<scope>/<Class>`) */
+  scope?: string;
 }
 
 /**
@@ -172,18 +176,19 @@ export function emitPage(bc: BuildContext, s: BuildScript, project: BuildProject
   const flat = !!tree && !tree.entries.length;
   const sectionsHeight = !tree ? 0 : flat ? tree.kids.reduce((a, k) => a + k.height + SECTION_GAP, 0) : tree.height + SECTION_GAP;
   const missingHeight = missing.length ? missingHeightOf(missingLines(bc, project, missing)) + SECTION_GAP : 0;
-  s.helpers = helperArea(s, sectionsHeight + missingHeight);
-  let y = 0;
+  const y0 = selection.y0 ?? 0;
+  s.helpers = helperArea(s, y0 + sectionsHeight + missingHeight);
+  let y = y0;
   const usedNames = new Set<string>();
   if (tree && flat) {
     // A page with only nested sections gets them as top-level sections (no empty wrapper around them).
     for (const k of tree.kids) {
-      emitSection(bc, s, k, null, { x: 0, y }, project, usedNames);
+      emitSection(bc, s, k, null, { x: 0, y }, project, usedNames, selection.scope);
       y += k.height + SECTION_GAP;
     }
   } else if (tree) {
-    emitSection(bc, s, tree, null, { x: 0, y: 0 }, project, usedNames);
-    y = tree.height + SECTION_GAP;
+    emitSection(bc, s, tree, null, { x: 0, y: y0 }, project, usedNames, selection.scope);
+    y = y0 + tree.height + SECTION_GAP;
   }
   if (missing.length) emitMissing(bc, s, project, missing, y);
   s.helpers.finish();
