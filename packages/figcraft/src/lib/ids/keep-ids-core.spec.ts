@@ -2,6 +2,7 @@ import {
   carryPages,
   dropDeleted,
   handFrameRoots,
+  mergeAnnotationCategories,
   matchAssets,
   matchNodes,
   renameStrings,
@@ -437,5 +438,42 @@ describe('dropDeleted', () => {
     const out = dropDeleted(d, [entry({ container: '99' }), entry({ hash: 'cccccccc', name: 'nothing' })]);
     expect(out.dropped).toHaveLength(2);
     expect(d.nodes['3'].children).toEqual(['4', '6']);
+  });
+});
+
+describe('mergeAnnotationCategories', () => {
+  const cat = (id: string, name: string) => ({ id, name, color: { r: 0, g: 0, b: 0, a: 1 } });
+  const withNotes = (cats: any[], notes: Record<string, string>) => {
+    const d = doc([['1', 'page', 'P', undefined, Object.keys(notes).map((id): Spec => [id, 'frame', `n${id}`])]]);
+    for (const [id, category] of Object.entries(notes)) (d.nodes[id] as any).annotations = [{ label: `note ${id}`, category }];
+    d.annotation_categories = cats;
+    return d;
+  };
+  const defaults = [cat('development', 'Development'), cat('content', 'Content')];
+
+  it('keeps the categories of the previous file and adds the new ones, by name', () => {
+    const prev = withNotes([...defaults, cat('custom-1', 'Review')], {});
+    const next = withNotes([...defaults, cat('custom-1', 'Migration')], { '2': 'custom-1', '3': 'development' });
+    const map = mergeAnnotationCategories(prev, next);
+    expect(next.annotation_categories!.map((c: any) => [c.id, c.name])).toEqual([['development', 'Development'], ['content', 'Content'], ['custom-1', 'Review'], ['custom-2', 'Migration']]);
+    expect(map.get('custom-1')).toBe('custom-2');
+    // the annotations of the rebuilt layers follow their category
+    expect((next.nodes['2'] as any).annotations[0].category).toBe('custom-2');
+    expect((next.nodes['3'] as any).annotations[0].category).toBe('development');
+  });
+
+  it('a category both files have keeps the id of the previous file', () => {
+    const prev = withNotes([...defaults, cat('custom-2', 'Migration')], {});
+    const next = withNotes([...defaults, cat('custom-1', 'Migration')], { '2': 'custom-1' });
+    mergeAnnotationCategories(prev, next);
+    expect(next.annotation_categories!.map((c: any) => c.id)).toEqual(['development', 'content', 'custom-2']);
+    expect((next.nodes['2'] as any).annotations[0].category).toBe('custom-2');
+  });
+
+  it('does nothing for files without annotation categories', () => {
+    const prev = doc([['1', 'page', 'P']]);
+    const next = doc([['1', 'page', 'P']]);
+    expect(mergeAnnotationCategories(prev, next).size).toBe(0);
+    expect(next.annotation_categories).toBeUndefined();
   });
 });

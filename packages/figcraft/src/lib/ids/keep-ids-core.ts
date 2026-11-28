@@ -278,6 +278,43 @@ export function libraryPage(doc: FigDoc): Json | undefined {
 const imageHashes = (node: Json): string[] =>
   [...JSON.stringify(node.fills ?? []).matchAll(/"image":"([0-9a-f]{16,})"/g)].map((m) => m[1]);
 
+/**
+ * Annotation categories (`annotation_categories`: id, name, colour; the layers' `annotations` name them by id) are
+ * numbered per file (`custom-1`, ...), so the rebuilt file's `Migration` need not have the id it had before, and a category
+ * a designer added is not in the rebuilt file at all. Sets `next.annotation_categories` to the categories of `prev` plus
+ * the ones only `next` has (by name, a clashing id is renumbered) and points the annotations of the rebuilt layers at them;
+ * the carried hand-drawn layers still have the ids of `prev`. Call it before they are carried. Returns the new id of every
+ * category of `next`.
+ */
+export function mergeAnnotationCategories(prev: FigDoc, next: FigDoc): Map<string, string> {
+  const map = new Map<string, string>();
+  const before: Json[] = prev.annotation_categories ?? [];
+  const added: Json[] = next.annotation_categories ?? [];
+  if (!before.length && !added.length) return map;
+  const merged: Json[] = before.map((c) => ({ ...c }));
+  const byName = new Map<string, string>(before.map((c) => [c.name, c.id]));
+  const taken = new Set<string>(before.map((c) => c.id));
+  let counter = 1;
+  for (const c of added) {
+    const known = byName.get(c.name);
+    if (known !== undefined) {
+      map.set(c.id, known);
+      continue;
+    }
+    let id: string = c.id;
+    while (taken.has(id)) id = `custom-${counter++}`;
+    taken.add(id);
+    byName.set(c.name, id);
+    merged.push({ ...c, id });
+    map.set(c.id, id);
+  }
+  for (const n of Object.values(next.nodes)) {
+    for (const a of n.annotations ?? []) if (map.has(a.category)) a.category = map.get(a.category);
+  }
+  next.annotation_categories = merged;
+  return map;
+}
+
 /** The gap below the generated content of a page, where its hand-drawn frames are put. */
 const HAND_GAP = 80;
 

@@ -21,6 +21,7 @@ import {
   dropDeleted,
   handFrameRoots,
   matchAssets,
+  mergeAnnotationCategories,
   matchNodes,
   renameStrings,
   renumber,
@@ -88,6 +89,8 @@ export function keepIds(prevFile: string, nextFile: string, { handPages = [], de
     next.variables = renameStrings(next.variables, assetMap);
     next.styles = renameStrings(next.styles, assetMap);
     for (const [k, n] of Object.entries(next.nodes)) next.nodes[k] = renameStrings(n, assetMap);
+    // before anything is carried over: the carried layers name the categories of the previous file
+    mergeAnnotationCategories(prev, next);
     // first: the positions of the layers drawn by hand count the children the designer left
     const removed = dropDeleted(next, [...deletions.keys()]);
     const pages = carryPages(

@@ -129,7 +129,12 @@ category `override` (overrides.json) records it. The design draws the plain kit 
 whose key the accept's pattern matches (on `<project>/<Class>/<key> (light|dark)`, like verify) and that meets its `region`
 (in the variant's coordinates) gets a FigCraft annotation of the category `Migration` (created when the file has none)
 with the reason as label (`annotation.addCategory`, `annotation.add`). An instance is annotated once. `report.annotations`
-counts them.
+counts them. The annotations are written before `keepIds`, which
+keeps the layer ids, so a rebuilt instance carries its annotation and the next build writes it again on the same node.
+Annotation categories are numbered per file (`custom-1`, ...): `keepIds` (`mergeAnnotationCategories`) keeps the categories
+of the previous file by name, adds the ones only the rebuilt file has (a clashing id is renumbered) and points the
+annotations of the rebuilt layers at them, so `Migration` stays one category and the categories a designer added, and the
+annotations on hand-drawn layers that name them, survive a rebuild.
 
 **Linked libraries.** An element whose selector is in the composition contract of a linked library
 (`LinkedLibrary.composition`) is captured as an instance (hand the merged `sets` of the kit and the linked libraries to
