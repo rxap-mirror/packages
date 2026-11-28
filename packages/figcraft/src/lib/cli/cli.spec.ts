@@ -58,6 +58,13 @@ describe('figcraft cli', () => {
     expect((deps.capture.mock.calls[0][0] as any).projects[0].packageName).toBe('@s/lib');
   });
 
+  it('--project names the project (cache folder and prism keys); default: the name of the root folder', async () => {
+    await run('capture');
+    expect((deps.capture.mock.calls[0][0] as any).projects[0].name).toBe(path.basename(root));
+    await run('build', '--project', 'viewer');
+    expect((deps.build.mock.calls[0][0] as any).projects[0].name).toBe('viewer');
+  });
+
   it('capture passes only, viewports and hinting', async () => {
     await run('capture', '--only', 'A,B', '--viewports', '800,400', '--hinting', 'default');
     const call = deps.capture.mock.calls[0][0] as any;

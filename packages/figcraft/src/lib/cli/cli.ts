@@ -25,6 +25,7 @@ commands:
 options:
   --root <dir>              workspace root (default: the current directory)
   --config <file>           figcraft.json (default: figcraft/figcraft.json)
+  --project <name>          project name: cache folder and prism keys (default: the folder name)
   --only <A,B>              capture/build only these classes
   --viewports <w,h>         capture: viewport widths
   --hinting <none|default>  capture: font hinting
@@ -47,6 +48,7 @@ export async function runCli(argv: string[], deps: CliDeps): Promise<number> {
       options: {
         root: { type: 'string' },
         config: { type: 'string' },
+        project: { type: 'string' },
         only: { type: 'string' },
         viewports: { type: 'string' },
         hinting: { type: 'string' },
@@ -81,7 +83,7 @@ export async function runCli(argv: string[], deps: CliDeps): Promise<number> {
     const workspaceRoot = path.resolve(values.root ?? process.cwd());
     const configPath = values.config ?? 'figcraft/figcraft.json';
     const project = loadProject(workspaceRoot, configPath);
-    const name = path.basename(workspaceRoot);
+    const name = values.project ?? path.basename(workspaceRoot);
     const projectRoot = project.projectRoot || '.';
     const config: FigcraftConfig = {
       ...project.config,
