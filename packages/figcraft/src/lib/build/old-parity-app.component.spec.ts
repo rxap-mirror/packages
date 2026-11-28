@@ -36,7 +36,7 @@ describeIfPossible('application mode equals the old build', () => {
     scripts = path.join(dir, 'tmp/figcraft-cache/scripts');
     const options: BuildOptions = {
       workspaceRoot: dir,
-      config: parseConfig({ mode: 'application', docName: 'viewer', designFile: 'out/app.figcraft', kit, rootSelector: 'ed-root', routes: 'src/app/app.routes.ts', sourceRoot: 'src/app' }),
+      config: parseConfig({ mode: 'application', docName: 'viewer', designFile: 'out/app.figcraft', kit, rootSelector: 'ed-root', routes: 'apps/viewer/src/app/app.routes.ts', sourceRoot: 'apps/viewer/src/app' }),
       projects: [{ name: 'viewer', root: 'apps/viewer', packageName: 'viewer' }],
       forge: { kind: 'gitlab', baseUrl: 'https://gitlab.com/rxap/packages', branch: 'development' },
       keepScripts: true,

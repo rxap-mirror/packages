@@ -50,11 +50,11 @@ export interface FigcraftConfig {
   cacheDir: string;
   /** folder of the static ng-prism build, relative to the workspace root */
   prismOutputPath?: string;
-  /** Angular source folder of the project (`src/app`), for tiers and sections */
+  /** Angular source folder of the project (`apps/viewer/src/app`), relative to the workspace root, for tiers and sections */
   sourceRoot?: string;
   /** selector of the bootstrapped root component */
   rootSelector?: string;
-  /** the router file, relative to the project root */
+  /** the router file, relative to the workspace root */
   routes?: string;
   overlayOpeners: OverlayOpener[];
   viewports: number[];

@@ -39,7 +39,7 @@ const captureOf = (children: unknown[]): CaptureFile => ({ tree: { width: 10, he
 function tiers(entries: CacheEntry[], capture: (e: CacheEntry) => CaptureFile = () => captureOf([textLayer]), config = {}) {
   const bc = testContext({
     projects: [app],
-    config: { mode: 'application', rootSelector: 'app-root', routes: 'src/app/app.routes.ts', sourceRoot: 'src/app', ...config },
+    config: { mode: 'application', rootSelector: 'app-root', routes: 'apps/app/src/app/app.routes.ts', sourceRoot: 'apps/app/src/app', ...config },
     captures: { app: { project: 'app', packageName: 'app', root: 'apps/app', capturedAt: '', entries } },
     readCapture: (_p, e) => capture(e),
   });

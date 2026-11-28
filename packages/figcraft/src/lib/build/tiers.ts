@@ -47,10 +47,10 @@ export function templateOf(entry: Pick<CacheEntry, 'source'>, workspaceRoot: str
  * The decision is recorded per selector in `bc.report.tiers`.
  */
 export function resolveTiers(bc: BuildContext, project: BuildProject, io: AppIo = diskIo): (entry: CacheEntry) => Tier {
-  const projectRoot = path.join(bc.workspaceRoot, project.root);
-  const routesFile = bc.config.routes ? path.join(projectRoot, bc.config.routes) : undefined;
+  // like designFile and kit, `routes` and `sourceRoot` are relative to the workspace root
+  const routesFile = bc.config.routes ? path.join(bc.workspaceRoot, bc.config.routes) : undefined;
   const routed = routesFile ? routeTargets(routesFile, io.readFile(routesFile) ?? '', io.readFile) : new Set<string>();
-  const sources = io.sourceFiles(path.join(projectRoot, bc.config.sourceRoot ?? 'src/app')).map((f) => io.readFile(f) ?? '');
+  const sources = io.sourceFiles(path.join(bc.workspaceRoot, bc.config.sourceRoot ?? path.join(project.root, 'src/app'))).map((f) => io.readFile(f) ?? '');
   const overlays = overlayTargets(sources, bc.config.overlayOpeners);
   const cache = new Map<string, Tier>();
 

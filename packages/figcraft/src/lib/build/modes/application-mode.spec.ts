@@ -30,7 +30,7 @@ const entries = [entry('Shell', 'x-shell', ['layout']), entry('HomeView', 'x-hom
 const context = (extra: Record<string, unknown> = {}) =>
   testContext({
     projects: [app],
-    config: { mode: 'application', rootSelector: 'app-root', routes: 'src/app/app.routes.ts', ...extra },
+    config: { mode: 'application', rootSelector: 'app-root', routes: 'apps/app/src/app/app.routes.ts', ...extra },
     captures: { app: { project: 'app', packageName: 'app', root: 'apps/app', capturedAt: '', entries } },
     readCapture: () => file,
     selectorClasses: () => [
@@ -138,7 +138,7 @@ describe('ApplicationMode with edge cases', () => {
   const edgeContext = (extra: Record<string, unknown> = {}) =>
     testContext({
       projects: [app],
-      config: { mode: 'application', rootSelector: 'app-root', routes: 'src/app/app.routes.ts' },
+      config: { mode: 'application', rootSelector: 'app-root', routes: 'apps/app/src/app/app.routes.ts' },
       captures: { app: { project: 'app', packageName: 'app', root: 'apps/app', capturedAt: '', entries: [withEdge()] } },
       readCapture: () => file,
       selectorClasses: () => [],
