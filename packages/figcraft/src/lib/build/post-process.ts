@@ -68,7 +68,7 @@ export const bindSvgColors: PostProcessor = {
  */
 // DEVIATION: the old library build did not arrange the page (it imported no kit components); the viewer copy does,
 // and a library whose captures hold instances of the kit's composable sets needs it as well.
-export async function arrangeLibraryPage(cli: FigcraftCli, file: string): Promise<void> {
+export async function arrangeLibraryPage(cli: FigcraftCli, file: string, warn?: (message: string) => void): Promise<void> {
   const doc = readFigcraftDoc<{ nodes: Record<string, { id: string; type: string; name: string; children?: string[]; width: number; height: number }> }>(file);
   const page = Object.values(doc.nodes).find((n) => n.type === 'page' && n.name === 'Library components');
   if (!page?.children?.length) return;
@@ -92,7 +92,13 @@ export async function arrangeLibraryPage(cli: FigcraftCli, file: string): Promis
     x += n.width + GAP_LIB;
     rowH = Math.max(rowH, n.height);
   }
-  await cli.run(s.steps, { in: file, out: file, label: 'library-arrange' });
+  try {
+    await cli.run(s.steps, { in: file, out: file, label: 'library-arrange' });
+  } catch (e) {
+    // Newer FigCraft versions refuse to move the copies of library components. The page only needs tidying; the
+    // design is complete without it.
+    warn?.(`the Library components page was not arranged: ${(e as Error).message.split('\n').pop()}`);
+  }
 }
 
 /** The processors every build runs, in this order, before the ones of the options. */

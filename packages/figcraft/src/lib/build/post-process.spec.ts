@@ -98,6 +98,17 @@ describeIfZip('arrangeLibraryPage', () => {
     expect(cli.runs[0].opts).toEqual({ in: file, out: file, label: 'library-arrange' });
   });
 
+  it('warns instead of failing when this FigCraft refuses to move library copies', async () => {
+    const file = fileWith({
+      p: { id: 'p', type: 'page', name: 'Library components', children: ['a'] },
+      a: { id: 'a', name: 'a', width: 10, height: 10 },
+    });
+    const cli = new FakeFigcraftCli({ failOn: { 'node.set': "library components can't be edited in this file" } });
+    const warnings: string[] = [];
+    await expect(arrangeLibraryPage(cli, file, (m) => warnings.push(m))).resolves.toBeUndefined();
+    expect(warnings).toEqual([expect.stringContaining("Library components page was not arranged")]);
+  });
+
   it('does nothing without the page', async () => {
     const cli = new FakeFigcraftCli();
     await arrangeLibraryPage(cli, fileWith({ p: { id: 'p', type: 'page', name: 'Other', children: [] } }));
