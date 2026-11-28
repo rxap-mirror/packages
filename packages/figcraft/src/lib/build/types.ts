@@ -169,6 +169,8 @@ export interface BuildReport {
   annotations?: number;
   /** composable sets drawn (kit mode) */
   composed?: number;
+  /** captures that rendered nothing (`empty: true` in index.json), as `<project>/<Class>/<key>`: no frame is drawn for them */
+  emptyCaptures?: string[];
   /** with `keepDesignChanges`: how many design changes were carried over and dropped */
   designChanges?: { kept: number; dropped: number };
   handPages?: CarryStats;

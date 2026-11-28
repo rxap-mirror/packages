@@ -111,6 +111,30 @@ describeIfZip('buildProject (with the FakeFigcraftCli)', () => {
     expect(report).toMatchObject({ layers: 2, svgs: 1, rawColors: {}, tokens: { bound: 0, heuristic: 0, raw: 0, numeric: 0, conflicts: [] } });
   });
 
+  it('draws no frame for a capture that rendered nothing and lists it in the report as emptyCaptures', async () => {
+    const withEmpty: CaptureIndex = {
+      ...index,
+      entries: [
+        {
+          ...index.entries[0],
+          variants: [...index.entries[0].variants, { index: 1, name: 'Nothing', description: null, template: '<x-btn phantom-variant></x-btn>', inputs: null }],
+          captures: [...index.entries[0].captures, { key: '1', variant: 1, state: null, empty: true }],
+        },
+      ],
+    };
+    fs.writeFileSync(path.join(dir, 'tmp/figcraft-cache/ui/index.json'), JSON.stringify(withEmpty));
+    const o = options();
+    const result = await buildProject(o);
+    expect(result.report.emptyCaptures).toEqual(['ui/Btn/1']);
+    expect(JSON.parse(fs.readFileSync(path.join(dir, 'tmp/figcraft-cache/build-report.json'), 'utf8')).emptyCaptures).toEqual(['ui/Btn/1']);
+    expect(JSON.stringify(o.cli.steps)).not.toContain('phantom-variant');
+    expect(JSON.stringify(o.cli.steps)).not.toContain('Nothing');
+    // the drawn variant is still there, and the report has no emptyCaptures when nothing is empty
+    expect(o.cli.steps.some((st) => st.command === 'component.combineVariants')).toBe(true);
+    fs.writeFileSync(path.join(dir, 'tmp/figcraft-cache/ui/index.json'), JSON.stringify(index));
+    expect((await buildProject(options())).report.emptyCaptures).toBeUndefined();
+  });
+
   it('binds the colours of imported svgs after the scripts, then runs the post processors in order', async () => {
     const seen: string[] = [];
     const contexts: PostProcessContext[] = [];

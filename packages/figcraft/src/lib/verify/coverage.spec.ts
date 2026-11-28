@@ -69,10 +69,10 @@ describe('checkCoverage', () => {
     expect(r.findings[0].message).toBe('nothing captured (boom; empty; hidden)');
   });
 
-  it('a class whose every variant renders nothing is listed as empty, not a finding', () => {
+  it('a class whose every variant renders nothing is listed as empty, not a finding, each variant by name', () => {
     const r = run(noSet, project([cap({ empty: true }), cap({ key: '1', excluded: 'x' })]));
     expect(r.findings).toEqual([]);
-    expect(r.empty).toEqual(['@x/lib BtnComponent: every variant renders nothing']);
+    expect(r.empty).toEqual(['@x/lib BtnComponent 0: renders nothing', '@x/lib BtnComponent 1: x']);
   });
 
   it('checks the page against the build report tier, by selector then class name', () => {

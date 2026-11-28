@@ -91,6 +91,8 @@ export async function buildProject(options: BuildOptions): Promise<BuildResult> 
   fs.renameSync(tmp, out);
   await mode.finish?.(bc, out);
 
+  const emptyCaptures = emptyCaptureKeys(bc);
+  if (emptyCaptures.length) bc.report.emptyCaptures = emptyCaptures;
   const report = finishReport(bc);
   writeJson(path.join(bc.cacheRoot, 'build-report.json'), report);
   const { tokens: stats } = report;
@@ -107,6 +109,15 @@ export async function buildProject(options: BuildOptions): Promise<BuildResult> 
     errors: [],
     designChanges,
   };
+}
+
+/** The captures that rendered nothing (`empty: true`), `<project>/<Class>/<key>`: the build draws no frame for them, so they are listed. */
+function emptyCaptureKeys(bc: BuildContext): string[] {
+  return bc.projects.flatMap((p) =>
+    (bc.captures[p.name]?.entries ?? [])
+      .filter((e) => !bc.only || bc.only.has(e.className))
+      .flatMap((e) => e.captures.filter((c) => c.empty).map((c) => `${p.name}/${e.className}/${c.key}`)),
+  );
 }
 
 /** `buildProject` that never throws: a failure is the one entry of `errors` and the exit code is 2. */

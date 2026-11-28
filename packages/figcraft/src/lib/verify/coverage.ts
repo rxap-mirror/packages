@@ -75,7 +75,7 @@ export function checkCoverage(input: CoverageInput): CoverageResult {
         if (entry.captures.some((c) => !c.error && !c.empty && !c.excluded)) finding(`${project.packageName} ${className}`, 'no component set');
         else if (entry.captures.some((c) => c.error))
           finding(`${project.packageName} ${className}`, `nothing captured (${entry.captures.map((c) => c.error ?? (c.empty ? 'empty' : c.excluded)).join('; ')})`);
-        else result.empty.push(`${project.packageName} ${className}: every variant renders nothing`);
+        else for (const c of entry.captures) result.empty.push(`${project.packageName} ${className} ${c.key}: ${c.empty ? 'renders nothing' : c.excluded}`);
         continue;
       }
       result.counts.sets++;

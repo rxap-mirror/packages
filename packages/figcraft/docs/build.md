@@ -251,8 +251,9 @@ test an orchestration without the binary.
 | `kitSets` | instances per kit set |
 | `tiers` | component to tier (application mode) |
 | `instances`, `missingSlots` | instances of kit sets; slots the kit variant does not have |
+| `emptyCaptures` | captures marked `empty: true` in `index.json` (the page rendered nothing), as `<project>/<Class>/<key>`; no frame is drawn for them (absent when there are none). A class where every capture is empty is also listed on the page's `Without a showcase` note ("showcase renders nothing") |
 | `designChanges` | `{kept, dropped}` counts with `keepDesignChanges` |
-| `screens`, `prototype`, `annotations`, `handPages` | application mode: `screens` `{drawn, missing}`, `prototype` `{links, flows, missing}`, `annotations` the Migration annotations written; `handPages` is the `keepIds` result |
+| `screens`, `prototype`, `annotations`, `handPages` | application mode: `screens` `{drawn, missing}`, `prototype` `{links, flows, missing}`, `annotations` the Migration annotations written; `handPages` is the `keepIds` result (hand pages carried, `frames`: hand-drawn frames kept on generated pages) |
 | `tokens` | `{bound, heuristic, raw, numeric, conflicts}` of the token model |
 
 ## Extension points (application and kit mode)
