@@ -4,7 +4,7 @@
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { DesignChangesError, detectChanges } from '../changes/detect';
+import { DesignChangesError, detectChanges, isStructural } from '../changes/detect';
 import { parseConfig } from '../config/config';
 import { createFigcraftCli, hasFigcraftCli } from '../io/figcraft-cli';
 import { hasZipTools, readFigcraftDoc } from '../io/zip';
@@ -91,4 +91,50 @@ describeIfTools('design changes (figcraft-cli)', () => {
     expect(hand?.plugin_data?.['fcGenerated']).toBeUndefined();
     expect(Object.values(after).find((n) => n.type === 'page' && n.name === 'Third-party')?.children).toContain(hand?.id);
   }, 180000);
+
+  it('detects a deleted generated layer and a layer drawn into a generated container, refuses the rebuild, and with keepDesignChanges re-applies both', async () => {
+    const cli = createFigcraftCli({ scriptsDir: path.join(dir, 'struct-scripts') });
+    // a clean base: the previous test may have left an edit
+    await buildProject({ ...options, keepDesignChanges: true });
+    const before = nodesOf();
+    expect(detectChanges({ nodes: before }).filter(isStructural)).toEqual([]);
+    const isMarked = (n?: DocNodes[string]) => n?.plugin_data?.['fcGenerated'] !== undefined;
+    const parentOf = (n: DocNodes[string]) => before[String(n.parent)];
+    // a generated text in a generated frame that has other children, and another generated frame to draw into
+    const victim = Object.values(before).find((n) => n.type === 'text' && isMarked(n) && parentOf(n)?.type === 'frame' && isMarked(parentOf(n)) && (parentOf(n)?.children?.length ?? 0) > 1);
+    expect(victim).toBeDefined();
+    const container = parentOf(victim as DocNodes[string]);
+    const target = Object.values(before).find((n) => n.type === 'frame' && isMarked(n) && n.id !== container.id && Array.isArray(n.children));
+    expect(target).toBeDefined();
+    await cli.run(
+      [
+        { command: 'edit.delete', params: { ids: [Number(victim?.id)] } },
+        { command: 'node.create', params: { type: 'frame', parent: Number(target?.id), x: 1, y: 1, width: 7, height: 7, name: 'hand note', select: false } },
+      ],
+      { in: out, out, label: 'structural-edit' },
+    );
+
+    const edited = detectChanges({ nodes: nodesOf() }).filter(isStructural);
+    expect(edited.map((c) => [c.property, c.name]).sort()).toEqual([['added', 'hand note'], ['deleted', victim?.name]].sort());
+
+    // refuses, leaves the file alone
+    const bytes = fs.readFileSync(out);
+    const error = await buildProject(options).catch((e) => e);
+    expect(error).toBeInstanceOf(DesignChangesError);
+    expect(error.message).toContain('deleted');
+    expect(error.message).toContain('added');
+    expect(fs.readFileSync(out).equals(bytes)).toBe(true);
+
+    // keeps both: the note is back in the rebuilt container, the label stays deleted
+    const result = await buildProject({ ...options, keepDesignChanges: true });
+    // (deleting a layer of an auto layout also re-flows its siblings: those property changes are kept as well)
+    expect(result.designChanges.kept.filter(isStructural).map((c) => c.property).sort()).toEqual(['added', 'deleted']);
+    expect(result.designChanges.dropped).toEqual([]);
+    const after = nodesOf();
+    const note = Object.values(after).find((n) => n.name === 'hand note');
+    expect(note?.parent).toBe(target?.id);
+    expect(note?.plugin_data?.['fcGenerated']).toBeUndefined();
+    expect(after[String(container.id)]?.children?.map((c) => after[String(c)]?.name)).not.toContain(victim?.name);
+    expect(detectChanges({ nodes: after }).filter(isStructural).map((c) => [c.property, c.name]).sort()).toEqual([['added', 'hand note'], ['deleted', victim?.name]].sort());
+  }, 240000);
 });

@@ -55,6 +55,25 @@ describeIfZip('markGeneratedLayers', () => {
     expect(marked.sort()).toEqual(['o', 's']);
   });
 
+  it('stores the children manifest on the generated pages and the layers with children, not on hand pages, instances or library copies', async () => {
+    const c = context();
+    await markGeneratedLayers.run(c);
+    const nodes = readFigcraftDoc<ReturnType<typeof doc>>(c.file).nodes as Record<string, { plugin_data?: Record<string, string> }>;
+    const stamped = Object.entries(nodes).filter(([, n]) => n.plugin_data?.['fcChildren'] !== undefined).map(([id]) => id);
+    expect(stamped.sort()).toEqual(['o', 'p0', 'p2', 's']);
+  });
+
+  it('a layer deleted or drawn in by hand afterwards is a design change', async () => {
+    const c = context();
+    await markGeneratedLayers.run(c);
+    const d = readFigcraftDoc<ReturnType<typeof doc>>(c.file) as any;
+    d.nodes.s.children.push('x');
+    d.nodes.x = { id: 'x', type: 'frame', name: 'by hand', parent: 's', children: [] };
+    delete d.nodes.o;
+    d.nodes.p0.children = [];
+    expect(detectChanges(d).map((x) => [x.nodeId, x.name, x.property])).toEqual([['p0', 'lib', 'deleted'], ['x', 'by hand', 'added']]);
+  });
+
   it('is what detectChanges compares against: an edit afterwards is a change, an untouched file has none', async () => {
     const c = context();
     await markGeneratedLayers.run(c);

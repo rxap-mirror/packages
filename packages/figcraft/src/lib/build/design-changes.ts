@@ -4,6 +4,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import type { DesignChange } from '../changes/detect';
 import { markGenerated } from '../changes/mark';
+import { stampManifests } from '../changes/manifest';
 import { pack, unpack } from '../io/zip';
 import type { DocNode, DocNodes } from '../model/types';
 import type { PostProcessContext, PostProcessor } from './types';
@@ -27,12 +28,16 @@ export const markGeneratedLayers: PostProcessor = {
       const docFile = path.join(dir, 'document.json');
       const doc = JSON.parse(fs.readFileSync(docFile, 'utf8')) as { pages: string[]; nodes: DocNodes };
       const ids: string[] = [];
+      const containers: string[] = [];
       doc.pages.forEach((pageId, i) => {
         const kind = pages[i]?.page.kind;
         if (!kind || kind === 'hand' || kind === 'divider' || doc.nodes[pageId]?.name === LIBRARY_PAGE) return;
         ids.push(...subtree(doc.nodes, pageId).slice(1));
+        containers.push(pageId);
       });
       markGenerated(doc.nodes, { ids });
+      // after the markers: the manifest of a layer names its children by their markers
+      stampManifests(doc.nodes, [...containers, ...ids]);
       fs.writeFileSync(docFile, JSON.stringify(doc));
       pack(dir, file);
     } finally {

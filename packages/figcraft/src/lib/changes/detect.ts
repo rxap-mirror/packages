@@ -1,6 +1,8 @@
 import type { DocNode, DocNodes } from '../model/types';
+import { ancestors } from '../util/ancestry';
 import { GENERATED_KEYS, generatedHash, generatedProps, isHashedValue, stableStringify, valueHash } from './hash';
 import { GENERATED_KEY, GENERATED_PROPS_KEY } from './mark';
+import { diffManifest } from './manifest';
 
 /** One property of a generated layer that was edited after the build. */
 export interface DesignChange {
@@ -8,11 +10,17 @@ export interface DesignChange {
   name: string;
   /** the page's name; empty for a layer outside any page */
   page: string;
-  /** the property (`fills`, `width`, ...), or `*` when the stored snapshot cannot tell which one */
+  /**
+   * the property (`fills`, `width`, ...), or `*` when the stored snapshot cannot tell which one; or one of
+   * `STRUCTURAL_PROPERTIES`: `deleted` (a generated layer is gone: `nodeId` is its container, `name` the layer's)
+   * and `added` (a layer drawn by hand into a generated container: `nodeId` is that layer)
+   */
   property: string;
-  /** the generated value; missing when it was too long for the snapshot, or the property was not there */
+  /** `deleted` and `added`: the id of the generated container (or page) the layer was deleted from / drawn into */
+  parent?: string;
+  /** the generated value; missing when it was too long for the snapshot, or the property was not there; `deleted`: the manifest entry (`{hash, type, name}`) */
   oldValue?: unknown;
-  /** the value now; missing when the property was removed; with `*` all the layer's generated properties */
+  /** the value now; missing when the property was removed; with `*` all the layer's generated properties; `added`: the layer's type */
   newValue?: unknown;
   /** the key of the owning variant or component set (the nearest `prismKey` up the tree) */
   prismKey?: string;
@@ -25,6 +33,12 @@ export interface DetectOptions {
   sourceOf?: (prismKey: string) => string | undefined;
 }
 
+/** The properties that are not a value of a layer but a layer missing from, or added to, a generated container. */
+export const STRUCTURAL_PROPERTIES = ['deleted', 'added'] as const;
+
+/** A `deleted` or `added` change (rather than a changed property). */
+export const isStructural = (c: DesignChange): boolean => (STRUCTURAL_PROPERTIES as readonly string[]).includes(c.property);
+
 const SOURCE_KEYS = ['fcSource', 'sourceFile'];
 
 /**
@@ -34,12 +48,18 @@ const SOURCE_KEYS = ['fcSource', 'sourceFile'];
 export function detectChanges(doc: { nodes: DocNodes }, options: DetectOptions = {}): DesignChange[] {
   const N = doc.nodes;
   const changes: DesignChange[] = [];
+  // cycle-safe: a corrupt document throws instead of looping
   const up = (n: DocNode, pick: (n: DocNode) => string | undefined): string | undefined => {
-    for (let x: DocNode | undefined = n; x; x = x.parent ? N[x.parent] : undefined) {
+    for (const x of ancestors(N, n.id)) {
       const v = pick(x);
       if (v !== undefined) return v;
     }
     return undefined;
+  };
+  const owner = (n: DocNode) => {
+    const prismKey = up(n, (x) => x.plugin_data?.['prismKey']);
+    const source = up(n, (x) => SOURCE_KEYS.map((k) => x.plugin_data?.[k]).find(Boolean)) ?? (prismKey ? options.sourceOf?.(prismKey) : undefined);
+    return { page: pageOf(n), ...(prismKey && { prismKey }), ...(source && { source }) };
   };
   const pageOf = (n: DocNode): string => up(n, (x) => (x.type === 'page' ? x.name : undefined)) ?? '';
 
@@ -47,9 +67,8 @@ export function detectChanges(doc: { nodes: DocNodes }, options: DetectOptions =
     const stored = n.plugin_data?.[GENERATED_KEY];
     // An instance and every layer inside one inherit plugin data from their main component: never marked.
     if (stored === undefined || n.type === 'instance' || 'source' in n || generatedHash(n) === stored) continue;
-    const prismKey = up(n, (x) => x.plugin_data?.['prismKey']);
-    const source = up(n, (x) => SOURCE_KEYS.map((k) => x.plugin_data?.[k]).find(Boolean)) ?? (prismKey ? options.sourceOf?.(prismKey) : undefined);
-    const base = { nodeId: n.id, name: n.name, page: pageOf(n), ...(prismKey && { prismKey }), ...(source && { source }) };
+    const { page, ...rest } = owner(n);
+    const base = { nodeId: n.id, name: n.name, page, ...rest };
     const current = generatedProps(n);
 
     let snapshot: Record<string, unknown> | undefined;
@@ -72,6 +91,19 @@ export function detectChanges(doc: { nodes: DocNodes }, options: DetectOptions =
       }
     }
     changes.push(...(found.length ? found : [{ ...base, property: '*', newValue: current }]));
+  }
+
+  // Layers deleted from, or drawn into, a generated container (its children manifest: changes/manifest.ts). A page
+  // is checked for deleted layers only: hand frames on a generated page are kept by the build, not a conflict.
+  for (const n of Object.values(N)) {
+    if (n.type === 'instance' || 'source' in n) continue;
+    const isContainer = n.plugin_data?.[GENERATED_KEY] !== undefined;
+    if (!isContainer && n.type !== 'page') continue;
+    const diff = diffManifest(N, n);
+    if (!diff) continue;
+    const { page, ...rest } = owner(n);
+    for (const e of diff.deleted) changes.push({ nodeId: n.id, parent: n.id, name: e.name, page, property: 'deleted', oldValue: e, ...rest });
+    if (isContainer) for (const a of diff.added) changes.push({ nodeId: a.id, parent: n.id, name: a.name, page, property: 'added', newValue: a.type, ...rest });
   }
   return changes;
 }
@@ -109,13 +141,13 @@ const show = (v: unknown): string => {
   return s.length > 80 ? `${s.slice(0, 79)}…` : s;
 };
 
-/** One line per change: `- <page> / <layer> (<prism key>): <property> <old> -> <new>`. */
+/** One line per change: `- <page> / <layer> (<prism key>): <property> <old> -> <new>`; `deleted` and `added` have no values. */
 export function formatChanges(changes: DesignChange[]): string {
   if (!changes.length) return 'No design changes.';
   return changes
     .map(
       (c) =>
-        `- ${c.page ? `${c.page} / ` : ''}${c.name}${c.prismKey ? ` (${c.prismKey})` : ''}: ${c.property} ${show(c.oldValue)} -> ${show(c.newValue)}${c.source ? ` [${c.source}]` : ''}`,
+        `- ${c.page ? `${c.page} / ` : ''}${c.name}${c.prismKey ? ` (${c.prismKey})` : ''}: ${isStructural(c) ? c.property : `${c.property} ${show(c.oldValue)} -> ${show(c.newValue)}`}${c.source ? ` [${c.source}]` : ''}`,
     )
     .join('\n');
 }

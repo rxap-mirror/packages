@@ -1,5 +1,6 @@
 import { assertNoConflicts, changesExitCode, conflictsForBuild, DesignChangesError, detectChanges, formatChanges } from './detect';
 import { markGenerated } from './mark';
+import { stampManifests } from './manifest';
 
 const doc = (): any => ({
   pages: ['p'],
@@ -166,5 +167,94 @@ describe('formatChanges', () => {
     expect(text).toContain('characters "Save" -> "');
     expect(text).toContain('…');
     expect(formatChanges([])).toBe('No design changes.');
+  });
+});
+
+describe('deleted and added layers', () => {
+  const withManifest = () => {
+    const d = doc();
+    markGenerated(d.nodes);
+    delete d.nodes.p.plugin_data.fcGenerated; // the build does not mark pages
+    stampManifests(d.nodes, Object.keys(d.nodes).filter((id) => !d.nodes[id].source && d.nodes[id].type !== 'instance'));
+    return d;
+  };
+  const drop = (d: any, id: string) => {
+    const parent = d.nodes[d.nodes[id].parent];
+    parent.children = parent.children.filter((c: string) => c !== id);
+    delete d.nodes[id];
+  };
+
+  it('finds nothing in a document that was only marked and stamped', () => {
+    expect(detectChanges(withManifest())).toEqual([]);
+  });
+
+  it('reports a generated layer a designer deleted, on its container, with the page and the owning key', () => {
+    const d = withManifest();
+    drop(d, 't');
+    expect(detectChanges(d)).toEqual([
+      {
+        nodeId: 'v',
+        parent: 'v',
+        name: 'span',
+        page: 'Components',
+        property: 'deleted',
+        oldValue: { hash: expect.any(String), type: 'text', name: 'span' },
+        prismKey: 'lib/BtnComponent/0',
+        source: 'libs/lib/btn.component.ts',
+      },
+    ]);
+  });
+
+  it('reports a layer drawn by hand into a generated container', () => {
+    const d = withManifest();
+    d.nodes.h = { id: 'h', type: 'frame', name: 'my note', parent: 'v', children: [], width: 5 };
+    d.nodes.v.children.push('h');
+    expect(detectChanges(d)).toEqual([
+      { nodeId: 'h', parent: 'v', name: 'my note', page: 'Components', property: 'added', newValue: 'frame', prismKey: 'lib/BtnComponent/0', source: 'libs/lib/btn.component.ts' },
+    ]);
+  });
+
+  it('a deleted top-level layer is found through the manifest of the page; a hand frame on the page is no change', () => {
+    const d = withManifest();
+    d.nodes.hand = { id: 'hand', type: 'frame', name: 'sketch', parent: 'p', children: [] };
+    d.nodes.p.children.push('hand');
+    expect(detectChanges(d)).toEqual([]);
+    drop(d, 's');
+    expect(detectChanges(d).map((c) => [c.nodeId, c.name, c.property])).toEqual([['p', 'app-btn', 'deleted']]);
+  });
+
+  it('a container without a manifest (built before it existed) is not checked', () => {
+    const d = doc();
+    markGenerated(d.nodes);
+    drop(d, 't');
+    d.nodes.h = { id: 'h', type: 'frame', name: 'x', parent: 'v' };
+    d.nodes.v.children.push('h');
+    expect(detectChanges(d)).toEqual([]);
+  });
+
+  it('is part of what a rebuild refuses to overwrite, unless it keeps design changes', () => {
+    const d = withManifest();
+    drop(d, 't');
+    expect(conflictsForBuild(d).map((c) => c.property)).toEqual(['deleted']);
+    expect(() => assertNoConflicts(d)).toThrow(/deleted/);
+    expect(conflictsForBuild(d, { keepDesignChanges: true })).toEqual([]);
+    expect(changesExitCode(detectChanges(d))).toBe(2);
+  });
+
+  it('formats them as one line each', () => {
+    const d = withManifest();
+    drop(d, 't');
+    d.nodes.h = { id: 'h', type: 'frame', name: 'my note', parent: 'v' };
+    d.nodes.v.children.push('h');
+    expect(formatChanges(detectChanges(d))).toBe(
+      '- Components / span (lib/BtnComponent/0): deleted [libs/lib/btn.component.ts]\n- Components / my note (lib/BtnComponent/0): added [libs/lib/btn.component.ts]',
+    );
+  });
+
+  it('does not loop on a corrupt document whose parents form a cycle', () => {
+    const d = withManifest();
+    d.nodes.s.parent = 'v';
+    d.nodes.t.characters = 'x';
+    expect(() => detectChanges(d)).toThrow(/corrupt/);
   });
 });

@@ -1,5 +1,6 @@
 import {
   carryPages,
+  dropDeleted,
   matchAssets,
   matchNodes,
   renameStrings,
@@ -43,6 +44,20 @@ describe('matchNodes', () => {
     expect(map.get('10')).toBe('1');
     expect(map.get('12')).toBe('3'); // moved to another section, same key
     expect(map.get('11')).toBe('2'); // same type in order under the matched parent
+  });
+
+  it('matches layers that share a prismKey (a section of the same name on two pages) each to the one on its own page', () => {
+    const prev = doc([
+      ['1', 'page', 'Components', undefined, [['2', 'section', 'ui', 'p/section/ui']]],
+      ['3', 'page', 'Patterns', undefined, [['4', 'section', 'ui', 'p/section/ui']]],
+    ]);
+    const next = doc([
+      ['10', 'page', 'Components', undefined, [['11', 'section', 'ui', 'p/section/ui']]],
+      ['12', 'page', 'Patterns', undefined, [['13', 'section', 'ui', 'p/section/ui']]],
+    ]);
+    const map = matchNodes(prev, next);
+    expect(map.get('11')).toBe('2');
+    expect(map.get('13')).toBe('4');
   });
 
   it('matches by type and name before type and order', () => {
@@ -225,5 +240,129 @@ describe('carryPages', () => {
     const next = doc([['20', 'page', 'Hand']], lib());
     carryPages(prev, next, ['Hand']);
     expect(next.next_id).toBeGreaterThanOrEqual(2501);
+  });
+});
+
+// Layers drawn by hand into a generated container survive a rebuild.
+describe('layers drawn by hand into generated containers', () => {
+  const lib = (extra: Partial<FigDoc> = {}) => ({ libraries: { components: [] }, imageIndex: [], comments: [], ...extra });
+  const at = (n: any, x: number, y: number, w: number, h: number) => Object.assign(n, { transform: [1, 0, 0, 1, x, y], width: w, height: h });
+  const stamp = (n: any) => (n.plugin_data = { ...n.plugin_data, fcGenerated: 'aaaaaaaaaaaaaaaa' });
+
+  /** the previous file: a stamped Edge Cases page with a generated section and two hand frames */
+  const previous = () => {
+    const d = doc(
+      [['1', 'page', 'Edge Cases', undefined, [['2', 'section', 'gen', 'p/section', [['3', 'frame', 'inner']]], ['4', 'frame', 'sketch'], ['5', 'text', 'note']]]],
+      lib(),
+    );
+    stamp(d.nodes['2']);
+    stamp(d.nodes['3']);
+    at(d.nodes['2'], 0, 0, 500, 300);
+    at(d.nodes['4'], 20, 40, 100, 50);
+    at(d.nodes['5'], 140, 60, 80, 20);
+    return d;
+  };
+  /** the rebuilt page: the generated section grew to 700 px */
+  const rebuilt = () => {
+    const d = doc([['1', 'page', 'Edge Cases', undefined, [['2', 'section', 'gen', 'p/section', [['3', 'frame', 'inner']]]]]], lib());
+    stamp(d.nodes['2']);
+    at(d.nodes['2'], 0, 0, 500, 700);
+    return d;
+  };
+
+  describe('carryPages: layers drawn into a generated container', () => {
+    const hand = (d: FigDoc) => {
+      d.nodes['3'].children = ['7'];
+      d.nodes['7'] = { id: '7', type: 'frame', name: 'by hand', parent: '3', children: ['8'], transform: [1, 0, 0, 1, 4, 5] } as any;
+      d.nodes['8'] = { id: '8', type: 'text', name: 'label', parent: '7' } as any;
+      return d;
+    };
+
+    it('clones the subtree under the container with the same id, at its old position', () => {
+      const prev = hand(previous());
+      prev.nodes['3'].children = ['9', '7'];
+      prev.nodes['9'] = { id: '9', type: 'text', name: 'gen', parent: '3' } as any;
+      const next = rebuilt();
+      next.nodes['3'].children = ['30', '31'];
+      next.nodes['30'] = { id: '30', type: 'text', name: 'gen', parent: '3' } as any;
+      next.nodes['31'] = { id: '31', type: 'text', name: 'gen2', parent: '3' } as any;
+      const stats = carryPages(prev, next, [], undefined, [{ root: '7', parent: '3', index: 1 }]);
+      expect(next.nodes['3'].children).toEqual(['30', '7', '31']);
+      expect(next.nodes['7'].parent).toBe('3');
+      expect(next.nodes['8'].parent).toBe('7');
+      expect(next.nodes['7'].transform).toEqual([1, 0, 0, 1, 4, 5]); // not moved
+      expect(stats.grafted.kept).toEqual([{ root: '7', parent: '3', index: 1 }]);
+      expect(stats.grafted.dropped).toEqual([]);
+    });
+
+    it('drops a graft whose container is gone from the rebuilt file, or whose ids are taken', () => {
+      const prev = hand(previous());
+      const next = rebuilt();
+      delete next.nodes['3'];
+      next.nodes['2'].children = [];
+      const stats = carryPages(prev, next, [], undefined, [{ root: '7', parent: '3' }]);
+      expect(stats.grafted.dropped.map((g) => g.root)).toEqual(['7']);
+      expect(next.nodes['7']).toBeUndefined();
+      const clash = rebuilt();
+      clash.nodes['8'] = { id: '8', type: 'text', name: 'other', parent: '3' } as any;
+      const again = carryPages(prev, clash, [], undefined, [{ root: '7', parent: '3' }]);
+      expect(again.grafted.dropped.map((g) => g.root)).toEqual(['7']);
+      expect(clash.nodes['8'].name).toBe('other');
+    });
+
+    it('points a hand-drawn instance of a linked library component at the new copy', () => {
+      const prev = hand(previous());
+      prev.nodes['8'] = { id: '8', type: 'instance', name: 'kit button', parent: '7', component: '90' } as any;
+      prev.libraries = { components: [{ library: 'L', key: 'k', root: '90', ids: { kit1: '90' } }] };
+      const next = rebuilt();
+      next.libraries = { components: [{ library: 'L', key: 'k', root: '95', ids: { kit1: '95' } }] };
+      carryPages(prev, next, [], undefined, [{ root: '7', parent: '3' }]);
+      expect(next.nodes['8'].component).toBe('95');
+    });
+  });
+
+  describe('matchNodes: reserved layers', () => {
+    it('does not hand the id of a hand-drawn layer to a generated one of the same type', () => {
+      const prev = previous();
+      prev.nodes['3'].children = ['7'];
+      prev.nodes['7'] = { id: '7', type: 'frame', name: 'by hand', parent: '3', children: [] } as any;
+      prev.nodes['3'].children = ['7'];
+      const next = rebuilt();
+      next.nodes['3'].children = ['31'];
+      next.nodes['31'] = { id: '31', type: 'frame', name: 'generated', parent: '3', children: [] } as any;
+      expect(matchNodes(prev, next).get('31')).toBe('7'); // by type in order, as before
+      expect(matchNodes(prev, next, ['7']).has('31')).toBe(false);
+    });
+  });
+});
+
+describe('dropDeleted', () => {
+  const entry = (extra = {}) => ({ container: '3', hash: 'aaaaaaaa', type: 'frame', name: 'inner', ...extra });
+  const next = () => {
+    const d = doc([['1', 'page', 'P', undefined, [['3', 'section', 's', undefined, [['4', 'frame', 'inner', undefined, [['5', 'text', 't']]], ['6', 'frame', 'other']]]]]]);
+    d.nodes['4'].plugin_data = { fcGenerated: 'aaaaaaaa11111111' };
+    return d;
+  };
+
+  it('removes the layer with the same marker from the container, with its subtree', () => {
+    const d = next();
+    const out = dropDeleted(d, [entry()]);
+    expect(d.nodes['3'].children).toEqual(['6']);
+    expect(Object.keys(d.nodes).sort()).toEqual(['1', '3', '6']);
+    expect(out).toEqual({ kept: [entry()], dropped: [] });
+  });
+
+  it('falls back to the single layer of that type and name when the generated look changed', () => {
+    const d = next();
+    const out = dropDeleted(d, [entry({ hash: 'bbbbbbbb' })]);
+    expect(d.nodes['3'].children).toEqual(['6']);
+    expect(out.kept).toHaveLength(1);
+  });
+
+  it('reports what it cannot find: the container or the layer is gone from the rebuilt file', () => {
+    const d = next();
+    const out = dropDeleted(d, [entry({ container: '99' }), entry({ hash: 'cccccccc', name: 'nothing' })]);
+    expect(out.dropped).toHaveLength(2);
+    expect(d.nodes['3'].children).toEqual(['4', '6']);
   });
 });

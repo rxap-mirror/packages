@@ -4,7 +4,7 @@
 import { execFileSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { assertNoConflicts, detectChanges, formatChanges, type DesignChange } from '../changes/detect';
+import { assertNoConflicts, detectChanges, formatChanges, isStructural, type DesignChange } from '../changes/detect';
 import { keepIds, type KeepIdsResult } from '../ids/keep-ids';
 import { probeFontsAsync } from '../io/figcraft-cli';
 import { readFigcraftDoc } from '../io/zip';
@@ -69,15 +69,16 @@ export async function buildProject(options: BuildOptions): Promise<BuildResult> 
   const warnings: string[] = [];
   const designChanges: BuildResult['designChanges'] = { kept: [], dropped: [] };
   if (fs.existsSync(out) && fs.statSync(out).size > 4096) {
-    const kept = keepIds(out, tmp, { handPages: mode.handPages(pages) });
+    // Deleted and hand-added layers are carried by `keepIds` (it has both files), changed properties are set afterwards.
+    const kept = keepIds(out, tmp, { handPages: mode.handPages(pages), designChanges: pendingChanges.filter(isStructural) });
     reportKept(bc, kept, out, warnings);
-    const carried = applyDesignChanges(tmp, pendingChanges);
-    designChanges.kept = carried.applied;
-    designChanges.dropped = carried.dropped;
-    if (pendingChanges.length) bc.report.designChanges = { kept: carried.applied.length, dropped: carried.dropped.length };
-    if (carried.applied.length) bc.log(`[figcraft-build] design changes kept:\n${formatChanges(carried.applied)}`);
-    for (const c of carried.dropped) {
-      const message = `design change dropped (the layer is gone or the change is not one property): ${formatChanges([c])}`;
+    const carried = applyDesignChanges(tmp, pendingChanges.filter((c) => !isStructural(c)));
+    designChanges.kept = [...kept.design.kept, ...carried.applied];
+    designChanges.dropped = [...kept.design.dropped, ...carried.dropped];
+    if (pendingChanges.length) bc.report.designChanges = { kept: designChanges.kept.length, dropped: designChanges.dropped.length };
+    if (designChanges.kept.length) bc.log(`[figcraft-build] design changes kept:\n${formatChanges(designChanges.kept)}`);
+    for (const c of designChanges.dropped) {
+      const message = `design change dropped (the layer is gone, or the change is not one property, or the deleted layer is still in use): ${formatChanges([c])}`;
       warnings.push(message);
       bc.warn(`[figcraft-build] WARNING ${message}`);
     }

@@ -13,21 +13,34 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { pack, unpack } from '../io/zip';
+import type { DesignChange } from '../changes/detect';
+import type { ManifestEntry } from '../changes/manifest';
 import { assertAcyclic } from '../util/ancestry';
 import {
   carryPages,
+  dropDeleted,
   matchAssets,
   matchNodes,
   renameStrings,
   renumber,
   type CarryStats,
+  type Deletion,
   type FigDoc,
+  type Graft,
 } from './keep-ids-core';
 
 const readDoc = (dir: string): FigDoc => JSON.parse(fs.readFileSync(path.join(dir, 'document.json'), 'utf8'));
 
+export interface KeepIdsOptions {
+  handPages?: string[];
+  /** the `added` and `deleted` design changes of the previous file to carry over (others are ignored) */
+  designChanges?: DesignChange[];
+}
+
 export interface KeepIdsResult {
   pages: CarryStats;
+  /** which of `designChanges` were carried over (`kept`) and which could not be (the container or layer is gone: `dropped`) */
+  design: { kept: DesignChange[]; dropped: DesignChange[] };
   nodes: { kept: number; new: number; removed: number };
   assets: { kept: number; new: number };
 }
@@ -36,7 +49,7 @@ export interface KeepIdsResult {
  * Rewrites `nextFile` with the ids of `prevFile` and the previous published library, and carries the
  * hand-drawn pages (`handPages`, see `carryPages`) over. Returns counts of what kept its id and what is new.
  */
-export function keepIds(prevFile: string, nextFile: string, { handPages = [] }: { handPages?: string[] } = {}): KeepIdsResult {
+export function keepIds(prevFile: string, nextFile: string, { handPages = [], designChanges = [] }: KeepIdsOptions = {}): KeepIdsResult {
   const prevDir = unpack(prevFile);
   const nextDir = unpack(nextFile);
   try {
@@ -44,7 +57,21 @@ export function keepIds(prevFile: string, nextFile: string, { handPages = [] }: 
     const next = readDoc(nextDir);
     // a corrupt previous file would send every walk up the tree into a loop: stop with a clear error
     assertAcyclic(prev.nodes);
-    const nodeMap = matchNodes(prev, next);
+    // Layers drawn by hand into a generated container keep their ids (no generated layer may take one); deleted ones are
+    // found again in the rebuilt file by their container's id.
+    const grafts = new Map<Graft, DesignChange>();
+    const deletions = new Map<Deletion, DesignChange>();
+    for (const c of designChanges) {
+      if (c.property === 'added' && c.parent !== undefined) {
+        const index = (prev.nodes[c.parent]?.children ?? []).findIndex((id: string) => String(id) === String(c.nodeId));
+        grafts.set({ root: c.nodeId, parent: c.parent, ...(index >= 0 && { index }) }, c);
+      } else if (c.property === 'deleted' && c.parent !== undefined && c.oldValue) {
+        const e = c.oldValue as ManifestEntry;
+        deletions.set({ container: c.parent, hash: e.hash, type: e.type, name: e.name }, c);
+      }
+    }
+    const reserved = [...grafts.keys()].map((g) => g.root);
+    const nodeMap = matchNodes(prev, next, reserved);
     // Nodes without a match get ids above everything the previous file (or its library) ever used.
     const libDoc = path.join(prevDir, 'library', 'document.json');
     const libMax = fs.existsSync(libDoc)
@@ -60,10 +87,22 @@ export function keepIds(prevFile: string, nextFile: string, { handPages = [] }: 
     next.variables = renameStrings(next.variables, assetMap);
     next.styles = renameStrings(next.styles, assetMap);
     for (const [k, n] of Object.entries(next.nodes)) next.nodes[k] = renameStrings(n, assetMap);
-    const pages = carryPages(prev, next, handPages, (hash) => {
-      fs.mkdirSync(path.join(nextDir, 'images'), { recursive: true });
-      fs.copyFileSync(path.join(prevDir, 'images', hash), path.join(nextDir, 'images', hash));
-    });
+    // first: the positions of the layers drawn by hand count the children the designer left
+    const removed = dropDeleted(next, [...deletions.keys()]);
+    const pages = carryPages(
+      prev,
+      next,
+      handPages,
+      (hash) => {
+        fs.mkdirSync(path.join(nextDir, 'images'), { recursive: true });
+        fs.copyFileSync(path.join(prevDir, 'images', hash), path.join(nextDir, 'images', hash));
+      },
+      [...grafts.keys()],
+    );
+    const design = {
+      kept: [...pages.grafted.kept.map((g) => grafts.get(g)), ...removed.kept.map((d) => deletions.get(d))] as DesignChange[],
+      dropped: [...pages.grafted.dropped.map((g) => grafts.get(g)), ...removed.dropped.map((d) => deletions.get(d))] as DesignChange[],
+    };
 
     fs.writeFileSync(path.join(nextDir, 'document.json'), JSON.stringify(next));
     fs.rmSync(path.join(nextDir, 'library'), { recursive: true, force: true });
@@ -78,6 +117,7 @@ export function keepIds(prevFile: string, nextFile: string, { handPages = [] }: 
     const nextVars = [...next.variables.variables, ...next.variables.collections, ...next.styles].map((x) => x.id);
     return {
       pages,
+      design,
       nodes: { kept, new: nodeMap.size - kept, removed: oldIds.size - kept - pages.layers },
       assets: {
         kept: nextVars.filter((i) => prevVars.has(i)).length,

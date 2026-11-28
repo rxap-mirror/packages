@@ -144,5 +144,37 @@ survive the renumbering), and before building it runs `assertNoConflicts` on the
 is set, in which case the edits are set again on the new file after `keepIds` (docs/build.md, "Pipeline").
 
 `prismKey` is the nearest `prismKey` up the tree (the variant, else the component set), `source` the plugin data
-`fcSource` up the tree or `sourceOf(prismKey)`. Layers that were deleted, or added by hand in a generated container,
-are not detected (the marker only knows the layers it stamped).
+`fcSource` up the tree or `sourceOf(prismKey)`.
+
+### Deleted and added layers: the children manifest
+
+The hash only knows the layers that are still there. Next to it the build stamps every generated layer that has a child
+list, and every generated page, with `plugin_data.fcChildren`: the list of its children at build time, in order, a JSON
+array of `"<hash>:<type>:<name>"` strings (`src/lib/changes/manifest.ts`).
+
+- `hash` is 8 characters: the first 8 of the child's `fcGenerated` (an edit does not change the marker, a rebuild does), or
+  for a layer that is never marked (an instance) `~` and 7 characters of a hash over its type and name.
+- `name` is cut to 32 characters. A list over 8192 characters keeps names of 8 characters, then none; when even the
+  hashes do not fit nothing is stored and that container is not checked. A file built before the manifest existed has
+  none: nothing is reported for it until it is rebuilt.
+
+`detectChanges` compares the children of every such layer with its manifest as a multiset of hashes:
+
+| `property` | meaning | `nodeId` / `name` / `parent` |
+| --- | --- | --- |
+| `deleted` | a manifest entry has no child any more: a designer deleted the generated layer (or moved it out of its container) | the container / the deleted layer's name / the container; `oldValue` is the entry `{hash, type, name}` |
+| `added` | a child is not in the manifest: drawn by hand into a generated container, or a copy of a generated layer | the new layer / its name / the container; `newValue` is its type |
+
+`page`, `prismKey` and `source` name the owner as for any other change; `isStructural(change)` tells the two kinds from a
+changed property. A generated page has a manifest too, but only `deleted` is reported for it: what a designer draws
+directly on a generated page is not a conflict.
+Limits: a renamed instance is a `deleted` plus an `added` one; a generated layer dragged into another container is
+`deleted` from the first (and not `added` to the second, it still has its marker).
+
+`conflictsForBuild` / `assertNoConflicts` include both, so a rebuild refuses to destroy them. With `keepDesignChanges`
+the build (`keepIds`) re-applies them: an `added` layer, with its subtree, is put under the rebuilt container that has the
+id the old one had (the id is kept through the `prismKey` / name matching), at its old position, and no generated layer
+takes its id; a `deleted` layer is removed from the rebuilt container again (found by its marker, else the one child of that
+type and name). What cannot be re-applied is `dropped` in `BuildResult.designChanges` (and warned about): the container
+or the layer is not in the rebuilt file, or another layer still refers to the layer that would be removed (an instance of a
+deleted component). Both stay design changes afterwards, as the manifest is the generated one.

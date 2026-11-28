@@ -42,8 +42,11 @@ same without throwing: the failure is the only entry of `errors` and `exitCode` 
    made in the design tool), the build throws a `DesignChangesError` listing them (`runBuild`: exit code 2) and touches
    nothing. With `keepDesignChanges` the edits are set again on the layers with the same ids once `keepIds` ran
    (`applyDesignChanges`; the marker keeps the generated value, so they stay design changes until accepted in the code);
-   `BuildResult.designChanges` and `report.designChanges` say what was `kept` and what was `dropped` (the layer is gone, or
-   the snapshot was too big to name the property).
+   layers a designer deleted from, or drew into, a generated container (docs/verify.md, "Deleted and added layers") are
+   carried by `keepIds` itself, which has both files: the drawn-in layers are put under the rebuilt container, the deleted
+   ones removed again. `BuildResult.designChanges` and `report.designChanges` say what was `kept` and what was `dropped` (the
+   layer or container is gone, the deleted layer is still in use, or the snapshot was too big to name the property).
+   `keepIds` matches layers that share a `prismKey` (a section named like a section on another page) on their own page.
 7. **`arrangeLibraryPage`**: FigCraft puts its copy of every imported kit component on the `Library components` page at
    the place it has in the kit; the components are laid out in rows by name, 80 px apart.
 8. **Publish** (`config.publish`): `page.select 0`, `library.publish`; `no changes to publish` is not an error

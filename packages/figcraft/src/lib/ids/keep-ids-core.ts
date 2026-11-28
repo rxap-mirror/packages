@@ -1,6 +1,7 @@
 // The pure part of `keepIds`: matching the nodes and assets of a rebuilt document to the previous one,
 // renumbering, and carrying hand-drawn pages over. No file access; see `keep-ids.ts` for the zip handling.
 
+import { childToken, diffManifest } from '../changes/manifest';
 import { pageOfNode } from '../util/ancestry';
 
 type Json = any;
@@ -29,10 +30,31 @@ export interface LibraryEntry {
   ids?: Record<string, string>;
 }
 
+/** A layer of the previous file to put under a node of the rebuilt one (a layer drawn by hand into a generated container). */
+export interface Graft {
+  /** the layer's id in the previous file (its subtree comes along) */
+  root: string;
+  /** the id of the container in the rebuilt file (after renumbering: the id it had before) */
+  parent: string;
+  /** the place among the container's children; default last */
+  index?: number;
+}
+
+/** A generated layer a designer deleted: what is to be removed from `container` of the rebuilt file. */
+export interface Deletion {
+  container: string;
+  /** the first 8 characters of the layer's marker (`ManifestEntry`) */
+  hash: string;
+  type: string;
+  name: string;
+}
+
 export interface CarryStats {
   pages: string[];
   layers: number;
   dangling: string[];
+  /** what happened to the `grafts` */
+  grafted: { kept: Graft[]; dropped: Graft[] };
 }
 
 /**
@@ -41,18 +63,28 @@ export interface CarryStats {
  */
 const keyOf = (n: Json): string | undefined => (n.type === 'instance' || 'source' in n ? undefined : n.plugin_data?.prismKey);
 
-/** new node id -> old node id */
-export function matchNodes(prev: FigDoc, next: FigDoc): Map<string, string> {
+/**
+ * new node id -> old node id. The layers of `reserved` (and everything below them) are never matched: they are carried
+ * over as they are (hand-drawn layers), so a generated layer must not take their id.
+ */
+export function matchNodes(prev: FigDoc, next: FigDoc, reserved: Iterable<string> = []): Map<string, string> {
   const map = new Map<string, string>();
   const used = new Set<string>();
+  for (const id of reserved) for (const sub of subtree(prev, id)) used.add(prev.nodes[sub].id);
   const take = (n: Json, o: Json) => {
     map.set(n.id, o.id);
     used.add(o.id);
   };
-  const byKey = new Map<string, Json>();
-  for (const o of Object.values(prev.nodes)) if (keyOf(o)) byKey.set(keyOf(o) as string, o);
+  // A key is not always unique (a section of the same name on two pages): all of them, the one on the same page first.
+  const byKey = new Map<string, Json[]>();
+  for (const o of Object.values(prev.nodes)) if (keyOf(o) && !used.has(o.id)) byKey.set(keyOf(o) as string, [...(byKey.get(keyOf(o) as string) ?? []), o]);
+  const prevPageName = new Map<string, string | undefined>();
+  const pageNameOf = (o: Json): string | undefined => {
+    if (!prevPageName.has(o.id)) prevPageName.set(o.id, pageOfNode(prev.nodes as never, o.id)?.name);
+    return prevPageName.get(o.id);
+  };
 
-  const walk = (nId: string, oId: string | undefined) => {
+  const walk = (nId: string, oId: string | undefined, pageName: string) => {
     const n = next.nodes[nId];
     const o = oId === undefined ? undefined : prev.nodes[oId];
     const kids: string[] = n.children ?? [];
@@ -65,8 +97,9 @@ export function matchNodes(prev: FigDoc, next: FigDoc): Map<string, string> {
     // 1. prismKey anywhere in the old file (a component may move to another page or section).
     for (const id of kids) {
       const c = next.nodes[id];
-      const o2 = keyOf(c) && byKey.get(keyOf(c) as string);
-      if (o2 && !used.has(o2.id) && o2.type === c.type) {
+      const candidates = (keyOf(c) ? (byKey.get(keyOf(c) as string) ?? []) : []).filter((o3) => !used.has(o3.id) && o3.type === c.type);
+      const o2 = candidates.find((o3) => pageNameOf(o3) === pageName) ?? candidates[0];
+      if (o2) {
         pairs.set(id, o2);
         take(c, o2);
         const k = free.indexOf(o2);
@@ -89,7 +122,7 @@ export function matchNodes(prev: FigDoc, next: FigDoc): Map<string, string> {
         }
       }
     }
-    for (const id of kids) walk(id, pairs.get(id)?.id);
+    for (const id of kids) walk(id, pairs.get(id)?.id, pageName);
   };
 
   const oldPages = prev.pages.map((id) => prev.nodes[id]);
@@ -97,7 +130,7 @@ export function matchNodes(prev: FigDoc, next: FigDoc): Map<string, string> {
     const p = next.nodes[id];
     const o = oldPages.find((x) => x.name === p.name && !used.has(x.id));
     if (o) take(p, o);
-    walk(id, o?.id);
+    walk(id, o?.id, p.name);
   }
   return map;
 }
@@ -244,6 +277,32 @@ const imageHashes = (node: Json): string[] =>
   [...JSON.stringify(node.fills ?? []).matchAll(/"image":"([0-9a-f]{16,})"/g)].map((m) => m[1]);
 
 /**
+ * Removes the layers a designer deleted from the rebuilt file again (`Deletion`: the container, and the layer by its
+ * marker, else the one layer of that type and name). A deletion is `dropped` when the container or the layer is gone
+ * from the rebuilt file, or another layer still refers to the one to remove (an instance of a deleted component).
+ */
+export function dropDeleted(next: FigDoc, deletions: Deletion[]): { kept: Deletion[]; dropped: Deletion[] } {
+  const out = { kept: [] as Deletion[], dropped: [] as Deletion[] };
+  for (const d of deletions) {
+    const container = next.nodes[d.container];
+    const kids: Json[] = ((container?.children ?? []) as string[]).map((id) => next.nodes[id]).filter(Boolean);
+    const byToken = kids.filter((k) => childToken(k) === d.hash);
+    const byName = kids.filter((k) => k.type === d.type && k.name === d.name);
+    const victim = byToken[0] ?? (byName.length === 1 ? byName[0] : undefined);
+    const gone = victim ? new Set(subtree(next, victim.id).map(String)) : undefined;
+    const used = gone && Object.values(next.nodes).some((n: Json) => !gone.has(String(n.id)) && [n.component, n.source].some((r) => r !== undefined && gone.has(String(r))));
+    if (!victim || !gone || used) {
+      out.dropped.push(d);
+      continue;
+    }
+    for (const id of gone) delete next.nodes[id];
+    container.children = (container.children as string[]).filter((id) => String(id) !== String(victim.id));
+    out.kept.push(d);
+  }
+  return out;
+}
+
+/**
  * Moves the hand-drawn pages of the previous file into the rebuilt one, so a build never loses them.
  * Runs after `next` got the previous ids, so a hand-drawn instance of a generated component still points at it.
  *
@@ -252,20 +311,21 @@ const imageHashes = (node: Json): string[] =>
  * - Instances of a linked library component point at FigCraft's local copy of it, which gets new ids on every
  *   build: they are redirected to the new copy through the library key, or the copy is carried along when the
  *   build did not import that component.
+ * - `grafts`: layers drawn by hand into a generated container are cloned under the container with the same id.
  * - Linked variables, collections and styles the build did not import, the images the pages use (`copyImage` is
  *   called with each hash that has to be copied) and the comments of every page that still exists are carried too.
  *
  * Returns what was carried and the references that point at nothing (a generated component that was deleted).
  */
-export function carryPages(prev: FigDoc, next: FigDoc, handPages: string[], copyImage?: (hash: string) => void): CarryStats {
-  const stats: CarryStats = { pages: [], layers: 0, dangling: [] };
+export function carryPages(prev: FigDoc, next: FigDoc, handPages: string[], copyImage?: (hash: string) => void, grafts: Graft[] = []): CarryStats {
+  const stats: CarryStats = { pages: [], layers: 0, dangling: [], grafted: { kept: [], dropped: [] } };
   const known = new Set(next.pages.map((id) => next.nodes[id].name));
   const prevLibrary = libraryPage(prev);
   const carried = prev.pages
     .map((id) => prev.nodes[id])
     .filter((p) => p.id !== prevLibrary?.id)
     .filter((p) => handPages.includes(p.name) || !known.has(p.name));
-  if (!carried.length) return stats;
+  if (!carried.length && !grafts.length) return stats;
 
   // Old local library copies -> the new ones, by library and key.
   const remap = new Map<string, string>();
@@ -307,6 +367,37 @@ export function carryPages(prev: FigDoc, next: FigDoc, handPages: string[], copy
     stats.layers += ids.length - 1;
   }
 
+  // A layer of the previous file under a node of the rebuilt one; false when one of its ids is taken.
+  const clone = (root: string, parent: string): boolean => {
+    const ids = subtree(prev, root);
+    if (ids.some((id) => next.nodes[id])) return false;
+    for (const id of ids) {
+      const n = structuredClone(prev.nodes[id]);
+      if ('component' in n) n.component = ref(n.component);
+      if ('source' in n) n.source = ref(n.source);
+      imageHashes(n).forEach((h) => images.add(h));
+      next.nodes[id] = n;
+    }
+    next.nodes[root].parent = parent;
+    stats.layers += ids.length;
+    return true;
+  };
+  const cloned: string[] = [];
+
+  // Layers drawn by hand into a generated container.
+  for (const g of grafts) {
+    const container = next.nodes[g.parent];
+    if (!container || !prev.nodes[g.root] || !clone(g.root, g.parent)) {
+      stats.grafted.dropped.push(g);
+      continue;
+    }
+    const kids = [...(container.children ?? [])];
+    kids.splice(g.index ?? kids.length, 0, g.root);
+    container.children = kids;
+    stats.grafted.kept.push(g);
+    cloned.push(g.root);
+  }
+
   // Library components only the hand-drawn pages use: carry FigCraft's copy and its entry.
   const libPage = libraryPage(next);
   for (const e of missingEntries) {
@@ -343,13 +434,14 @@ export function carryPages(prev: FigDoc, next: FigDoc, handPages: string[], copy
   next.comments = [...(next.comments ?? []), ...(prev.comments ?? []).filter((c) => pageIds.has(c.page))];
 
   // References that point at nothing: an instance whose main component the build no longer generates.
-  for (const page of carried) {
-    const root = next.pages.find((p) => next.nodes[p].name === page.name) as string;
+  const dangling = (label: string, root: string) => {
     for (const id of subtree(next, root)) {
       const n = next.nodes[id];
-      if (n.type === 'instance' && !next.nodes[n.component]) stats.dangling.push(`${page.name}: ${n.name} (#${id})`);
+      if (n.type === 'instance' && !next.nodes[n.component]) stats.dangling.push(`${label}: ${n.name} (#${id})`);
     }
-  }
+  };
+  for (const page of carried) dangling(page.name, next.pages.find((p) => next.nodes[p].name === page.name) as string);
+  for (const root of cloned) dangling(pageOfNode(next.nodes as never, root)?.name ?? '', root);
   next.next_id = Math.max(next.next_id, ...Object.keys(next.nodes).map((k) => Number(k) + 1));
   return stats;
 }

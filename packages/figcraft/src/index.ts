@@ -58,6 +58,7 @@ export * from './lib/cli/default-deps';
 // region changes
 export * from './lib/changes/detect';
 export * from './lib/changes/hash';
+export * from './lib/changes/manifest';
 export * from './lib/changes/mark';
 // endregion
 
