@@ -137,4 +137,38 @@ describeIfTools('design changes (figcraft-cli)', () => {
     expect(after[String(container.id)]?.children?.map((c) => after[String(c)]?.name)).not.toContain(victim?.name);
     expect(detectChanges({ nodes: after }).filter(isStructural).map((c) => [c.property, c.name]).sort()).toEqual([['added', 'hand note'], ['deleted', victim?.name]].sort());
   }, 240000);
+
+  it('keeps a frame drawn directly on a generated page through a plain rebuild, below the generated content', async () => {
+    const cli = createFigcraftCli({ scriptsDir: path.join(dir, 'frame-scripts') });
+    await buildProject({ ...options, keepDesignChanges: true });
+    const before = readFigcraftDoc<{ pages: string[]; nodes: DocNodes }>(out);
+    const page = Object.values(before.nodes).find((n) => n.type === 'page' && n.name === 'Components');
+    expect(page).toBeDefined();
+    const pageIndex = before.pages.map(String).indexOf(String(page?.id));
+    await cli.run(
+      [
+        { command: 'page.select', params: { index: pageIndex } },
+        { command: 'node.create', params: { type: 'frame', x: 0, y: 0, width: 120, height: 60, name: 'page sketch', select: false } },
+      ],
+      { in: out, out, label: 'page-frame' },
+    );
+    // a frame on a generated page is no design change: nothing to refuse, nothing to keep
+    expect(detectChanges({ nodes: nodesOf() }).filter((c) => c.name === 'page sketch')).toEqual([]);
+
+    const rebuilt = await buildProject({ ...options, keepDesignChanges: true });
+    expect(rebuilt.report.handPages?.frames).toEqual(['Components / page sketch']);
+    const after = nodesOf();
+    const sketch = Object.values(after).find((n) => n.name === 'page sketch');
+    const pageAfter = Object.values(after).find((n) => n.type === 'page' && n.name === 'Components');
+    expect(sketch?.parent).toBe(pageAfter?.id);
+    expect(pageAfter?.children).toContain(sketch?.id);
+    const generated = (pageAfter?.children ?? []).map((c) => after[String(c)]).filter((n) => n && n.name !== 'page sketch');
+    const bottom = Math.max(...generated.map((n) => ((n['transform'] as number[] | undefined)?.[5] ?? 0) + ((n['height'] as number | undefined) ?? 0)));
+    expect((sketch?.['transform'] as number[])[5]).toBeGreaterThanOrEqual(bottom);
+    // still no design change, and a third build leaves it where it is
+    expect(detectChanges({ nodes: after }).filter((c) => c.name === 'page sketch')).toEqual([]);
+    const y = (sketch?.['transform'] as number[])[5];
+    await buildProject({ ...options, keepDesignChanges: true });
+    expect((Object.values(nodesOf()).find((n) => n.name === 'page sketch')?.['transform'] as number[])[5]).toBe(y);
+  }, 240000);
 });

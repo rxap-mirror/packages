@@ -144,6 +144,10 @@ function buildScript(bc: BuildContext, mode: ReturnType<typeof modeFor>, pages: 
 }
 
 function reportKept(bc: BuildContext, kept: KeepIdsResult, out: string, warnings: string[]): void {
+  if (kept.pages.frames.length) {
+    bc.report.handPages = kept.pages;
+    bc.log(`[figcraft-build] hand-drawn frames kept on generated pages: ${kept.pages.frames.join(', ')}`);
+  }
   if (kept.pages.pages.length) {
     bc.report.handPages = kept.pages;
     bc.log(`[figcraft-build] hand-drawn pages kept: ${kept.pages.pages.join(', ')} (${kept.pages.layers} layers)`);

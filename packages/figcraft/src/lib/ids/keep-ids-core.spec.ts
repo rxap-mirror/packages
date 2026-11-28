@@ -1,6 +1,7 @@
 import {
   carryPages,
   dropDeleted,
+  handFrameRoots,
   matchAssets,
   matchNodes,
   renameStrings,
@@ -243,8 +244,9 @@ describe('carryPages', () => {
   });
 });
 
-// Layers drawn by hand into a generated container survive a rebuild.
-describe('layers drawn by hand into generated containers', () => {
+// Layers on a generated page that nobody generated (a designer drew them: no marker, no prismKey) and layers drawn by
+// hand into a generated container survive a rebuild.
+describe('hand-drawn layers on generated pages', () => {
   const lib = (extra: Partial<FigDoc> = {}) => ({ libraries: { components: [] }, imageIndex: [], comments: [], ...extra });
   const at = (n: any, x: number, y: number, w: number, h: number) => Object.assign(n, { transform: [1, 0, 0, 1, x, y], width: w, height: h });
   const stamp = (n: any) => (n.plugin_data = { ...n.plugin_data, fcGenerated: 'aaaaaaaaaaaaaaaa' });
@@ -270,6 +272,77 @@ describe('layers drawn by hand into generated containers', () => {
     return d;
   };
 
+  describe('handFrameRoots', () => {
+    it('lists the top-level layers of a stamped generated page that have neither a marker nor a prismKey', () => {
+      expect(handFrameRoots(previous(), rebuilt(), [])).toEqual([{ root: '4', page: 'Edge Cases' }, { root: '5', page: 'Edge Cases' }]);
+    });
+
+    it('lists nothing for a hand page, a page the build does not know, or a page that was never stamped', () => {
+      expect(handFrameRoots(previous(), rebuilt(), ['Edge Cases'])).toEqual([]);
+      const unknown = doc([['10', 'page', 'Other']], lib());
+      expect(handFrameRoots(previous(), unknown, [])).toEqual([]);
+      const old = previous();
+      delete old.nodes['2'].plugin_data;
+      delete old.nodes['3'].plugin_data;
+      expect(handFrameRoots(old, rebuilt(), [])).toEqual([]);
+    });
+  });
+
+  describe('carryPages: top-level hand frames', () => {
+    it('re-attaches them after the generated content, below its bottom edge, keeping their arrangement', () => {
+      const prev = previous();
+      const next = rebuilt();
+      const stats = carryPages(prev, next, []);
+      expect(next.nodes['1'].children).toEqual(['2', '4', '5']);
+      expect(next.nodes['4'].parent).toBe('1');
+      const y = (id: string) => next.nodes[id].transform[5];
+      expect(y('4')).toBeGreaterThanOrEqual(700 + 40);
+      expect(y('5') - y('4')).toBe(60 - 40);
+      expect(next.nodes['4'].transform[4]).toBe(20); // sideways untouched
+      expect(stats.frames).toEqual(['Edge Cases / sketch', 'Edge Cases / note']);
+      expect(stats.layers).toBe(2);
+    });
+
+    it('does not move frames that already sit below the generated content', () => {
+      const prev = previous();
+      at(prev.nodes['4'], 20, 900, 100, 50);
+      at(prev.nodes['5'], 140, 920, 80, 20);
+      const next = rebuilt();
+      carryPages(prev, next, []);
+      expect(next.nodes['4'].transform[5]).toBe(900);
+      expect(next.nodes['5'].transform[5]).toBe(920);
+    });
+
+    it('is stable: carried again over the same generated content, nothing moves', () => {
+      const first = rebuilt();
+      carryPages(previous(), first, []);
+      const second = rebuilt();
+      carryPages(first, second, []);
+      expect(second.nodes['4'].transform).toEqual(first.nodes['4'].transform);
+    });
+
+    it('carries the children of a hand frame and its images', () => {
+      const prev = previous();
+      prev.nodes['4'].children = ['6'];
+      prev.nodes['6'] = { id: '6', type: 'rectangle', name: 'img', parent: '4', fills: [{ image: 'abcdef0123456789abcdef' }] } as any;
+      prev.imageIndex = [{ hash: 'abcdef0123456789abcdef' }];
+      const next = rebuilt();
+      const copied: string[] = [];
+      carryPages(prev, next, [], (h) => copied.push(h));
+      expect(next.nodes['6'].parent).toBe('4');
+      expect(copied).toEqual(['abcdef0123456789abcdef']);
+      expect(next.next_id).toBeGreaterThan(6);
+    });
+
+    it('leaves layers with a marker or a prismKey to the build, and a page without stamps untouched', () => {
+      const prev = previous();
+      stamp(prev.nodes['5']);
+      const next = rebuilt();
+      carryPages(prev, next, []);
+      expect(next.nodes['1'].children).toEqual(['2', '4']);
+    });
+  });
+
   describe('carryPages: layers drawn into a generated container', () => {
     const hand = (d: FigDoc) => {
       d.nodes['3'].children = ['7'];
@@ -290,7 +363,7 @@ describe('layers drawn by hand into generated containers', () => {
       expect(next.nodes['3'].children).toEqual(['30', '7', '31']);
       expect(next.nodes['7'].parent).toBe('3');
       expect(next.nodes['8'].parent).toBe('7');
-      expect(next.nodes['7'].transform).toEqual([1, 0, 0, 1, 4, 5]); // not moved
+      expect(next.nodes['7'].transform).toEqual([1, 0, 0, 1, 4, 5]); // not moved: only page-level frames are placed
       expect(stats.grafted.kept).toEqual([{ root: '7', parent: '3', index: 1 }]);
       expect(stats.grafted.dropped).toEqual([]);
     });

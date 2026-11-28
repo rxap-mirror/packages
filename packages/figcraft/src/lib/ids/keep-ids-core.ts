@@ -53,6 +53,8 @@ export interface CarryStats {
   pages: string[];
   layers: number;
   dangling: string[];
+  /** top-level layers drawn by hand on a generated page, as `<page> / <name>` */
+  frames: string[];
   /** what happened to the `grafts` */
   grafted: { kept: Graft[]; dropped: Graft[] };
 }
@@ -276,6 +278,32 @@ export function libraryPage(doc: FigDoc): Json | undefined {
 const imageHashes = (node: Json): string[] =>
   [...JSON.stringify(node.fills ?? []).matchAll(/"image":"([0-9a-f]{16,})"/g)].map((m) => m[1]);
 
+/** The gap below the generated content of a page, where its hand-drawn frames are put. */
+const HAND_GAP = 80;
+
+/**
+ * The top-level layers of the generated pages of `prev` that nobody generated: drawn by hand by a designer. A page is
+ * generated when the build rebuilds it (`next` has a page of that name that is not in `handPages`) and the previous
+ * file stamped it. With the children manifest of the page (`fcChildren`) a layer is a hand-drawn one when the manifest
+ * does not list it; without one (a file built before the manifest) when it has neither an `fcGenerated` marker nor a
+ * `prismKey`.
+ */
+export function handFrameRoots(prev: FigDoc, next: FigDoc, handPages: string[]): { root: string; page: string }[] {
+  const prevLibrary = libraryPage(prev);
+  const rebuilt = new Set(next.pages.map((id) => next.nodes[id].name));
+  const out: { root: string; page: string }[] = [];
+  for (const page of prev.pages.map((id) => prev.nodes[id])) {
+    if (page.id === prevLibrary?.id || handPages.includes(page.name) || !rebuilt.has(page.name)) continue;
+    if (!subtree(prev, page.id).some((id) => prev.nodes[id].plugin_data?.fcGenerated !== undefined)) continue;
+    const manifest = diffManifest(prev.nodes, page);
+    const hand = manifest
+      ? manifest.added
+      : (page.children ?? []).map((id: string) => prev.nodes[id]).filter((n: Json) => n && n.plugin_data?.fcGenerated === undefined && !n.plugin_data?.prismKey);
+    for (const n of hand) out.push({ root: n.id, page: page.name });
+  }
+  return out;
+}
+
 /**
  * Removes the layers a designer deleted from the rebuilt file again (`Deletion`: the container, and the layer by its
  * marker, else the one layer of that type and name). A deletion is `dropped` when the container or the layer is gone
@@ -311,6 +339,8 @@ export function dropDeleted(next: FigDoc, deletions: Deletion[]): { kept: Deleti
  * - Instances of a linked library component point at FigCraft's local copy of it, which gets new ids on every
  *   build: they are redirected to the new copy through the library key, or the copy is carried along when the
  *   build did not import that component.
+ * - A page the build generates keeps the layers a designer drew directly on it (`handFrameRoots`): they are put after
+ *   the generated content, below its bottom edge (`HAND_GAP`), and are not moved when they already sit below.
  * - `grafts`: layers drawn by hand into a generated container are cloned under the container with the same id.
  * - Linked variables, collections and styles the build did not import, the images the pages use (`copyImage` is
  *   called with each hash that has to be copied) and the comments of every page that still exists are carried too.
@@ -318,14 +348,15 @@ export function dropDeleted(next: FigDoc, deletions: Deletion[]): { kept: Deleti
  * Returns what was carried and the references that point at nothing (a generated component that was deleted).
  */
 export function carryPages(prev: FigDoc, next: FigDoc, handPages: string[], copyImage?: (hash: string) => void, grafts: Graft[] = []): CarryStats {
-  const stats: CarryStats = { pages: [], layers: 0, dangling: [], grafted: { kept: [], dropped: [] } };
+  const stats: CarryStats = { pages: [], layers: 0, dangling: [], frames: [], grafted: { kept: [], dropped: [] } };
   const known = new Set(next.pages.map((id) => next.nodes[id].name));
   const prevLibrary = libraryPage(prev);
   const carried = prev.pages
     .map((id) => prev.nodes[id])
     .filter((p) => p.id !== prevLibrary?.id)
     .filter((p) => handPages.includes(p.name) || !known.has(p.name));
-  if (!carried.length && !grafts.length) return stats;
+  const frames = handFrameRoots(prev, next, handPages);
+  if (!carried.length && !frames.length && !grafts.length) return stats;
 
   // Old local library copies -> the new ones, by library and key.
   const remap = new Map<string, string>();
@@ -383,6 +414,24 @@ export function carryPages(prev: FigDoc, next: FigDoc, handPages: string[], copy
     return true;
   };
   const cloned: string[] = [];
+
+  // Layers drawn by hand directly on a generated page: after the generated content, never over it.
+  const pageByName = (name: string): Json => next.pages.map((id) => next.nodes[id]).find((p) => p.name === name);
+  const top = (n: Json): number => n.transform?.[5] ?? 0;
+  for (const name of new Set(frames.map((f) => f.page))) {
+    const target = pageByName(name);
+    const roots = frames.filter((f) => f.page === name).map((f) => f.root);
+    const bottom = Math.max(...((target.children ?? []) as string[]).map((id) => top(next.nodes[id]) + (next.nodes[id].height ?? 0)), Number.NEGATIVE_INFINITY);
+    const added = roots.filter((r) => clone(r, target.id));
+    const dy = bottom === Number.NEGATIVE_INFINITY ? 0 : Math.max(0, bottom + HAND_GAP - Math.min(...added.map((r) => top(next.nodes[r]))));
+    for (const r of added) {
+      const n = next.nodes[r];
+      if (dy) n.transform = [...(n.transform ?? [1, 0, 0, 1, 0, 0]).slice(0, 5), top(n) + dy];
+      stats.frames.push(`${name} / ${n.name}`);
+    }
+    target.children = [...(target.children ?? []), ...added];
+    cloned.push(...added);
+  }
 
   // Layers drawn by hand into a generated container.
   for (const g of grafts) {

@@ -47,6 +47,15 @@ same without throwing: the failure is the only entry of `errors` and `exitCode` 
    ones removed again. `BuildResult.designChanges` and `report.designChanges` say what was `kept` and what was `dropped` (the
    layer or container is gone, the deleted layer is still in use, or the snapshot was too big to name the property).
    `keepIds` matches layers that share a `prismKey` (a section named like a section on another page) on their own page.
+
+   **Hand-drawn frames on generated pages.** A page the build regenerates (a tier page, `Screens`, a generated `Edge Cases`,
+   the overview) used to lose what a designer drew directly on it. `keepIds` (`carryPages`, `handFrameRoots`) now carries
+   the top-level layers nobody generated over: with the page's children manifest (docs/verify.md) the ones it does not list,
+   in a file without one the ones with neither an `fcGenerated` marker nor a `prismKey`; only for a page the previous file
+   stamped. They are re-attached after the generated content, with their children and images, and put below its bottom
+   edge (80 px gap) when they would sit above that; frames already below are not moved, so a rebuild does not shift them
+   and sideways positions never change. They get no marker and are not design changes. `report.handPages.frames` lists them
+   (`<page> / <name>`). Hand pages are carried whole as before.
 7. **`arrangeLibraryPage`**: FigCraft puts its copy of every imported kit component on the `Library components` page at
    the place it has in the kit; the components are laid out in rows by name, 80 px apart.
 8. **Publish** (`config.publish`): `page.select 0`, `library.publish`; `no changes to publish` is not an error
@@ -271,8 +280,8 @@ Where the viewer copy fixed a bug that also affects library mode, the fix is tak
   the entry point of a class is the first section of its capture entry (there is no `entryPoint` / `Examples` kind in the
   capture index, so no `Examples` section), the `_doc` text of composition.json names this package, and the kit's
   per-auto-layout child sizing (`layoutSizingH` ...) applies only in kit mode and to composable variants;
-* edge cases (new): a generated Edge Cases page does not carry hand-drawn frames of the previous file, and a class with
-  only edge variants is not moved off its tier page;
+* edge cases (new): a class with only edge variants is not moved off its tier page; the hand-drawn frames on a generated
+  Edge Cases page (like on any generated page) are carried over below the generated content;
 * application mode: the overview text is parametrized (document name, kit) instead of naming the viewer and its tools;
 * the forge link supports GitLab, GitHub and none; the default branch can be configured;
 * publishing happens only when `config.publish` is set.

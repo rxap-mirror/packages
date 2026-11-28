@@ -161,6 +161,21 @@ describeIfZip('keepIds: designers\' structural edits (needs zip and unzip)', () 
     expect(doc.nodes['20'].name).toBe('my note');
     expect(doc.nodes['7'].children.filter((id: string) => doc.nodes[id].name === 'extra')).toHaveLength(1);
   });
+
+  it('keeps the frames drawn directly on a generated page, below the generated content', () => {
+    const prev = path.join(dir, 'prev.figcraft');
+    const next = path.join(dir, 'next.figcraft');
+    const old = generated({ page: '5', set: '7', a: '8', b: '9' });
+    old.nodes['30'] = { id: '30', type: 'frame', name: 'sketch', parent: '5', children: [], transform: [1, 0, 0, 1, 10, 10], width: 20, height: 20 };
+    old.nodes['5'].children.push('30');
+    write(dir, prev, old);
+    write(dir, next, generated({ page: '1', set: '2', a: '3', b: '4' }));
+    const result = keepIds(prev, next);
+    const doc = readFigcraftDoc(next);
+    expect(doc.nodes['5'].children).toEqual(['7', '30']);
+    expect(doc.nodes['30'].transform[5]).toBeGreaterThanOrEqual(50);
+    expect(result.pages.frames).toEqual(['Components / sketch']);
+  });
 });
 
 describeIfZip('keepIds on a corrupt previous file (needs zip and unzip)', () => {

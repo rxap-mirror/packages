@@ -19,6 +19,7 @@ import { assertAcyclic } from '../util/ancestry';
 import {
   carryPages,
   dropDeleted,
+  handFrameRoots,
   matchAssets,
   matchNodes,
   renameStrings,
@@ -70,7 +71,7 @@ export function keepIds(prevFile: string, nextFile: string, { handPages = [], de
         deletions.set({ container: c.parent, hash: e.hash, type: e.type, name: e.name }, c);
       }
     }
-    const reserved = [...grafts.keys()].map((g) => g.root);
+    const reserved = [...handFrameRoots(prev, next, handPages).map((f) => f.root), ...[...grafts.keys()].map((g) => g.root)];
     const nodeMap = matchNodes(prev, next, reserved);
     // Nodes without a match get ids above everything the previous file (or its library) ever used.
     const libDoc = path.join(prevDir, 'library', 'document.json');
