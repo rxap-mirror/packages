@@ -6,6 +6,7 @@ import { BuildExecutorSchema } from './schema';
 
 export default async function buildExecutor(options: BuildExecutorSchema, context: ExecutorContext): Promise<{ success: boolean }> {
   try {
+    const startedAt = Date.now();
     const name = context.projectName;
     if (!name) throw new Error('the build executor runs for a project');
     const root = context.projectsConfigurations.projects[name].root;
@@ -41,10 +42,11 @@ export default async function buildExecutor(options: BuildExecutorSchema, contex
       annotations: options.annotations ?? config.annotations,
       overrides: project.overrides,
       linkedLibraries: linkedLibraries(context, name, options.designDir ?? 'design'),
-      log: context.isVerbose ? (m) => console.log(m) : undefined,
+      log: (m) => console.log(m),
       warn: (m) => console.warn(m),
     });
     for (const e of result.errors) console.error(e);
+    console.log(`figcraft-build ${name}: ${Date.now() - startedAt} ms`);
     return { success: result.exitCode === 0 };
   } catch (e) {
     console.error((e as Error).message);

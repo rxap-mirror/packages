@@ -80,6 +80,14 @@ describe('runVerify', () => {
     expect(only.exitCode).toBe(0);
   });
 
+  it('reports how long the phases took, so a slow run is visible', async () => {
+    const lines: string[] = [];
+    const out = await runVerify(options({ log: (m) => lines.push(m) }));
+    expect(out.durations.totalMs).toBeGreaterThanOrEqual(0);
+    expect(Object.keys(out.durations).sort()).toEqual(['checksMs', 'exportMs', 'totalMs', 'visualMs']);
+    expect(lines.some((l) => /verify: .*\d+ ms/.test(l))).toBe(true);
+  });
+
   it('exports the variants through the cli for light and dark, compares and writes the report', async () => {
     const cli = fakeCli(solid(20, 20, WHITE));
     const out = await runVerify(options({ cli }));
@@ -88,7 +96,7 @@ describe('runVerify', () => {
     expect(out.result.counts).toEqual({ classes: 1, sets: 1, variants: 1 });
     expect(out.result.visual.map((v) => `${v.key} ${v.mode}`)).toEqual(['lib/BtnComponent/0 light', 'lib/BtnComponent/0 dark']);
     expect(cli.calls).toHaveLength(2);
-    expect(cli.calls[0].opts).toEqual({ in: path.join(dir, 'app.figcraft') });
+    expect(cli.calls[0].opts).toEqual({ in: path.join(dir, 'app.figcraft'), label: 'verify-export-light' });
     const [select, mode, batch] = cli.calls[0].script;
     expect(select).toEqual({ command: 'page.select', params: { id: 'p1' } });
     expect(mode).toEqual({ command: 'library.setVariableMode', params: { library: 'angular-components', collection: 'mat-sys', mode: 'Light' } });

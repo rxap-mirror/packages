@@ -37,6 +37,7 @@ export default async function verifyExecutor(options: VerifyExecutorSchema, cont
       modes: options.modes,
       designDocs,
       workspaceRoot: context.root,
+      log: (m) => console.log(m),
     });
     console.log(`${result.findings.length} finding(s); report: ${reports.md}`);
     return { success: exitCode === 0 };

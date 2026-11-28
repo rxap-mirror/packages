@@ -6,6 +6,7 @@ import { CaptureExecutorSchema } from './schema';
 
 export default async function captureExecutor(options: CaptureExecutorSchema, context: ExecutorContext): Promise<{ success: boolean }> {
   try {
+    const startedAt = Date.now();
     const name = context.projectName;
     if (!name) throw new Error('the capture executor runs for a project');
     const project = loadProject(context.root, options.config ?? `${context.projectsConfigurations.projects[name].root}/figcraft/figcraft.json`);
@@ -30,6 +31,7 @@ export default async function captureExecutor(options: CaptureExecutorSchema, co
       compose: project.compose,
     });
     for (const error of result.errors) console.error(error);
+    console.log(`figcraft-capture ${name}: ${Date.now() - startedAt} ms`);
     return { success: result.exitCode === 0 };
   } catch (e) {
     console.error((e as Error).message);

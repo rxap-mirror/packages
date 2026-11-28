@@ -52,6 +52,8 @@ export interface RunVerifyOptions {
   surface?: Record<VerifyMode, Rgb>;
   /** the report shows `file` and diff images relative to this folder; default the current directory */
   workspaceRoot?: string;
+  /** progress and timing messages (default: none) */
+  log?: (message: string) => void;
 }
 
 export interface RunVerifyOutput {
@@ -59,6 +61,8 @@ export interface RunVerifyOutput {
   /** 0 clean, 2 findings */
   exitCode: 0 | 2;
   reports: { json: string; md: string };
+  /** how long the phases took (ms): checks on the document, the figcraft-cli export, the image comparison, all together */
+  durations: { checksMs: number; exportMs: number; visualMs: number; totalMs: number };
 }
 
 const keyFile = (key: string) => `${key.replace(/\//g, '__')}.png`;
@@ -92,6 +96,8 @@ const readIfExists = <T>(file: string): T | undefined => (fs.existsSync(file) ? 
  * and the report. Nothing here exits the process: the caller exits with `exitCode`.
  */
 export async function runVerify(options: RunVerifyOptions): Promise<RunVerifyOutput> {
+  const startedAt = Date.now();
+  let exportMs = 0;
   const checks = new Set(options.checks ?? VERIFY_CHECKS);
   const modes = options.modes ?? (['light', 'dark'] as VerifyMode[]);
   const workspaceRoot = options.workspaceRoot ?? process.cwd();
@@ -128,6 +134,8 @@ export async function runVerify(options: RunVerifyOptions): Promise<RunVerifyOut
     }
   }
 
+  const checksMs = Date.now() - startedAt;
+
   // 2. visual comparison
   if (checks.has('visual') && visualItems.length) {
     const project = options.projects[0].name;
@@ -139,7 +147,10 @@ export async function runVerify(options: RunVerifyOptions): Promise<RunVerifyOut
       fs.mkdirSync(dir, { recursive: true });
       const script = exportScript(doc, visualItems, dir, mode, options.kitName, options.modeCollection);
       writeJson(path.join(options.outDir, `export-${mode}.json`), script);
-      await cli.run(script, { in: options.file });
+      const exportStarted = Date.now();
+      await cli.run(script, { in: options.file, label: `verify-export-${mode}` });
+      exportMs += Date.now() - exportStarted;
+      options.log?.(`verify: exported ${script.length} step(s) for ${mode} in ${Date.now() - exportStarted} ms`);
       for (const it of visualItems) {
         const item = `${it.key} (${mode})`;
         const got = path.join(dir, keyFile(it.key));
@@ -179,7 +190,10 @@ export async function runVerify(options: RunVerifyOptions): Promise<RunVerifyOut
   }
 
   const reports = writeReports(options.outDir, result);
-  return { result, exitCode: exitCode(result), reports };
+  const totalMs = Date.now() - startedAt;
+  const durations = { checksMs, exportMs, visualMs: Math.max(0, totalMs - checksMs - exportMs), totalMs };
+  options.log?.(`verify: ${result.findings.length} finding(s) in ${totalMs} ms (checks ${checksMs} ms, export ${exportMs} ms, comparison ${durations.visualMs} ms)`);
+  return { result, exitCode: exitCode(result), reports, durations };
 }
 
 function loadSurface(file: string): Record<VerifyMode, Rgb> {

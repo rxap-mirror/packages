@@ -79,6 +79,28 @@ describe('createFigcraftCli', () => {
     expect(() => cli.run([{ command: 'node.set' }], { label: 'bad' })).toThrow(/figcraft-cli run bad failed:\n[\s\S]*"ok":false[\s\S]*no such node/);
   });
 
+  it('kills a hanging figcraft-cli after the timeout and says which script it was', () => {
+    const bin = fakeBin(dir, 'sleep 30');
+    const cli = createFigcraftCli({ bin, scriptsDir: path.join(dir, 'scripts'), timeoutMs: 300 });
+    const started = Date.now();
+    expect(() => cli.run([{ command: 'x' }], { label: 'stuck' })).toThrow(/figcraft-cli run stuck timed out after 300 ms/);
+    expect(Date.now() - started).toBeLessThan(5000);
+  });
+
+  it('lets one run override the timeout', () => {
+    const bin = fakeBin(dir, 'sleep 30');
+    const cli = createFigcraftCli({ bin, scriptsDir: path.join(dir, 'scripts'), timeoutMs: 60000 });
+    expect(() => cli.run([{ command: 'x' }], { label: 'slow', timeoutMs: 200 })).toThrow(/timed out after 200 ms/);
+  });
+
+  it('reports the duration of every run', () => {
+    const bin = fakeBin(dir, `echo '{"command":"x","ok":true,"result":{},"step":0}'`);
+    const seen: { label: string; ms: number; steps: number }[] = [];
+    const cli = createFigcraftCli({ bin, scriptsDir: path.join(dir, 'scripts'), onRun: (r) => seen.push(r) });
+    cli.run([{ command: 'x' }], { label: 'timed' });
+    expect(seen).toEqual([{ label: 'timed', ms: expect.any(Number), steps: 1 }]);
+  });
+
   it('falls back to stderr when there is no failed step line', () => {
     const bin = fakeBin(dir, `echo boom >&2\nexit 2`);
     const cli = createFigcraftCli({ bin, scriptsDir: path.join(dir, 'scripts') });

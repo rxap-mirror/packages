@@ -47,6 +47,8 @@ export interface RunOptions {
   out?: string;
   /** names the script file and the error message */
   label?: string;
+  /** kill the process after this many ms (default: the timeout of the cli) */
+  timeoutMs?: number;
 }
 
 export interface FigcraftCli {
@@ -114,7 +116,13 @@ export interface FigcraftCliOptions {
   scriptsDir?: string;
   /** leave the script files in `scriptsDir` (to replay a failing page) */
   keepScripts?: boolean;
+  /** kill a figcraft-cli run that takes longer (default 10 minutes); a run that hangs would block the pipeline forever */
+  timeoutMs?: number;
+  /** called after every run with its duration, for progress and timing logs */
+  onRun?: (run: { label: string; ms: number; steps: number }) => void;
 }
+
+export const DEFAULT_CLI_TIMEOUT_MS = 10 * 60 * 1000;
 
 /** Whether `figcraft-cli` can be run (component specs skip without it). */
 export function hasFigcraftCli(bin = 'figcraft-cli'): boolean {
@@ -122,7 +130,13 @@ export function hasFigcraftCli(bin = 'figcraft-cli'): boolean {
 }
 
 /** The real thing: `figcraft-cli run <script.json> [--in X] [--out Y]`, one JSON line per step on stdout. */
-export function createFigcraftCli({ bin = 'figcraft-cli', scriptsDir, keepScripts = false }: FigcraftCliOptions = {}): FigcraftCli {
+export function createFigcraftCli({
+  bin = 'figcraft-cli',
+  scriptsDir,
+  keepScripts = false,
+  timeoutMs = DEFAULT_CLI_TIMEOUT_MS,
+  onRun,
+}: FigcraftCliOptions = {}): FigcraftCli {
   let counter = 0;
   return {
     run(script, opts = {}) {
@@ -134,11 +148,16 @@ export function createFigcraftCli({ bin = 'figcraft-cli', scriptsDir, keepScript
       const args = ['run', file];
       if (opts.in) args.push('--in', opts.in);
       if (opts.out) args.push('--out', opts.out);
+      const limit = opts.timeoutMs ?? timeoutMs;
+      const started = Date.now();
       let stdout: string;
       try {
-        stdout = execFileSync(bin, args, { encoding: 'utf8', maxBuffer: 1 << 30, stdio: ['ignore', 'pipe', 'pipe'] });
+        stdout = execFileSync(bin, args, { encoding: 'utf8', maxBuffer: 1 << 30, stdio: ['ignore', 'pipe', 'pipe'], timeout: limit, killSignal: 'SIGKILL' });
       } catch (e) {
-        const err = e as { stdout?: string | Buffer; stderr?: string | Buffer; message: string };
+        const err = e as { stdout?: string | Buffer; stderr?: string | Buffer; message: string; code?: string };
+        if (err.code === 'ETIMEDOUT') {
+          throw new Error(`figcraft-cli run ${label} timed out after ${limit} ms (killed); a design file with a corrupt tree makes figcraft-cli loop`);
+        }
         const failed = String(err.stdout ?? '')
           .split('\n')
           .filter((l) => l.includes('"ok":false'));
@@ -149,6 +168,7 @@ export function createFigcraftCli({ bin = 'figcraft-cli', scriptsDir, keepScript
           if (!scriptsDir) fs.rmSync(dir, { recursive: true, force: true });
         }
       }
+      onRun?.({ label, ms: Date.now() - started, steps: script.length });
       return parseStepResults(script, stdout);
     },
   };

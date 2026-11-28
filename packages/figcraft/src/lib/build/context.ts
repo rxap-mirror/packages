@@ -99,7 +99,11 @@ const fontconfig = (family: string): string | null => {
 export function resolveCli(options: BuildOptions): FigcraftCli {
   if (options.cli) return options.cli;
   const cacheRoot = path.resolve(options.workspaceRoot, options.config.cacheDir);
-  return createFigcraftCli({ scriptsDir: path.join(cacheRoot, 'scripts'), keepScripts: options.keepScripts });
+  return createFigcraftCli({
+    scriptsDir: path.join(cacheRoot, 'scripts'),
+    keepScripts: options.keepScripts,
+    onRun: ({ label, ms, steps }) => options.log?.(`build: ${label}: ${steps} step(s) in ${ms} ms`),
+  });
 }
 
 const gitIn = (cwd: string) => (args: string[]) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
