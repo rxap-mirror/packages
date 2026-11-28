@@ -28,3 +28,7 @@
   name: init
   options:
     prismProject: prism-host
+- package: "@rxap/plugin-figcraft"
+  name: init
+  options:
+    designDir: design

@@ -1,0 +1,17 @@
+{
+  "defaults": {
+    "maxDiff": 0.1,
+    "minPixels": 200,
+    "tile": 16,
+    "tileShare": 0.12,
+    "minTiles": 4,
+    "edge": 40
+  },
+  "classes": {
+    "UserProfileIconComponent": {
+      "maxDiff": 0.45,
+      "reason": "An unstyled native <button> (the styleguide has no Tailwind preflight): FigCraft draws Chrome's light button look, Chrome turns it dark in the dark scheme."
+    }
+  },
+  "accept": []
+}

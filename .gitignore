@@ -80,3 +80,5 @@ swagger/**/*.*
 ng-prism-cache
 # pnpm patches of dependencies (pnpm-workspace.yaml patchedDependencies)
 !/patches/*.patch
+
+tmp/figcraft-cache

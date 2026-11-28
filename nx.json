@@ -187,6 +187,47 @@
         "imageRegistry": "registry.gitlab.com",
         "imageName": "rxap/packages"
       }
+    },
+    "figcraft-capture": {
+      "cache": true,
+      "dependsOn": ["prism-build"],
+      "inputs": [
+        "default",
+        "^default",
+        "!{workspaceRoot}/**/*.figcraft",
+        "{projectRoot}/figcraft/**/*",
+        "{workspaceRoot}/design/*.figcraft"
+      ],
+      "outputs": ["{workspaceRoot}/tmp/figcraft-cache/{projectName}"]
+    },
+    "figcraft-build": {
+      "cache": true,
+      "dependsOn": ["^figcraft-build", "figcraft-capture"],
+      "inputs": [
+        "default",
+        "^default",
+        "!{workspaceRoot}/**/*.figcraft",
+        "{projectRoot}/figcraft/**/*",
+        "{workspaceRoot}/design/*.figcraft"
+      ],
+      "outputs": ["{options.output}"]
+    },
+    "figcraft-verify": {
+      "cache": false,
+      "dependsOn": ["figcraft-build"],
+      "inputs": [
+        "default",
+        "!{workspaceRoot}/**/*.figcraft",
+        "{projectRoot}/figcraft/**/*"
+      ]
+    },
+    "figcraft-changes": {
+      "cache": false,
+      "inputs": [
+        "default",
+        "!{workspaceRoot}/**/*.figcraft",
+        "{projectRoot}/figcraft/**/*"
+      ]
     }
   },
   "generators": {

@@ -4,12 +4,13 @@
   "sourceRoot": "packages/angular/form-system/src",
   "prefix": "rxap",
   "projectType": "library",
-  "tags": ["angular", "ngx", "packages", "scope:compose"],
+  "tags": ["angular", "ngx", "packages", "scope:compose", "figcraft"],
   "targets": {
     "build": {
       "executor": "@nx/angular:package",
       "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
       "defaultConfiguration": "production",
+      "dependsOn": ["^build", "build-generators"],
       "options": {
         "project": "packages/angular/form-system/ng-package.json",
         "tsConfig": "packages/angular/form-system/tsconfig.lib.json"
@@ -19,8 +20,7 @@
           "tsConfig": "packages/angular/form-system/tsconfig.lib.prod.json"
         },
         "development": {}
-      },
-      "dependsOn": ["^build", "build-generators"]
+      }
     },
     "build-generators": {
       "executor": "@rxap/plugin-angular:build-generators",
@@ -114,6 +114,31 @@
       "options": {
         "command": "ng-prism-strip dist/packages/angular/form-system",
         "cwd": "{workspaceRoot}"
+      }
+    },
+    "figcraft-capture": {
+      "executor": "@rxap/plugin-figcraft:capture",
+      "options": {
+        "config": "{projectRoot}/figcraft/figcraft.json"
+      }
+    },
+    "figcraft-build": {
+      "executor": "@rxap/plugin-figcraft:build",
+      "options": {
+        "config": "{projectRoot}/figcraft/figcraft.json",
+        "output": "packages/angular/rxap.figcraft"
+      }
+    },
+    "figcraft-verify": {
+      "executor": "@rxap/plugin-figcraft:verify",
+      "options": {
+        "config": "{projectRoot}/figcraft/figcraft.json"
+      }
+    },
+    "figcraft-changes": {
+      "executor": "@rxap/plugin-figcraft:changes",
+      "options": {
+        "config": "{projectRoot}/figcraft/figcraft.json"
       }
     }
   }

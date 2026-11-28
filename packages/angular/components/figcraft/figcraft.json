@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "mode": "library",
+  "adapter": "material",
+  "docName": "rxap",
+  "designFile": "packages/angular/rxap.figcraft",
+  "pageName": "@rxap/components",
+  "group": "- Angular",
+  "kit": "packages/angular/angular-components.figcraft",
+  "prismOutputPath": "dist/prism/angular-components"
+}
