@@ -1,0 +1,72 @@
+# Deviations and open points
+
+Where `@rxap/figcraft` and `@rxap/plugin-figcraft` differ from the specification (`plugin-figcraft-spec.md`, draft of 2026-11-27) and from the three old pipelines (angular/components `prism/scripts/figcraft`, rxap `tools/figcraft`, the viewer's `tools/figcraft`), and what is still open. Sources: the `// DEVIATION:` comments in `packages/figcraft/src`, the commit messages since `410e57d4f`, and the decisions of the project owner.
+
+## Decisions taken
+
+| decision | consequence |
+| --- | --- |
+| The packages are TypeScript with CommonJS output (`"type": "commonjs"`), not the `.mjs` scripts of the old tools | the old modules are ported as typed functions: options instead of globals and argv, errors returned as data, nothing calls `process.exit` |
+| `*.figcraft` files are stored in Git LFS (rule added to `.gitattributes`: `*.figcraft filter=lfs diff=lfs merge=lfs -text`; the `init` generator writes it) | the spec named the cache ignore but not the LFS rule |
+| Equality with the old, committed `rxap.figcraft` is a **plausibility check, not a requirement**: the old output may be flawed | differences found by comparing a regenerated file with the old one are analysed one by one; they are fixed in the new code only when the old behaviour was right |
+| The documentation is in English, the specification is German | |
+
+## Known differences to the old output
+
+Found by regenerating `packages/angular/rxap.figcraft` (30 libraries) and comparing:
+
+| difference | reason |
+| --- | --- |
+| 3 renders that draw nothing are marked `empty` in the capture cache, instead of phantom frames in the design | the old output has a frame for each; the new one records that nothing was drawn. Verify lists them under `empty` |
+| text widths are not rounded | the new output keeps the captured width; the old output has rounded widths. Accepted as a difference, not a defect |
+| 4 extra `router-outlet` frames in `ngx-material-authentication` | the new output has four `router-outlet` frames that the old output does not have. The reason is not analysed; plausible, not yet confirmed as wanted |
+| `library.publish` runs only when `figcraft.json#publish` is true | publishing is an explicit choice: the build calls `library.publish` only when `figcraft.json#publish` is true (the executor option `publish` overrides it). The CLI has no publish flag |
+| `src/lib` is not a section of its own | fixed after the comparison (the first version created a section named `lib`); the old layout has no section for `src/lib` and one per folder below it |
+| the capture names the package after `pageName` (the npm name), not after the Nx project | fixed after the comparison; the cache recorded the project name |
+| prototype stubs are not created by `sync-screens`; `verify` reports a button without a click | see the table below |
+| edge cases are marked by the `edgeCase` flag or a name that starts with `edge` | the old pipelines had no edge cases |
+
+## Deviations from the specification
+
+| spec point | what is implemented | reason |
+| --- | --- | --- |
+| 4: `sync-screens` also reconciles `prototype.json` with the clickable elements and creates stubs with `todo` | `sync-screens` only reconciles `screens.json` (new routes get a screen, vanished ones `removed`). Prototype stubs are not created; `verify` (check `prototype`) reports every reachable button, link, `mat-form-field`, `mat-select`, `mat-expansion-panel-header` or `summary` without a click as a finding | the verify finding serves as the to-do list; no further reason is recorded |
+| 4: `init` ... "probes `figcraft-cli`, Chromium and fonts; places the kit (calls `update-library`)" | `init` sets target defaults, LFS rule, cache ignore, `@rxap/figcraft` and `playwright` as devDependencies and records `designDir` / `kit`. It does not probe the tools and does not copy the kit; the kit is placed by `update-library` | not recorded; the prerequisites are listed in `GETSTARTED.md`. Treat as open |
+| 2: a JSON schema for every file of `figcraft/` | not shipped (`packages/figcraft/schemas` is empty). `figcraft.json` is validated in code (`parseConfig`), the other files are read with defaults | open, see below |
+| 3: `changes` exits 2 while changes are open | the CLI exits 2. The Nx executor returns `success: false`, which Nx reports as exit 1 | an Nx executor returns only success or failure |
+| 3: executor options `capture`: `prismOutputPath`, `config`, `only`, `viewports`, `hinting`, `cacheDir` | adds `concurrency` (parallel pages, default 4) | speed |
+| 3: `build` options | adds `keepDesignChanges`, `keepScripts`, `designDir` (the spec names the CLI flag `--keep-design-changes`) | design-changes guard, replay of a failing page, location of external library files |
+| 3: `verify` options | adds `kitName`; `report` is a folder, default `<cacheDir>/verify` | |
+| 3: inputs of the Nx cache are the styleguide build, the configuration and the kit | `namedInputs.default` excludes `{projectRoot}/**/*.figcraft`, and the figcraft targets exclude `{workspaceRoot}/**/*.figcraft` before adding the kit back; `figcraft-build` declares `{options.output}` as its output | a project's design file changes bytes on every build; inside the default input no figcraft task was ever a cache hit and dependents saw their libraries' files through `^default` |
+| 4: `init-library` options `project` / `projects`, `designFile`, `pageName`, `group`, `publish` | adds `docName` (shared design files), `kit`, `composition` (paths recorded in `figcraft.json`), `overwrite`, `skipFormat` | several libraries in one file must share the document name; the kit location is per workspace |
+| 5: "new components designed in FigCraft are hand components marked planned; coverage lists them as planned" | not implemented. A component drawn by a designer without code is a hand page or hand node, and coverage does not know it | open, see below |
+| 5: the marker hashes the generated properties | as specified (`fcGenerated`, plus `fcGeneratedProps` for the per-property report) | the snapshot is an addition: a change is shown with its old value |
+| 6/8: skills, adoption prompt, ng-prism `edgeCase` field, the angular/components fork | outside the packages | tracked elsewhere |
+
+## Deviations from the old tools (code comments)
+
+| where | deviation | reason |
+| --- | --- | --- |
+| `capture/capture.ts` | an attribute without a value (`data-prism-excluded`) is an exclusion with the reason `excluded` | the viewer copy stored an empty reason and crashed on the missing tree |
+| `verify/layout.ts` | the finding item is the whole path (`page / section / set`) | the viewer printed the page and the parent only |
+| `verify/layout.ts` | a variant that sticks out of its set is reported too | the viewer checked sections only |
+| `build/geometry.ts` | rows of a set are keyed by variant, viewport and label | the viewer copy's fix; the old rxap build keyed by variant only (library captures have neither viewport nor label, so the library layout is unchanged) |
+| `build/post-process.ts` (`arrangeLibraryPage`) | the `Library components` page is arranged (rows by name, 80 px apart) in every mode | the old library build imported no kit components; the viewer copy arranges. Composable sets need it too |
+| `build/edge.ts` | edge variants move to the Edge Cases page; a class with only edge variants is not moved | the old pipeline had no edge cases |
+| `build/modes/application-mode.ts` | a generated `Edge Cases` page replaces the page of the previous file; hand-drawn frames on it are not carried | a page is either generated or hand-drawn |
+| `build/modes/application-mode.ts`, `library-mode.ts` | the overview text is parametrized (document name, library folder, tool `@rxap/figcraft`, kit) instead of naming the app, `tools/figcraft` and a project document | the text must be valid outside the three repositories. `old-parity.spec.ts` treats this as the one expected difference |
+| `build/emit-layer.ts` | children of an auto layout that span the frame fill it only in kit mode and for composable variants | the kit script did this for every auto layout; the library and application pipelines never did |
+| `build/emit-compose.ts` | the import path of a class is `<package>/<first section>` | the kit script knew an `entryPoint`; the capture index has sections, whose first one is the entry point folder |
+| `build/composition.ts` | the `_doc` text of `composition.json` names this package | it named `scripts/figcraft/build-library.mjs` |
+
+## Open
+
+| point | state |
+| --- | --- |
+| Application mode vs the viewer | **not yet compared.** The mode is characterized against the viewer's `build.mjs` with a frozen fixture (`old-parity-app`), and the e2e scenario covers the generator and chain. A regeneration of the viewer's design file and a comparison with its committed file has not been done |
+| New verify findings | **not yet triaged.** The first verify run of the 30 libraries reports 24 edge hot spots (visual check) and 3 console errors in the `DefaultHeader` / `SettingsButton` showcases (references check). Each one is either a code or showcase fix, or an `accept` with category and reason (generator `record-finding`) |
+| JSON schemas for the files of `figcraft/` | not shipped |
+| `planned` components (design first) | not implemented |
+| The `4 extra router-outlet frames` in `ngx-material-authentication` | plausible; not confirmed against the intent |
+| Skills (`figcraft-design`), adoption of the viewer and the fork, ng-prism `edgeCase` field | outside these packages |
+| Old scripts | the root `package.json` still has the scripts `figcraft:capture|build|verify` that run `tools/figcraft/*.mjs`; they are removed after the adoption |
