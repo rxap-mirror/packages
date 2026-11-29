@@ -1,3 +1,13 @@
+## 12.0.1-dev.0 (2026-11-29)
+
+### 🩹 Fixes
+
+- **rxap:** update package group
+
+### ❤️ Thank You
+
+- RxAP Bot
+
 # 12.0.0 (2026-11-28)
 
 ### 🚀 Features
