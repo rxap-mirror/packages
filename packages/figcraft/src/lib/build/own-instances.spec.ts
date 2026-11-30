@@ -58,15 +58,15 @@ describe('textOverrides', () => {
 describe('alignTextOverrides', () => {
   const t = (c: string, name = 'span'): BuildLayer => ({ type: 'text', name, characters: c });
   it('pairs the texts of equal structure by position', () => {
-    expect(alignTextOverrides([frame('a', [t('x'), t('y')])], [frame('a', [t('x'), t('z')])])).toEqual({ overrides: [{ index: 1, characters: 'z' }], unpaired: 0 });
+    expect(alignTextOverrides([frame('a', [t('x'), t('y')])], [frame('a', [t('x'), t('z')])])).toEqual({ overrides: [{ index: 1, characters: 'z', from: 'y', nth: 0 }], unpaired: 0 });
   });
   it('still pairs the texts both have when the host shows one text less or more', () => {
     const variant = [frame('a', [t('title', 'h'), frame('b', [t('body', 'p')]), t('footer', 'f')])];
     const less = [frame('a', [t('Other title', 'h'), t('Other footer', 'f')])];
-    expect(alignTextOverrides(variant, less)).toEqual({ overrides: [{ index: 0, characters: 'Other title' }, { index: 2, characters: 'Other footer' }], unpaired: 0 });
+    expect(alignTextOverrides(variant, less)).toEqual({ overrides: [{ index: 0, characters: 'Other title', from: 'title', nth: 0 }, { index: 2, characters: 'Other footer', from: 'footer', nth: 0 }], unpaired: 0 });
     const more = [frame('a', [t('title', 'h'), t('extra', 'e'), t('body2', 'p')])];
     const r = alignTextOverrides([frame('a', [t('title', 'h'), t('body', 'p')])], more);
-    expect(r.overrides).toEqual([{ index: 1, characters: 'body2' }]);
+    expect(r.overrides).toEqual([{ index: 1, characters: 'body2', from: 'body', nth: 0 }]);
     expect(r.unpaired).toBe(1);
   });
 });

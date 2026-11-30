@@ -1,6 +1,6 @@
 // What runs on the finished pages: the colours of imported svgs are bound to tokens (their layers are only known after
 // the commands ran), and the kit components FigCraft copies into the file are laid out.
-import { Script, type FigcraftCli } from '../io/figcraft-cli';
+import { Script, type FigcraftCli, type ScriptStep } from '../io/figcraft-cli';
 import { readFigcraftDoc } from '../io/zip';
 import type { Rgba } from '../model/types';
 import { rawColor, useVar } from './emit-common';
@@ -101,5 +101,43 @@ export async function arrangeLibraryPage(cli: FigcraftCli, file: string, warn?: 
   }
 }
 
+/**
+ * The texts of own instances that differ from the variant's (decision 6). Found by the text the variant shows (the texts of a
+ * node are not the captured text layers: kit instances hold more), set in one batch that goes on when a text is not found.
+ */
+export const applyOwnTexts: PostProcessor = {
+  name: 'applyOwnTexts',
+  async run({ bc, file, cli, pages }: PostProcessContext): Promise<void> {
+    const jobs = pages.flatMap((p) => p.script.ownTexts.flatMap((j) => (p.ids.get(j.ref) !== undefined ? [{ ...j, id: p.ids.get(j.ref) as string | number }] : [])));
+    if (!jobs.length) return;
+    const find = new Script('own-texts-find');
+    const lookups = new Map<string, string>();
+    for (const j of jobs) {
+      const key = `${j.id}\u0000${j.from.toLowerCase()}`;
+      if (lookups.has(key)) continue;
+      const as = find.ref();
+      lookups.set(key, as);
+      find.add('node.find', { root: j.id, type: 'TEXT', text: j.from, limit: 1000 }, as);
+    }
+    const found = await cli.run(find.steps, { in: file, label: 'own-texts-find' });
+    const idsOf = new Map<string, (string | number)[]>();
+    for (const r of found) if (r.as) idsOf.set(r.as, ((r.result as { ids?: (string | number)[] } | undefined)?.ids ?? []));
+    const commands: ScriptStep[] = [];
+    let missing = 0;
+    for (const j of jobs) {
+      const id = idsOf.get(lookups.get(`${j.id}\u0000${j.from.toLowerCase()}`) as string)?.[j.nth];
+      if (id === undefined) {
+        missing++;
+        continue;
+      }
+      commands.push({ command: 'node.set', params: { ids: [id], props: { characters: j.to } } });
+    }
+    if (commands.length) await cli.run([{ command: 'command.batch', params: { onError: 'continue', commands } }], { in: file, out: file, label: 'own-texts' });
+    const state = (bc.report.ownInstances ??= { instances: 0, mismatches: [], layerCopies: [], textsUnpaired: [], derived: [] });
+    if (missing) state.textsUnpaired.push(`${missing} text override(s) found no text to change`);
+    bc.log(`[figcraft-build] ${commands.length} text override(s) of own instances${missing ? `, ${missing} not found` : ''}`);
+  },
+};
+
 /** The processors every build runs, in this order, before the ones of the options. */
-export const BUILTIN_POST_PROCESSORS: PostProcessor[] = [bindSvgColors];
+export const BUILTIN_POST_PROCESSORS: PostProcessor[] = [bindSvgColors, applyOwnTexts];

@@ -127,14 +127,18 @@ export function alignLayers(variant: BuildLayer[], host: BuildLayer[]): { pairs:
  * the variant (the order `node.find` returns them in); `unpaired` counts the texts of the host that have no counterpart (they
  * cannot be shown by an instance).
  */
-export function alignTextOverrides(variant: BuildLayer[], host: BuildLayer[]): { overrides: { index: number; characters: string }[]; unpaired: number } {
+export function alignTextOverrides(variant: BuildLayer[], host: BuildLayer[]): { overrides: { index: number; characters: string; from: string; nth: number }[]; unpaired: number } {
   const { pairs, hostTexts } = alignLayers(variant, host);
-  const overrides: { index: number; characters: string }[] = [];
+  const variantTexts = textsOf(variant);
+  const overrides: { index: number; characters: string; from: string; nth: number }[] = [];
   let paired = 0;
   for (const [v, h] of pairs) {
     if (v.text === undefined || h.text === undefined) continue;
     paired++;
-    if (String(v.layer['characters'] ?? '') !== String(h.layer['characters'] ?? '')) overrides.push({ index: v.text, characters: String(h.layer['characters'] ?? '') });
+    const from = String(v.layer['characters'] ?? '');
+    const to = String(h.layer['characters'] ?? '');
+    // `node.find` matches by substring and case-insensitively: the position among the texts of the variant that contain this one
+    if (from !== to) overrides.push({ index: v.text, characters: to, from, nth: variantTexts.slice(0, v.text).filter((t) => t.toLowerCase().includes(from.toLowerCase())).length });
   }
   return { overrides, unpaired: hostTexts - paired };
 }

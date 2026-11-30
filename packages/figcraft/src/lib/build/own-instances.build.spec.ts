@@ -57,7 +57,7 @@ describeIfZip('own components as instances (decision 6)', () => {
     const cli = new FakeFigcraftCli({});
     const options = { workspaceRoot: dir, config: parseConfig({ mode: 'library', docName: 'lib', designFile: 'out/lib.figcraft', kit: 'design/kit.figcraft', ...config }), projects: [project], cli, forge: { kind: 'none' } } as BuildOptions;
     const result = await buildProject(options);
-    return { result, steps: cli.runs[cli.runs.length - 2].script.length ? cli.runs.find((r) => r.opts.label === 'page-1')!.script : [] };
+    return { result, cliRuns: cli.runs, steps: cli.runs[cli.runs.length - 2].script.length ? cli.runs.find((r) => r.opts.label === 'page-1')!.script : [] };
   };
 
   // Outer's capture contains a host of Inner (with another text); the class name sorts Outer before Inner on purpose
@@ -67,7 +67,7 @@ describeIfZip('own components as instances (decision 6)', () => {
 
   it('draws the embedded component as an instance of its set (built first, size of the capture, differing text as override)', async () => {
     write(index(), { AOuter: outerCapture, BInner: innerCapture });
-    const { result, steps } = await run();
+    const { result, steps, cliRuns } = await run();
     const names = steps.filter((s) => s.command === 'node.set' && s.params?.['props'] && (s.params['props'] as { name?: string }).name?.startsWith('x-')).map((s) => (s.params!['props'] as { name: string }).name);
     expect(steps.filter((s) => s.command === 'component.combineVariants')).toHaveLength(2);
     const instance = steps.find((s) => s.command === 'instance.create');
@@ -77,7 +77,8 @@ describeIfZip('own components as instances (decision 6)', () => {
     const firstCombine = steps.findIndex((s) => s.command === 'component.combineVariants');
     expect(steps.findIndex((s) => s.command === 'instance.create')).toBeGreaterThan(firstCombine - 1);
     expect(steps.some((s) => s.command === 'node.set' && (s.params as { props?: { width?: number; name?: string } }).props?.name === 'x-inner')).toBe(true);
-    expect(steps.some((s) => s.command === 'node.set' && (s.params as { props?: { characters?: string } }).props?.characters === 'Changed')).toBe(true);
+    // the text is changed after the pages, by the text the variant shows
+    expect(cliRuns.some((r) => r.opts.label === 'own-texts-find' && JSON.stringify(r.script).includes('"text":"Original"'))).toBe(true);
     expect(names.length).toBeGreaterThan(0);
     expect(result.report.ownInstances).toMatchObject({ instances: 1, mismatches: [], layerCopies: [] });
   });

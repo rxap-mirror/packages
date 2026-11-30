@@ -3,7 +3,8 @@ import type { StepRef } from '../io/figcraft-cli';
 import type { BuildScript } from './script';
 import { alignTextOverrides, bestVariant, layerKids, MISMATCH_BELOW } from './own-instances';
 import { fits } from './own-derived';
-import { ownSetsOf, ownVariants } from './own-registry';
+import { expandOwn, variantsOfSet } from './own-expand';
+import { ownSetsOf } from './own-registry';
 import type { BuildContext, BuildLayer, LayerCtx } from './types';
 
 const state = (bc: BuildContext): NonNullable<BuildContext['report']['ownInstances']> =>
@@ -31,7 +32,7 @@ export function emitOwnInstance(bc: BuildContext, s: BuildScript, layer: BuildLa
   const own = ownSetsOf(bc).get(String(selector));
   if (!own || own.entry.className === ctx.owner) return undefined;
   const report = state(bc);
-  const available = ownVariants(bc, own).filter((v) => targetOf(bc, s, v.className, v.key) !== undefined);
+  const available = variantsOfSet(bc, own).filter((v) => targetOf(bc, s, v.className, v.key) !== undefined);
   if (!available.length) {
     report.layerCopies.push(`${ctx.owner}: ${selector} (${own.entry.className} is not built yet)`);
     return undefined;
@@ -47,12 +48,9 @@ export function emitOwnInstance(bc: BuildContext, s: BuildScript, layer: BuildLa
   s.add('instance.create', { component: targetOf(bc, s, variant.className, variant.key), parent, x: layer.x, y: layer.y }, ref);
   // the size of the capture: FigCraft does not lay an instance out again after a later resize
   s.add('node.set', { ids: [{ $ref: ref }], props: { name: layer.name, width: layer.width, height: layer.height } });
-  const { overrides, unpaired } = alignTextOverrides(variant.tree, layerKids(layer));
+  const { overrides, unpaired } = alignTextOverrides(expandOwn(bc, variant.tree), layerKids(layer));
   if (unpaired) report.textsUnpaired.push(`${ctx.owner}: ${selector} (${unpaired} text(s) without a counterpart)`);
-  if (overrides.length) {
-    const found = s.ref();
-    s.add('node.find', { root: { $ref: ref }, type: 'TEXT', limit: 5000 }, found);
-    for (const o of overrides) s.add('node.set', { ids: [{ $ref: found, field: `ids/${o.index}` }], props: { characters: o.characters } });
-  }
+  // by the text they show, not by position: the texts inside kit instances are in the node, not among the captured layers
+  for (const o of overrides) if (o.from) s.ownTexts.push({ ref, from: o.from, to: o.characters, nth: o.nth });
   return { $ref: ref };
 }

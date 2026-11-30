@@ -118,6 +118,7 @@ export * from './lib/build/forge';
 export * from './lib/build/geometry';
 export * from './lib/build/naming';
 export * from './lib/build/own-derived';
+export * from './lib/build/own-expand';
 export * from './lib/build/own-instances';
 export * from './lib/build/own-registry';
 export * from './lib/build/post-process';
