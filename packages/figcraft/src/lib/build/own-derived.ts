@@ -5,7 +5,7 @@
 import { createHash } from 'node:crypto';
 import type { CacheEntry, CaptureFile, CaptureRecord } from '../capture/cache-types';
 import { ok } from './geometry';
-import { alignTextOverrides, bestVariant, layerKids, MISMATCH_BELOW, positionsClose, shapeOf, type OwnVariant } from './own-instances';
+import { alignTextOverrides, bestVariant, layerKids, MISMATCH_BELOW, positionsClose, type OwnVariant } from './own-instances';
 import { ownSetsOf, ownVariants, type OwnSet } from './own-registry';
 import type { BuildContext, BuildLayer, BuildProject } from './types';
 
@@ -25,17 +25,17 @@ export function fits(host: BuildLayer, variants: OwnVariant[]): boolean {
 
 const hash8 = (text: string): string => createHash('sha256').update(text).digest('hex').slice(0, 8);
 
-/** x and width of the texts that have siblings (a row of runs): another run layout is another state, so another key. */
-function runs(host: BuildLayer): string {
+/** Type, name, place and size of every layer below a host: another layout is another state, so another key. */
+function layout(host: BuildLayer): string {
   const out: string[] = [];
   const walk = (layers: BuildLayer[]) => {
     for (const l of layers) {
-      if (l.type === 'text' && layers.length > 1) out.push(`${Math.round(l.x as number)}:${Math.round(l.width as number)}`);
+      out.push(`${l.type}:${l.name ?? ''}@${Math.round(l.x as number)},${Math.round(l.y as number)},${Math.round(l.width as number)},${Math.round(l.height as number)}`);
       walk(layerKids(l));
     }
   };
   walk(layerKids(host));
-  return out.join(',');
+  return out.join('|');
 }
 
 interface Derived {
@@ -84,8 +84,7 @@ export function deriveVariants(bc: BuildContext): Derived[] {
               if (hit) hit.uses++;
               continue;
             }
-            const shape = shapeOf(layerKids(l)).join('|');
-            const key = `derived-${hash8(`${target.selector}|${shape}|${Math.round(l.width as number)}x${Math.round(l.height as number)}|${runs(l)}`)}`;
+            const key = `derived-${hash8(`${target.selector}|${Math.round(l.width as number)}x${Math.round(l.height as number)}|${layout(l)}`)}`;
             found.set(`${target.entry.className}/${key}`, { key, target, host: l, origin, data, uses: 1 });
             // the layers of the derived variant draw what is inside the host: hosts of other components in there need theirs
             visit(layerKids(l));
