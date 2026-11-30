@@ -13,5 +13,11 @@
       "reason": "An unstyled link: its colour is the browser's link colour (a CSS system colour without a Material token), which Chrome changes in the dark scheme."
     }
   },
-  "accept": []
+  "accept": [
+    {
+      "key": "^angular-directives/(AvatarBackgroundImageDirective|PreventDefaultDirective)/0 ",
+      "category": "rendering",
+      "why": "text edges and underline colour differ by a pixel between Chrome and FigCraft (glyph positioning); accepted"
+    }
+  ]
 }

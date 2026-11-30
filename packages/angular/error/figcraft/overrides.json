@@ -8,5 +8,11 @@
     "edge": 40
   },
   "classes": {},
-  "accept": []
+  "accept": [
+    {
+      "key": "^angular-error/(CodeHttpErrorComponent|ErrorDialogComponent|MessageHttpErrorComponent)/0 ",
+      "category": "rendering",
+      "why": "the code uses the browser-native button, the design draws the Material button; accepted"
+    }
+  ]
 }

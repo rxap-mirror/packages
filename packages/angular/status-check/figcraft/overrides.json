@@ -8,5 +8,11 @@
     "edge": 40
   },
   "classes": {},
-  "accept": []
+  "accept": [
+    {
+      "key": "^angular-status-check/StatusCheckComponent/0 ",
+      "category": "rendering",
+      "why": "text edges and underline colour differ by a pixel between Chrome and FigCraft (glyph positioning); accepted"
+    }
+  ]
 }

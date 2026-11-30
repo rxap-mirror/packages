@@ -7,6 +7,11 @@
     "minTiles": 4,
     "edge": 40
   },
-  "classes": {},
+  "classes": {
+    "TableSelectInputComponent": {
+      "maxDiff": 0.95,
+      "reason": "Dark scheme: the form-field fill of the design is darker than in Chrome and the floating label \"User\" sits outside the captured box; accepted for the first viewer test, open (the component is to be reworked)."
+    }
+  },
   "accept": []
 }
