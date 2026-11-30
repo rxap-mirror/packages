@@ -56,6 +56,8 @@ export interface ScreensCatalog {
   storage: Record<string, string>;
   screens: ScreenEntry[];
   overlays: OverlayEntry[];
+  /** route prefixes the same route tree is mounted under a second time (`/i/:token`): `sync-screens` adds no screen for them */
+  aliasPrefixes?: string[];
 }
 
 export const emptyScreens = (): ScreensCatalog => ({
@@ -151,8 +153,10 @@ export function syncScreens(catalog: ScreensCatalog, routes: DiscoveredRoute[], 
       result.restored.push(s.route);
     }
   }
+  const aliased = (route: string) => (catalog.aliasPrefixes ?? []).some((p) => route === p || route.startsWith(`${p}/`));
   for (const r of routes) {
-    if (catalog.screens.some((s) => s.route === r.route)) continue;
+    // a state (`<route> (<label>)`) is a screen of its route as well
+    if (catalog.screens.some((s) => baseRoute(s.route) === r.route) || aliased(r.route)) continue;
     catalog.screens.push({ route: r.route, chain: [{ class: rootClass }, ...r.classes.map((c) => ({ class: c }))] });
     result.added.push(r.route);
   }

@@ -16,13 +16,20 @@ export interface SyncGeneratorResult {
 }
 
 /** `loadComponent: () => import('./x')` without `.then`: the class is the default export of that file. */
-function resolveLazy(tree: Tree, routesFile: string, route: RouteInfo): string[] {
-  if (!route.lazyDefault) return route.classes;
-  const base = joinPathFragments(dirname(routesFile), route.lazyDefault);
+function classOfFile(tree: Tree, routesFile: string, importPath: string): string | undefined {
+  const base = joinPathFragments(dirname(routesFile), importPath);
   const file = [`${base}.ts`, joinPathFragments(base, 'index.ts')].find((f) => tree.exists(f));
   const text = file ? (tree.read(file, 'utf-8') as string) : '';
-  const cls = /export\s+default\s+class\s+(\w+)/.exec(text)?.[1] ?? /export\s+class\s+(\w+Component)\b/.exec(text)?.[1];
-  return cls ? [...route.classes, cls] : route.classes;
+  return /export\s+default\s+class\s+(\w+)/.exec(text)?.[1] ?? /export\s+class\s+(\w+Component)\b/.exec(text)?.[1];
+}
+
+/** The component classes of every level of the route, lazily loaded ones included. */
+function resolveLazy(tree: Tree, routesFile: string, route: RouteInfo): string[] {
+  if (!route.chain) return route.classes;
+  return route.chain.flatMap((e) => {
+    const cls = e.class ?? (e.file ? classOfFile(tree, routesFile, e.file) : undefined);
+    return cls ? [cls] : [];
+  });
 }
 
 /**
@@ -61,4 +68,14 @@ export async function syncScreensGenerator(tree: Tree, options: SyncScreensGener
   return undefined;
 }
 
-export default syncScreensGenerator;
+/**
+ * The entry Nx calls. `nx sync` calls it with the tree only and reads `{ outOfSyncMessage }` from an object; `nx g` calls it
+ * with options and runs what comes back when that is a function.
+ */
+export default async function (tree: Tree, options?: SyncScreensGeneratorSchema) {
+  const result = await syncScreensGenerator(tree, options);
+  if (options === undefined) return result;
+  return () => {
+    if (result?.outOfSyncMessage) console.log(result.outOfSyncMessage);
+  };
+}

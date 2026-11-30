@@ -162,6 +162,21 @@ describe('syncScreens', () => {
     { route: '/a', classes: ['AComponent'] },
   ];
 
+  it('does not add a route that a state of the screen (`<route> (<label>)`) already covers', () => {
+    const c = emptyScreens();
+    c.screens.push({ route: '/a (PDF)', chain: [{ class: 'AppComponent' }, { class: 'AComponent' }] });
+    const result = syncScreens(c, found, 'AppComponent');
+    expect(result.added).toEqual(['/']);
+    expect(result.removed).toEqual([]);
+  });
+
+  it('skips the routes below an alias prefix (the same route tree mounted a second time)', () => {
+    const c = emptyScreens();
+    c.aliasPrefixes = ['/i/:token'];
+    const result = syncScreens(c, [...found, { route: '/i/:token/a', classes: ['AComponent'] }, { route: '/i/:token', classes: [] }], 'AppComponent');
+    expect(result.added).toEqual(['/', '/a']);
+  });
+
   it('adds a screen per new route with the root class in front', () => {
     const c = emptyScreens();
     const result = syncScreens(c, found, 'AppComponent');

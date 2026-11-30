@@ -258,3 +258,14 @@ describe('deleted and added layers', () => {
     expect(() => detectChanges(d)).toThrow(/corrupt/);
   });
 });
+
+describe('formatChanges of a layer inside an instance', () => {
+  it('shows the new text instead of the whole snapshot', () => {
+    const text = formatChanges([{ nodeId: 'l', name: 'label', page: 'Views', property: '*', newValue: { type: 'text', characters: 'Abort', width: 40 } }]);
+    expect(text).toBe('- Views / label: edited, now characters "Abort"');
+  });
+  it('names the properties when there is no text', () => {
+    const text = formatChanges([{ nodeId: 'l', name: 'icon', page: 'Views', property: '*', newValue: { type: 'frame', visible: false } }]);
+    expect(text).toBe('- Views / icon: edited, now type, visible');
+  });
+});

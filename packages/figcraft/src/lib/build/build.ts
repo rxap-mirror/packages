@@ -83,10 +83,8 @@ export async function buildProject(options: BuildOptions): Promise<BuildResult> 
       bc.warn(`[figcraft-build] WARNING ${message}`);
     }
   }
-  await arrangeLibraryPage(cli, tmp, (m) => {
-    warnings.push(m);
-    bc.warn(`[figcraft-build] WARNING ${m}`);
-  });
+  // tidying only: newer FigCraft versions refuse to move library copies, which is not a problem of the build
+  await arrangeLibraryPage(cli, tmp, (m) => bc.log(`[figcraft-build] ${m}`));
   const published = config.publish ? await publish(bc, cli, tmp) : 'no';
   fs.renameSync(tmp, out);
   await mode.finish?.(bc, out);

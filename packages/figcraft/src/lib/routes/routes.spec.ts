@@ -12,7 +12,7 @@ describe('parseRoutes', () => {
     expect(routes).toEqual([
       { route: '/', classes: ['SplashComponent'] },
       { route: '/upload', classes: ['UploadComponent'] },
-      { route: '/about', classes: [], lazyDefault: './about/about.component' },
+      { route: '/about', classes: [], lazyDefault: './about/about.component', chain: [{ file: './about/about.component' }] },
     ]);
   });
 
@@ -93,5 +93,21 @@ describe('parseRoutes', () => {
       const b: Routes = [{ path: 'b', children: a }];
       export const routes: Routes = [{ path: 'r', component: R, children: a }];`);
     expect(routes.length).toBeLessThan(10);
+  });
+
+  it('keeps the route components of a chain that load lazily with a default export (`chain`: the class, or the file to read it from)', () => {
+    const routes = parseRoutes(`
+      const tree: Route[] = [
+        { path: ':language', loadComponent: () => import('./layout/layout.component'), children: [
+          { path: ':about', loadComponent: () => import('./doc/information-unit-view.component').then((m) => m.InformationUnitViewComponent), children: [
+            { path: 'pdf', loadComponent: () => import('./doc/pdf.component') },
+          ] },
+        ] },
+      ];
+      export const routes: Routes = [{ path: 'iirds', children: tree }];`);
+    expect(routes).toHaveLength(1);
+    expect(routes[0].route).toBe('/iirds/:language/:about/pdf');
+    expect(routes[0].chain).toEqual([{ file: './layout/layout.component' }, { class: 'InformationUnitViewComponent' }, { file: './doc/pdf.component' }]);
+    expect(routes[0].classes).toEqual(['InformationUnitViewComponent']);
   });
 });

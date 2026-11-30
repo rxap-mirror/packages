@@ -8,6 +8,17 @@ export interface RouteInfo {
   classes: string[];
   /** a `loadComponent: () => import('./x')` without `.then`; the class is the default export of that file */
   lazyDefault?: string;
+  /**
+   * Only when a component of the chain loads lazily without `.then` (its class is the default export of the file): every
+   * level, the class where the route names it, the file where it must be read from.
+   */
+  chain?: ChainEntry[];
+}
+
+export interface ChainEntry {
+  class?: string;
+  /** the file of a lazy default export, as written in the `import()` */
+  file?: string;
 }
 
 const load = (): typeof TS => {
@@ -60,7 +71,7 @@ export function parseRoutes(source: string): RouteInfo[] {
     !e ? undefined : ts.isArrayLiteralExpression(e) ? e : ts.isIdentifier(e) ? named.get(e.text) : undefined;
   const walking = new Set<TS.ArrayLiteralExpression>();
 
-  const walk = (routes: TS.ArrayLiteralExpression, base: string[], chain: string[]) => {
+  const walk = (routes: TS.ArrayLiteralExpression, base: string[], chain: ChainEntry[]) => {
     // routes that name each other would loop
     if (walking.has(routes)) return;
     walking.add(routes);
@@ -80,11 +91,14 @@ export function parseRoutes(source: string): RouteInfo[] {
       const loadExpr = prop(el, 'loadComponent');
       const classes = [...chain];
       let lazyDefault: string | undefined;
-      if (compExpr && ts.isIdentifier(compExpr)) classes.push(compExpr.text);
+      if (compExpr && ts.isIdentifier(compExpr)) classes.push({ class: compExpr.text });
       else if (loadExpr) {
         const { cls, file } = lazy(loadExpr);
-        if (cls) classes.push(cls);
-        else if (file) lazyDefault = file;
+        if (cls) classes.push({ class: cls });
+        else if (file) {
+          lazyDefault = file;
+          classes.push({ file });
+        }
       }
 
       const children = arrayOf(prop(el, 'children'));
@@ -100,10 +114,11 @@ export function parseRoutes(source: string): RouteInfo[] {
     walking.delete(routes);
   };
 
-  const leaf = (segments: string[], classes: string[], lazyDefault?: string): RouteInfo => ({
+  const leaf = (segments: string[], chain: ChainEntry[], lazyDefault?: string): RouteInfo => ({
     route: '/' + segments.join('/'),
-    classes,
+    classes: chain.flatMap((e) => (e.class ? [e.class] : [])),
     ...(lazyDefault && { lazyDefault }),
+    ...(chain.some((e) => e.file) && { chain }),
   });
 
   const found = new Set<TS.ArrayLiteralExpression>();

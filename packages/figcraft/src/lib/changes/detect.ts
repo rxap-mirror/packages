@@ -149,12 +149,19 @@ const show = (v: unknown): string => {
 };
 
 /** One line per change: `- <page> / <layer> (<prism key>): <property> <old> -> <new>`; `deleted` and `added` have no values. */
+/** `*` on a layer inside an instance holds all its generated properties: show the text, else which ones. */
+const describeStar = (v: unknown): string => {
+  if (!v || typeof v !== 'object') return show(v);
+  const o = v as Record<string, unknown>;
+  return typeof o['characters'] === 'string' ? `characters ${JSON.stringify(o['characters'])}` : Object.keys(o).join(', ');
+};
+
 export function formatChanges(changes: DesignChange[]): string {
   if (!changes.length) return 'No design changes.';
   return changes
     .map(
       (c) =>
-        `- ${c.page ? `${c.page} / ` : ''}${c.name}${c.prismKey ? ` (${c.prismKey})` : ''}: ${isStructural(c) ? c.property : `${c.property} ${show(c.oldValue)} -> ${show(c.newValue)}`}${c.source ? ` [${c.source}]` : ''}`,
+        `- ${c.page ? `${c.page} / ` : ''}${c.name}${c.prismKey ? ` (${c.prismKey})` : ''}: ${isStructural(c) ? c.property : c.property === '*' && c.oldValue === undefined && c.newValue && typeof c.newValue === 'object' ? `edited, now ${describeStar(c.newValue)}` : `${c.property} ${show(c.oldValue)} -> ${show(c.newValue)}`}${c.source ? ` [${c.source}]` : ''}`,
     )
     .join('\n');
 }

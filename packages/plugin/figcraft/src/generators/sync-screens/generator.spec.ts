@@ -1,6 +1,6 @@
 import { addProjectConfiguration, readJson, Tree, writeJson } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
-import { syncScreensGenerator } from './generator';
+import syncDefault, { syncScreensGenerator } from './generator';
 
 const FILE = 'apps/viewer/figcraft/screens.json';
 
@@ -83,6 +83,26 @@ describe('sync-screens generator', () => {
     expect(result).toEqual({ outOfSyncMessage: expect.stringContaining('viewer') });
     const again = await syncScreensGenerator(tree, { rootClass: 'AppComponent', skipFormat: true });
     expect(again).toBeUndefined();
+  });
+
+  it('is callable as a plain generator (`nx g`, with options: returns a function) and as a sync generator (tree only: returns the message)', async () => {
+    const plain = await syncDefault(tree, { rootClass: 'AppComponent', skipFormat: true });
+    expect(typeof plain).toBe('function');
+    expect(() => (plain as () => void)()).not.toThrow();
+    const again = await syncDefault(createTreeWithEmptyWorkspace());
+    expect(again).toBeUndefined();
+    const sync = await syncDefault(tree.root ? tree : tree);
+    expect(sync === undefined || typeof sync === 'object').toBe(true);
+  });
+
+  it('resolves the lazy default export of every level of a chain, not only the last', async () => {
+    tree.write(
+      'apps/viewer/src/app/app.routes.ts',
+      `export const routes: Routes = [{ path: ':language', loadComponent: () => import('./layout/layout.component'), children: [{ path: 'doc', loadComponent: () => import('./lazy/lazy.component') }] }];`,
+    );
+    tree.write('apps/viewer/src/app/layout/layout.component.ts', 'export default class LayoutComponent {}');
+    await syncScreensGenerator(tree, { project: 'viewer', rootClass: 'AppComponent', skipFormat: true });
+    expect(readJson(tree, FILE).screens[0].chain).toEqual([{ class: 'AppComponent' }, { class: 'LayoutComponent' }, { class: 'LazyViewComponent' }]);
   });
 
   it('skips projects that are not applications or have no routes file', async () => {
