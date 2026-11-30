@@ -1,7 +1,7 @@
 // An embedded component of the app itself as an instance of its set (decision 6), never as copied layers.
 import type { StepRef } from '../io/figcraft-cli';
 import type { BuildScript } from './script';
-import { bestVariant, MISMATCH_BELOW, textOverrides, textsOf } from './own-instances';
+import { alignTextOverrides, bestVariant, MISMATCH_BELOW } from './own-instances';
 import { ownSetsOf, ownVariants } from './own-registry';
 import type { BuildContext, BuildLayer, LayerCtx } from './types';
 
@@ -44,9 +44,9 @@ export function emitOwnInstance(bc: BuildContext, s: BuildScript, layer: BuildLa
   s.add('instance.create', { component: targetOf(bc, s, variant.className, variant.key), parent, x: layer.x, y: layer.y }, ref);
   // the size of the capture: FigCraft does not lay an instance out again after a later resize
   s.add('node.set', { ids: [{ $ref: ref }], props: { name: layer.name, width: layer.width, height: layer.height } });
-  const overrides = textOverrides(textsOf(variant.tree), textsOf(layer.children));
-  if (overrides === undefined) report.textsUnpaired.push(`${ctx.owner}: ${selector}`);
-  else if (overrides.length) {
+  const { overrides, unpaired } = alignTextOverrides(variant.tree, layer.children ?? []);
+  if (unpaired) report.textsUnpaired.push(`${ctx.owner}: ${selector} (${unpaired} text(s) without a counterpart)`);
+  if (overrides.length) {
     const found = s.ref();
     s.add('node.find', { root: { $ref: ref }, type: 'TEXT', limit: 5000 }, found);
     for (const o of overrides) s.add('node.set', { ids: [{ $ref: found, field: `ids/${o.index}` }], props: { characters: o.characters } });

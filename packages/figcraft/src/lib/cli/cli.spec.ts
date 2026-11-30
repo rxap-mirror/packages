@@ -79,6 +79,14 @@ describe('figcraft cli', () => {
     expect(call.linkedLibraries.map((l: any) => l.name)).toEqual(['kit']);
   });
 
+  it('verify hands the components of the project sources to the coverage and visual checks (without them nothing is compared)', async () => {
+    fs.mkdirSync(path.join(root, 'src/lib'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'src/lib/btn.component.ts'), "@Component({ selector: 'x-btn', template: '' })\nexport class BtnComponent {}\n");
+    await run('verify');
+    const project = deps.verify.mock.calls[0][0].projects[0] as { classes: { className: string }[] };
+    expect(project.classes.map((c) => c.className)).toEqual(['BtnComponent']);
+  });
+
   it('verify returns 2 on findings and names the report', async () => {
     deps.verify.mockResolvedValue({ exitCode: 2, reports: { md: '/r/report.md' }, result: { findings: [1] } } as never);
     expect(await run('verify', '--checks', 'layout,coverage', '--modes', 'light')).toBe(2);

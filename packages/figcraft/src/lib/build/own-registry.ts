@@ -43,14 +43,28 @@ export function ownSetsOf(bc: BuildContext): Map<string, OwnSet> {
   return sets;
 }
 
-/** The layers of the host of an own component inside a capture: its children (the root host itself is not part of the set). */
-const insideRoot = (tree: BuildLayer[], selector: string): BuildLayer[] => tree.find((l) => l['host'] === selector)?.children ?? tree;
+/** The first layer of `selector`'s own host, at any depth (a showcase may draw its component inside a demo page). */
+function firstHost(layers: BuildLayer[], selector: string): BuildLayer | undefined {
+  for (const l of layers) {
+    if (l['host'] === selector) return l;
+    const inner = firstHost(l.children ?? [], selector);
+    if (inner) return inner;
+  }
+  return undefined;
+}
 
-/** Every host layer (selector) below `layers`; a host's own subtree is not entered (what it draws belongs to its set). */
-export function hostsIn(layers: BuildLayer[] | undefined, out = new Set<string>()): Set<string> {
+/** The layers of the host of an own component inside a capture: its children (the root host itself is not part of the set). */
+const insideRoot = (tree: BuildLayer[], selector: string): BuildLayer[] => firstHost(tree, selector)?.children ?? tree;
+
+/**
+ * Every host layer (selector) below `layers`; a host's own subtree is not entered (what it draws belongs to its set), except
+ * the hosts of `self`: a showcase draws its component (several times) inside a demo page, and what sits inside those hosts
+ * is part of this component's own capture.
+ */
+export function hostsIn(layers: BuildLayer[] | undefined, out = new Set<string>(), self?: string): Set<string> {
   for (const l of layers ?? []) {
-    if (l['host']) out.add(String(l['host']));
-    else hostsIn(l.children, out);
+    if (l['host'] && l['host'] !== self) out.add(String(l['host']));
+    else hostsIn(l.children, out, self);
   }
   return out;
 }
@@ -68,7 +82,7 @@ export function dependenciesOf(bc: BuildContext, project: BuildProject, entry: C
   const self = elementSelector(entry);
   for (const cap of entry.captures.filter(ok)) {
     const tree = bc.readCapture(project, entry, cap).tree.children as BuildLayer[];
-    for (const host of hostsIn(self ? insideRoot(tree, self) : tree)) {
+    for (const host of hostsIn(tree, new Set<string>(), self)) {
       const target = own.get(host);
       if (target && target.entry.className !== entry.className) found.add(target.entry.className);
     }

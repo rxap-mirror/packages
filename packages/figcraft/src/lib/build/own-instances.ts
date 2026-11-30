@@ -72,3 +72,48 @@ export function textOverrides(variantTexts: string[], hostTexts: string[]): { in
   if (variantTexts.length !== hostTexts.length) return undefined;
   return hostTexts.flatMap((characters, index) => (characters === variantTexts[index] ? [] : [{ index, characters }]));
 }
+
+interface Flat {
+  token: string;
+  /** index among the texts, for a text layer */
+  text?: number;
+  characters?: string;
+}
+
+function flatten(layers: BuildLayer[] | undefined, out: Flat[] = [], counter = { n: 0 }): Flat[] {
+  for (const l of layers ?? []) {
+    if (l.type === 'text') out.push({ token: `${l.type}:${l.name ?? ''}`, text: counter.n++, characters: String(l['characters'] ?? '') });
+    else out.push({ token: `${l.type}:${l.name ?? ''}` });
+    flatten(l.children, out, counter);
+  }
+  return out;
+}
+
+/**
+ * The texts of the host that differ from the variant's, paired by aligning the two layer lists (the longest common
+ * subsequence of type and name), so a host that shows one text less or more than the variant still gets the overrides of
+ * the texts both have. `index` is the position among the texts of the variant (the order `node.find` returns them in);
+ * `unpaired` counts the texts of the host that have no counterpart (they cannot be shown by an instance).
+ */
+export function alignTextOverrides(variant: BuildLayer[], host: BuildLayer[]): { overrides: { index: number; characters: string }[]; unpaired: number } {
+  const a = flatten(variant);
+  const b = flatten(host);
+  const n = a.length;
+  const m = b.length;
+  const table: number[][] = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) table[i][j] = a[i].token === b[j].token ? table[i + 1][j + 1] + 1 : Math.max(table[i + 1][j], table[i][j + 1]);
+  const overrides: { index: number; characters: string }[] = [];
+  let paired = 0;
+  for (let i = 0, j = 0; i < n && j < m; ) {
+    if (a[i].token === b[j].token) {
+      if (a[i].text !== undefined && b[j].text !== undefined) {
+        paired++;
+        if (a[i].characters !== b[j].characters) overrides.push({ index: a[i].text as number, characters: b[j].characters as string });
+      }
+      i++;
+      j++;
+    } else if (table[i + 1][j] >= table[i][j + 1]) i++;
+    else j++;
+  }
+  return { overrides, unpaired: b.filter((x) => x.text !== undefined).length - paired };
+}

@@ -4,6 +4,7 @@ import { parseArgs } from 'node:util';
 import * as path from 'node:path';
 import { loadProject } from '../config/load-project';
 import type { FigcraftConfig } from '../config/config';
+import { selectorClasses } from '../capture/selector-classes';
 import { mergeCompositions } from '../capture/merge-composition';
 
 export interface CliDeps {
@@ -136,7 +137,7 @@ export async function runCli(argv: string[], deps: CliDeps): Promise<number> {
           file: path.resolve(workspaceRoot, config.designFile),
           outDir: path.join(cacheDir, 'verify'),
           cacheDir,
-          projects: [{ name, packageName: config.pageName ?? name, classes: [] }],
+          projects: [{ name, packageName: config.pageName ?? name, classes: selectorClasses(workspaceRoot, { root: projectRoot }) }],
           overrides: project.overrides ?? { defaults: {}, classes: {}, accept: [] },
           thresholds: config.thresholds,
           kitName: config.libraries[0]?.name ?? 'angular-components',
