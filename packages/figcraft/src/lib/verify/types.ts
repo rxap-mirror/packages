@@ -1,6 +1,6 @@
 // The result types of `figcraft verify`. Everything the checks produce is data: nothing here exits the process.
 
-export const VERIFY_CHECKS = ['coverage', 'visual', 'layout', 'prototype', 'tiers', 'references'] as const;
+export const VERIFY_CHECKS = ['coverage', 'visual', 'layout', 'prototype', 'tiers', 'references', 'instances'] as const;
 export type VerifyCheck = (typeof VERIFY_CHECKS)[number];
 
 export type VerifyMode = 'light' | 'dark';

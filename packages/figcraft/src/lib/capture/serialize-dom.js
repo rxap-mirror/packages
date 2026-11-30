@@ -1560,12 +1560,20 @@
     return null;
   }
 
+  // `window.__fcOwn`: the element selectors of the project's own components (the capture sets it); without it every
+  // `ED-*` element counts (the viewer's prefix).
+  function isOwnHost(el) {
+    const own = window.__fcOwn;
+    const tag = (el.tagName ?? '').toLowerCase();
+    return Array.isArray(own) ? own.includes(tag) : /^ed-/.test(tag);
+  }
+
   function walk(el, parentRect) {
     const out = walkBox(el, parentRect);
     // Hosts of our own components are marked, so the build can tell a Pattern (only arranges them) from a
     // Component (draws something of its own).
     if (
-      /^ED-/.test(el.tagName ?? '') &&
+      isOwnHost(el) &&
       out[0] &&
       out[0].fcId === el.dataset?.fcId
     )

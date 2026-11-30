@@ -76,6 +76,8 @@ export interface FigcraftConfig {
   publish?: boolean;
   /** write a migration annotation for every accepted override (default true) */
   annotations: boolean;
+  /** an embedded component of the project itself is an instance of its set (default true); false draws its layers (the behaviour of the old pipeline) */
+  ownInstances: boolean;
 }
 
 export class ConfigError extends Error {
@@ -125,6 +127,7 @@ const KEYS = new Set<string>([
   'pageName',
   'publish',
   'annotations',
+  'ownInstances',
 ]);
 
 const MODES: FigcraftMode[] = ['kit', 'library', 'application'];
@@ -210,5 +213,6 @@ export function parseConfig(raw: unknown): FigcraftConfig {
     pageName: str('pageName'),
     publish: r['publish'] ?? undefined,
     annotations: r['annotations'] ?? true,
+    ownInstances: r['ownInstances'] ?? true,
   };
 }

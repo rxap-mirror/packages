@@ -70,3 +70,26 @@ Found by regenerating `packages/angular/rxap.figcraft` (30 libraries) and compar
 | The `4 extra router-outlet frames` in `ngx-material-authentication` | plausible; not confirmed against the intent |
 | Skills (`figcraft-design`), adoption of the viewer and the fork, ng-prism `edgeCase` field | outside these packages |
 | Old scripts | the root `package.json` still has the scripts `figcraft:capture|build|verify` that run `tools/figcraft/*.mjs`; they are removed after the adoption |
+
+## Own components as instances (decision 6, 2026-11-30, phase 1)
+
+The old pipelines drew every embedded component of the project itself as copied layers; only kit elements were instances.
+Now an embedded host of an own component (`host` in the capture, from the element selectors of the project's components)
+is an **instance of the variant of its set** that looks most like it:
+
+- **Match:** structural best fit (`build/own-instances.ts`): layers depth first by type and name, text content left out; a tie
+  goes to the closer size. The DOM carries no input values, so inputs are not used. Below a share of 0.8 the nearest variant
+  is still instanced and `verify` reports `instance-mismatch`.
+- **Size and texts:** the instance has the size of the capture; texts that differ from the variant are overrides
+  (`node.find` + `node.set characters`), by position. When the number of texts differs nothing is overridden
+  (`ownInstances.textsUnpaired` in `build-report.json`).
+- **Order:** the sets of a page are drawn after all its sections exist, bottom-up (`build/own-registry.ts`); sets embedded
+  from an earlier page need no waiting. A cycle is a build error.
+- **No silent fallback:** a host whose set is not built yet is drawn as layers and listed in `ownInstances.layerCopies`;
+  `verify --checks instances` reports it, and every frame named like an own host inside a variant, as `layer-copy`.
+- **Switch:** `figcraft.json` → `ownInstances: false` restores the old behaviour (layers, sets drawn in place); the parity specs
+  against the old build use it.
+- **Capture:** the contracts of the linked libraries (`<design dir>/<name>.composition.json`) are merged into the capture's
+  composition, so their components become instances too.
+- **Not yet (phase 2):** slots for projected content (`ng-content`) of own sets, text properties, a contract file for own sets,
+  library mode against other libraries of the same workspace.

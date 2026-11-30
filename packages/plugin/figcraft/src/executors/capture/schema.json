@@ -11,6 +11,7 @@
     "viewports": { "type": "array", "items": { "type": "number" }, "description": "Viewport widths; overrides the config." },
     "hinting": { "type": "string", "enum": ["none", "default"], "description": "Font hinting of Chromium; `none` avoids text overflow differences." },
     "cacheDir": { "type": "string", "description": "The capture cache; overrides the config." },
+    "designDir": { "type": "string", "default": "design", "description": "Workspace folder that holds the kit and the library files with their contracts." },
     "concurrency": { "type": "number", "description": "Parallel pages.", "default": 4 }
   },
   "required": []

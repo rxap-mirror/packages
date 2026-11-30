@@ -2,6 +2,8 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import type { OverridesCatalog } from '../catalog/catalog';
 import { DEFAULT_THRESHOLDS, Thresholds } from '../config/config';
+import type { CaptureIndex } from '../capture/cache-types';
+import { checkInstances } from './instances';
 import { assertFigcraftCliVersion, createFigcraftCli, FigcraftCli, ScriptStep } from '../io/figcraft-cli';
 import { readFigcraftDoc } from '../io/zip';
 import { readJson, writeJson } from '../util/fs';
@@ -127,6 +129,11 @@ export async function runVerify(options: RunVerifyOptions): Promise<RunVerifyOut
   if (checks.has('layout')) add(checkLayout(doc));
   if (checks.has('prototype')) add(checkPrototype(doc));
   if (checks.has('tiers')) add(checkTiers(options.designDocs ?? []));
+  if (checks.has('instances')) {
+    const report = readIfExists<{ ownInstances?: { layerCopies?: string[]; mismatches?: string[] } }>(path.join(options.cacheDir, 'build-report.json'))?.ownInstances;
+    const selectors = options.projects.flatMap((p) => readIfExists<CaptureIndex>(path.join(options.cacheDir, p.name, 'index.json'))?.entries ?? []).flatMap((e) => (e.kind === 'component' && e.selector ? [e.selector.split(',')[0].trim()] : []));
+    add(checkInstances(doc, { selectors, layerCopies: report?.layerCopies, mismatches: report?.mismatches }));
+  }
   if (checks.has('references')) {
     for (const p of options.projects) {
       const index = readIfExists<ReferencesIndex>(path.join(options.cacheDir, p.name, 'references.json'));

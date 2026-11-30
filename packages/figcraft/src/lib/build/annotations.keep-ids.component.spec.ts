@@ -61,7 +61,7 @@ describeIfTools('Migration annotations through keepIds (figcraft-cli)', () => {
     out = path.join(dir, 'out/app.figcraft');
     options = {
       workspaceRoot: dir,
-      config: parseConfig({ mode: 'application', docName: 'viewer', designFile: 'out/app.figcraft', kit, rootSelector: 'ed-root', routes: 'src/app/app.routes.ts', sourceRoot: 'src/app', annotations: true }),
+      config: parseConfig({ ownInstances: false, mode: 'application', docName: 'viewer', designFile: 'out/app.figcraft', kit, rootSelector: 'ed-root', routes: 'src/app/app.routes.ts', sourceRoot: 'src/app', annotations: true }),
       projects: [{ name: 'viewer', root: 'apps/viewer', packageName: 'viewer' }],
       forge: { kind: 'none' },
       postProcessors: [withInstance],

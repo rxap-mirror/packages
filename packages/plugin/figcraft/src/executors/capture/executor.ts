@@ -1,7 +1,8 @@
 import { ExecutorContext } from '@nx/devkit';
-import { runCapture } from '@rxap/figcraft';
+import { mergeCompositions, runCapture } from '@rxap/figcraft';
 import * as path from 'node:path';
 import { loadProject } from '../../lib/load-project';
+import { linkedLibraries } from '../../lib/workspace-projects';
 import { CaptureExecutorSchema } from './schema';
 
 export default async function captureExecutor(options: CaptureExecutorSchema, context: ExecutorContext): Promise<{ success: boolean }> {
@@ -27,7 +28,7 @@ export default async function captureExecutor(options: CaptureExecutorSchema, co
       concurrency: options.concurrency,
       screens: project.screens,
       overrides: project.overrides,
-      composition: project.composition?.sets,
+      composition: mergeCompositions(project.composition?.sets, linkedLibraries(context, name, options.designDir ?? 'design').map((l) => l.composition)),
       compose: project.compose,
     });
     for (const error of result.errors) console.error(error);

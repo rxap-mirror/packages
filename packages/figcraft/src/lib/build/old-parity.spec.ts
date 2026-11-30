@@ -32,7 +32,7 @@ describeIfPossible('library mode equals the old build', () => {
     const cli = new FakeFigcraftCli({ fonts: ['DejaVu Sans'] });
     await buildProject({
       workspaceRoot: dir,
-      config: parseConfig({ mode: 'library', docName: 'rxap', designFile: 'out.figcraft', kit, group: '- Angular' }),
+      config: parseConfig({ ownInstances: false, mode: 'library', docName: 'rxap', designFile: 'out.figcraft', kit, group: '- Angular' }),
       projects: [{ name: 'ui', root: 'packages/angular/ui', packageName: '@x/ui' }],
       cli,
       forge: { kind: 'gitlab', baseUrl: 'https://gitlab.com/rxap/packages', branch: 'development' },

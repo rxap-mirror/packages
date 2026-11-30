@@ -139,8 +139,15 @@ export interface CaptureContext {
   pageScript: string;
   imagesDir: string;
   composition?: Record<string, unknown>;
+  /** the element selectors of the project's own components: their hosts are marked in the layers (`host`), the build draws them as instances */
+  ownSelectors?: string[];
   baselineCss: string;
   screens: CaptureScreens;
+}
+
+/** The element selectors (`ed-pdf`) of the components of a project: what a host layer of an own component is called. */
+export function ownSelectorsOf(entries: { kind: string; selector: string | null }[]): string[] {
+  return [...new Set(entries.flatMap((e) => (e.kind === 'component' && e.selector ? [e.selector.split(',')[0].trim()] : [])))].filter((s) => /^[a-z][a-z0-9]*(-[a-z0-9]+)+$/.test(s));
 }
 
 export function createContext(options: CaptureOptions): CaptureContext {
@@ -445,6 +452,7 @@ export async function captureOne(page: PwPage, ctx: CaptureContext, req: Capture
   await page.addScriptTag({ path: ctx.serializer });
   // Material elements that the kit can draw as a composable instance are serialized as `instance` layers.
   await page.evaluate(/* istanbul ignore next */ (sets: unknown) => ((window as any).__fcCompose = sets), ctx.composition);
+  await page.evaluate(/* istanbul ignore next */ (own: unknown) => ((window as any).__fcOwn = own), ctx.ownSelectors ?? null);
   const result = await pageCall<{ tree: LayerTree; box?: { x: number; y: number; width: number; height: number }; hasOverlay: boolean; global?: boolean }>(
     page,
     'serializeDemo',
@@ -815,6 +823,7 @@ export async function captureProject(browser: PwBrowser, options: CaptureOptions
 
     const overrides = { ...options.overrides, classes: options.overrides?.classes ?? {} };
     const { entries, jobs } = buildJobs(manifest, sources, overrides, only, options.compose ?? null);
+    ctx.ownSelectors = ownSelectorsOf(entries);
 
     let done = 0;
     const workers = Array.from({ length: options.concurrency ?? 4 }, async () => {

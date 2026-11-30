@@ -5,6 +5,7 @@ import * as path from 'node:path';
 import type { StepRef } from '../io/figcraft-cli';
 import { applyStyle, darkOf, declOf, paint, paintOf, parseExprSafe, useVar } from './emit-common';
 import { emitPartGeometry, emitTextOverrides, kitLayers, kitRoom } from './emit-kit';
+import { emitOwnInstance } from './emit-own';
 import { emitText } from './emit-text';
 import type { BuildScript } from './script';
 import { backgroundSvg, sizedSvg } from './svg';
@@ -158,6 +159,10 @@ export function emitLayer(bc: BuildContext, s: BuildScript, layer: BuildLayer, p
     return ref;
   };
   if (layer.type === 'instance') return clickable(emitInstance(bc, s, layer, parent, ctx));
+  if (layer['host']) {
+    const own = emitOwnInstance(bc, s, layer, parent, ctx);
+    if (own) return clickable(own);
+  }
   if (layer.type === 'text') return clickable(emitText(bc, s, layer, parent, ctx));
   const d = darkOf(ctx, layer.fcId);
   const decl = declOf(ctx, layer.fcId);

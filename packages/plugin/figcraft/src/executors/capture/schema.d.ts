@@ -5,5 +5,6 @@ export interface CaptureExecutorSchema {
   viewports?: number[];
   hinting?: 'none' | 'default';
   cacheDir?: string;
+  designDir?: string;
   concurrency?: number;
 }

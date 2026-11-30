@@ -4,6 +4,7 @@ import { parseArgs } from 'node:util';
 import * as path from 'node:path';
 import { loadProject } from '../config/load-project';
 import type { FigcraftConfig } from '../config/config';
+import { mergeCompositions } from '../capture/merge-composition';
 
 export interface CliDeps {
   capture(options: any): Promise<{ exitCode: number; errors: string[] }>;
@@ -31,7 +32,7 @@ options:
   --hinting <none|default>  capture: font hinting
   --keep-design-changes     build: keep designer changes instead of aborting
   --no-annotations          build: no migration annotations
-  --checks <list>           verify: coverage,visual,layout,prototype,tiers,references
+  --checks <list>           verify: coverage,visual,layout,prototype,tiers,references,instances
   --modes <list>            verify: light,dark
   --design-dir <dir>        folder of the files of external libraries (default: design)
   --help
@@ -108,7 +109,7 @@ export async function runCli(argv: string[], deps: CliDeps): Promise<number> {
           only: list(values.only),
           screens: project.screens,
           overrides: project.overrides,
-          composition: project.composition?.sets,
+          composition: mergeCompositions(project.composition?.sets, linkedLibraries.map((l) => l.composition)),
           compose: project.compose,
         });
         result.errors.forEach((e) => deps.stderr(e));

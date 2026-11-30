@@ -5,6 +5,7 @@ import { applyStyle, useVar } from './emit-common';
 import { emitComponentSet } from './emit-set';
 import { GAP, measure, ok, ROW_MAX, SECTION_GAP, SIDE, TOP, sectionTree, type MeasuredSection } from './geometry';
 import { componentName } from './naming';
+import { bottomUp } from './own-registry';
 import type { BuildScript } from './script';
 import type { BuildContext, BuildProject, HelperArea } from './types';
 import * as path from 'node:path';
@@ -42,7 +43,20 @@ export function helperArea(s: BuildScript, y: number): HelperArea {
   };
 }
 
-export function emitSection(bc: BuildContext, s: BuildScript, node: MeasuredSection, parent: StepRef | null, at: { x: number; y: number }, project: BuildProject, usedNames: Set<string>, scope?: string): void {
+/** A set waiting for its turn: the sets of a page are drawn bottom-up, after all its sections exist. */
+export interface PendingSet {
+  entry: CacheEntry;
+  project: BuildProject;
+  section: StepRef;
+  at: { x: number; y: number };
+}
+
+/** Draws the sets of `pending` so that every set comes after the sets it embeds (they become instances). */
+export function emitPending(bc: BuildContext, s: BuildScript, pending: PendingSet[], usedNames: Set<string>, scope?: string): void {
+  for (const p of bottomUp(bc, pending)) emitComponentSet(bc, s, p.section, p.entry, p.project, p.at, usedNames, scope);
+}
+
+export function emitSection(bc: BuildContext, s: BuildScript, node: MeasuredSection, parent: StepRef | null, at: { x: number; y: number }, project: BuildProject, usedNames: Set<string>, scope?: string, pending?: PendingSet[]): void {
   const ref = s.ref();
   s.add(
     'node.create',
@@ -56,8 +70,17 @@ export function emitSection(bc: BuildContext, s: BuildScript, node: MeasuredSect
       pluginData: { prismKey: `${scope ? `${project.name}/${scope}` : project.name}/section${node.key}` },
     },
   });
-  node.sets.forEach((set, i) => emitComponentSet(bc, s, { $ref: ref }, set.entry, project, node.setShelf.pos[i], usedNames, scope));
-  for (const k of node.kids) emitSection(bc, s, k, { $ref: ref }, k.at, project, usedNames, scope);
+  // the sets wait until every section of the page exists, so that they can be drawn in dependency order
+  if (!bc.config.ownInstances) {
+    // layers only: the sets are drawn in place, in the order of the old pipeline
+    node.sets.forEach((set, i) => emitComponentSet(bc, s, { $ref: ref }, set.entry, project, node.setShelf.pos[i], usedNames, scope));
+    for (const k of node.kids) emitSection(bc, s, k, { $ref: ref }, k.at, project, usedNames, scope);
+    return;
+  }
+  const queue = pending ?? [];
+  node.sets.forEach((set, i) => queue.push({ entry: set.entry, project, section: { $ref: ref }, at: node.setShelf.pos[i] }));
+  for (const k of node.kids) emitSection(bc, s, k, { $ref: ref }, k.at, project, usedNames, scope, queue);
+  if (!pending) emitPending(bc, s, queue, usedNames, scope);
 }
 
 /** The classes of a project that were drawn: not left out by `only` or a skip, with at least one capture. */
@@ -180,16 +203,18 @@ export function emitPage(bc: BuildContext, s: BuildScript, project: BuildProject
   s.helpers = helperArea(s, y0 + sectionsHeight + missingHeight);
   let y = y0;
   const usedNames = new Set<string>();
+  const pending: PendingSet[] = [];
   if (tree && flat) {
     // A page with only nested sections gets them as top-level sections (no empty wrapper around them).
     for (const k of tree.kids) {
-      emitSection(bc, s, k, null, { x: 0, y }, project, usedNames, selection.scope);
+      emitSection(bc, s, k, null, { x: 0, y }, project, usedNames, selection.scope, pending);
       y += k.height + SECTION_GAP;
     }
   } else if (tree) {
-    emitSection(bc, s, tree, null, { x: 0, y: y0 }, project, usedNames, selection.scope);
+    emitSection(bc, s, tree, null, { x: 0, y: y0 }, project, usedNames, selection.scope, pending);
     y = y0 + tree.height + SECTION_GAP;
   }
+  emitPending(bc, s, pending, usedNames, selection.scope);
   if (missing.length) emitMissing(bc, s, project, missing, y);
   s.helpers.finish();
   return entries.length;
