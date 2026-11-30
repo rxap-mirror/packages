@@ -87,12 +87,15 @@ interface Flat {
   layer: BuildLayer;
   /** index among the texts, for a text layer */
   text?: number;
+  /** the layer has siblings (a text with siblings is part of a row of runs: its width moves the next one) */
+  sibling?: boolean;
 }
 
 function flatten(layers: BuildLayer[] | undefined, out: Flat[] = [], counter = { n: 0 }): Flat[] {
   for (const l of layers ?? []) {
     const token = `${l.type}:${l.name ?? ''}`;
-    out.push(l.type === 'text' ? { token, layer: l, text: counter.n++ } : { token, layer: l });
+    const sibling = (layers?.length ?? 0) > 1;
+    out.push(l.type === 'text' ? { token, layer: l, text: counter.n++, sibling } : { token, layer: l });
     flatten(layerKids(l), out, counter);
   }
   return out;
@@ -137,11 +140,15 @@ export function alignTextOverrides(variant: BuildLayer[], host: BuildLayer[]): {
 }
 
 /**
- * The corresponding layers of variant and host (texts left out: they grow with their content) sit at the same place and have the
+ * The corresponding layers of variant and host (a text alone in its parent is left out: it grows with its content) sit at the same place and have the
  * same size within `tolerance`: the same structure with another layout (a button centred by the parent instead of at the start)
  * is another state.
  */
 export function positionsClose(variant: BuildLayer[], host: BuildLayer[], tolerance = 4): boolean {
   const close = (x: unknown, y: unknown) => Math.abs(Number(x ?? 0) - Number(y ?? 0)) <= tolerance;
-  return alignLayers(variant, host).pairs.every(([v, h]) => v.text !== undefined || (close(v.layer.x, h.layer.x) && close(v.layer.y, h.layer.y) && close(v.layer.width, h.layer.width) && close(v.layer.height, h.layer.height)));
+  return alignLayers(variant, host).pairs.every(([v, h]) => {
+    // a text in a row of runs (text, highlighted part, text) keeps its place and width only if the runs have the same widths
+    if (v.text !== undefined) return !(v.sibling && h.sibling) || (close(v.layer.x, h.layer.x) && close(v.layer.width, h.layer.width));
+    return close(v.layer.x, h.layer.x) && close(v.layer.y, h.layer.y) && close(v.layer.width, h.layer.width) && close(v.layer.height, h.layer.height);
+  });
 }

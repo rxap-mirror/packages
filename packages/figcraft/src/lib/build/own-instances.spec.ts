@@ -84,5 +84,9 @@ describe('slots and positions', () => {
     expect(positionsClose(at(0), at(60))).toBe(false); // centred instead of at the start
     const text = (x: number, w: number) => [frame('row', [{ type: 'text', name: 'span', characters: 'x', x, width: w }])];
     expect(positionsClose(text(0, 10), text(40, 90))).toBe(true);
+    // runs in a row: the highlighted part slides when the text before it is wider
+    const runs = (w: number) => [frame('row', [{ type: 'text', name: 'span', characters: 'a', x: 0, width: w }, { type: 'text', name: 'mark', characters: 'b', x: w, width: 30 }])];
+    expect(positionsClose(runs(100), runs(102))).toBe(true);
+    expect(positionsClose(runs(100), runs(180))).toBe(false);
   });
 });

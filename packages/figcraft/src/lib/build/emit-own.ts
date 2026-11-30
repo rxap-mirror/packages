@@ -2,6 +2,7 @@
 import type { StepRef } from '../io/figcraft-cli';
 import type { BuildScript } from './script';
 import { alignTextOverrides, bestVariant, layerKids, MISMATCH_BELOW } from './own-instances';
+import { fits } from './own-derived';
 import { ownSetsOf, ownVariants } from './own-registry';
 import type { BuildContext, BuildLayer, LayerCtx } from './types';
 
@@ -35,7 +36,9 @@ export function emitOwnInstance(bc: BuildContext, s: BuildScript, layer: BuildLa
     report.layerCopies.push(`${ctx.owner}: ${selector} (${own.entry.className} is not built yet)`);
     return undefined;
   }
-  const match = bestVariant(layerKids(layer), available, { width: layer.width as number, height: layer.height as number });
+  // the variants that really fit the usage (structure, size, layout, runs) first: several with the same structure tie on the score
+  const fitting = available.filter((v) => fits(layer, [v]));
+  const match = bestVariant(layerKids(layer), fitting.length ? fitting : available, { width: layer.width as number, height: layer.height as number });
   if (!match) return undefined;
   const variant = available.find((v) => v.key === match.key)!;
   report.instances++;
