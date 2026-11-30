@@ -307,8 +307,11 @@
     const wrap = document.querySelector('.demo-wrap');
     // A demo page (renderPage) wraps the component in a page component of its own. When the page shows the
     // component exactly once, that host is the root, so the design draws the component, not the page.
+    // Only a component host is unwrapped (`ui-card`). A directive (`input[matInput]`, `[confirm]`) is drawn with the
+    // host it sits in: a mat-form-field with its label is part of what the directive looks like.
+    const componentLike = !!selector && /^[a-z][a-z0-9]*(-[a-z0-9]+)+$/.test(selector.split(',')[0].trim());
     const unwrap = (r) => {
-      if (!selector) return [r];
+      if (!selector || !componentLike) return [r];
       let hits = [];
       try {
         if (r.matches(selector)) return [r];

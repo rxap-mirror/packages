@@ -30,6 +30,7 @@ const PRISM_PAGE = `<!doctype html>
     { className: 'Hidden', title: 'Hidden', variants: [{ index: 0, name: 'x' }] },
     { className: 'Shell', title: 'Shell', variants: [{ index: 0, name: 'x' }] },
     { className: 'View', title: 'View', variants: [{ index: 0, name: 'x' }] },
+    { className: 'FieldDirective', title: 'Field directive', variants: [{ index: 0, name: 'x' }] },
   ] };
   window.addEventListener('DOMContentLoaded', () => {
     const q = new URLSearchParams(location.search);
@@ -41,6 +42,7 @@ const PRISM_PAGE = `<!doctype html>
     if (cls === 'Hidden') wrap.setAttribute('data-prism-excluded', '');
     wrap.innerHTML = cls === 'Shell'
       ? '<shell-x style="display:block"><div style="height:40px;background:#cccccc">Header</div><router-outlet></router-outlet></shell-x>'
+      : cls === 'FieldDirective' ? '<div class="field" style="position:relative;width:180px;height:24px"><label style="position:absolute;left:0;top:0;font:14px sans-serif">Search</label><input fooInput style="width:180px;height:24px;border:0"></div>'
       : cls === 'View' ? '<view-x style="display:block;padding:8px;box-sizing:border-box">Content</view-x>'
       : variant === '1'
       ? '<demo-button>Save</demo-button><img alt="" width="4" height="4" src="${PIXEL}">'
@@ -125,6 +127,17 @@ export class View {}`,
       const png = fs.readFileSync(`${outBase}.${ext}.png`);
       expect(png.subarray(1, 4).toString()).toBe('PNG');
     }
+  });
+
+  it('a directive is drawn with the host it sits in (its label), not unwrapped to the bare element', async () => {
+    const res = await captureOne(page, ctx, {
+      url: captureUrl(server.url, 'FieldDirective', 0),
+      marker: captureMarker('FieldDirective', 0),
+      outBase: path.join(work, 'one', 'FieldDirective', '0'),
+      selector: 'input[fooInput]',
+    });
+    if (!('tree' in res)) throw new Error('expected a capture, got ' + JSON.stringify(res));
+    expect(flatten(res.tree).find((l) => l.type === 'text')?.characters).toBe('Search');
   });
 
   it('captureOne reports an excluded showcase and saves images by content hash', async () => {
