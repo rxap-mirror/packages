@@ -1,4 +1,5 @@
 // Scenario (c): figcraft-verify, figcraft-changes and the design-to-code guard of figcraft-build.
+import { spawnSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import { createLibraryWorkspace } from '../support/design';
 import { describeWith } from '../support/env';
@@ -39,6 +40,19 @@ describeWith(['playwright', 'chromium', 'figcraftCli', 'zip', 'kit'], 'verify an
     expect(marked.length).toBeGreaterThan(0);
   });
 
+  it('rebuilding a clean file keeps every layer id and leaves a sound tree and no open change', async () => {
+    const res = await ws.nx('run', 'ui-core:figcraft-build', '--outputStyle=static');
+    expectExit(res, 0, 'nx run ui-core:figcraft-build (rebuild)');
+    // figcraft-cli >= 0.19 writes the ids as numbers: a match by string would keep none of them
+    const m = /ids kept from \S+: (\d+) layers \((\d+) new, (\d+) removed\)/.exec(res.output);
+    expect(m).not.toBeNull();
+    expect(Number(m?.[1])).toBeGreaterThan(0);
+    expect([m?.[2], m?.[3]]).toEqual(['0', '0']);
+    const info = spawnSync('figcraft-cli', ['info', ws.path(DESIGN)], { encoding: 'utf8' });
+    expect(`${info.stdout}${info.stderr}`).not.toMatch(/another parent|not listed in parent/);
+    expectExit(await ws.nx('run', 'ui-core:figcraft-changes', '--outputStyle=static'), 0, 'nx run ui-core:figcraft-changes (after rebuild)');
+  });
+
   describe('a designer edits a generated layer', () => {
     let edited: string;
     beforeAll(() => {
@@ -59,7 +73,7 @@ describeWith(['playwright', 'chromium', 'figcraftCli', 'zip', 'kit'], 'verify an
 
     it('figcraft-build aborts instead of overwriting the change', async () => {
       const before = fs.readFileSync(ws.path(DESIGN));
-      const res = await ws.nx('run', 'ui-core:figcraft-build', '--skip-nx-cache', '--outputStyle=static');
+      const res = await ws.nx('run', 'ui-core:figcraft-build', '--outputStyle=static');
       expect(res.code).not.toBe(0);
       expect(res.output).toContain('design change');
       expect(res.output).toContain(edited);
@@ -67,7 +81,7 @@ describeWith(['playwright', 'chromium', 'figcraftCli', 'zip', 'kit'], 'verify an
     });
 
     it('figcraft-build --keepDesignChanges succeeds and keeps the change', async () => {
-      const res = await ws.nx('run', 'ui-core:figcraft-build', '--skip-nx-cache', '--keepDesignChanges', '--outputStyle=static');
+      const res = await ws.nx('run', 'ui-core:figcraft-build', '--keepDesignChanges', '--outputStyle=static');
       expectExit(res, 0, 'nx run ui-core:figcraft-build --keepDesignChanges');
       const doc = readDoc(ws.path(DESIGN));
       const kept = Object.values(doc.nodes).find((n) => n.name === edited && JSON.stringify(n.fills ?? []).includes('FF00FF'));

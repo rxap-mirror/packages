@@ -58,7 +58,7 @@ describe('generators', () => {
       expect(nx.targetDefaults['figcraft-capture'].inputs.join()).toContain('!');
       expect(nx.targetDefaults['figcraft-capture']).toMatchObject({ cache: true, dependsOn: ['prism-build'], outputs: ['{workspaceRoot}/tmp/figcraft-cache/{projectName}'] });
       expect(nx.targetDefaults['figcraft-build'].inputs).toEqual(expect.arrayContaining([...inputs, '^default']));
-      expect(nx.targetDefaults['figcraft-build']).toMatchObject({ cache: true, dependsOn: ['^figcraft-build', 'figcraft-capture'], outputs: ['{options.output}'] });
+      expect(nx.targetDefaults['figcraft-build']).toMatchObject({ cache: false, dependsOn: ['^figcraft-build', 'figcraft-capture'] });
       expect(nx.targetDefaults['figcraft-verify']).toMatchObject({ cache: false, dependsOn: ['figcraft-build'] });
       expect(nx.targetDefaults['figcraft-changes']).toMatchObject({ cache: false });
       expect(ws.read('.gitattributes')).toContain(LFS_RULE);

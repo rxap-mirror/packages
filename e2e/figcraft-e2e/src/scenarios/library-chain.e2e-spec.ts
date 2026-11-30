@@ -55,12 +55,14 @@ describeWith(['playwright', 'chromium', 'figcraftCli', 'zip', 'kit'], 'library c
     }
   });
 
-  it('a second run is an Nx cache hit for every task', async () => {
+  it('a second run reuses the styleguide builds and captures from the cache, but runs every build again', async () => {
     const res = await ws.nx('run', BUILD, '--outputStyle=static');
     expectExit(res, 0, 'nx run (second)');
     const log = taskLog(res.output);
     expect(log.length).toBeGreaterThanOrEqual(6);
-    expect(log.filter((t) => !t.cached)).toEqual([]);
+    // a cached build would restore the old design file over whatever a designer changed since
+    expect(log.filter((t) => t.task.endsWith(':figcraft-build') && t.cached)).toEqual([]);
+    expect(log.filter((t) => !t.task.endsWith(':figcraft-build') && !t.cached)).toEqual([]);
     expect(res.output).toContain('[local cache]');
   });
 
@@ -70,7 +72,6 @@ describeWith(['playwright', 'chromium', 'figcraftCli', 'zip', 'kit'], 'library c
     const res = await ws.nx('run', BUILD, '--outputStyle=static');
     expectExit(res, 0, 'nx run (dependent changed)');
     const log = taskLog(res.output);
-    expect(state(log, 'ui-core:figcraft-build')?.cached).toBe(true);
     expect(state(log, 'ui-core:figcraft-capture')?.cached).toBe(true);
     expect(state(log, 'ui-forms:figcraft-capture')?.cached).toBe(false);
     expect(state(log, BUILD)?.cached).toBe(false);
