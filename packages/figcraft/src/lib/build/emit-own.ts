@@ -1,7 +1,7 @@
 // An embedded component of the app itself as an instance of its set (decision 6), never as copied layers.
 import type { StepRef } from '../io/figcraft-cli';
 import type { BuildScript } from './script';
-import { alignTextOverrides, bestVariant, MISMATCH_BELOW } from './own-instances';
+import { alignTextOverrides, bestVariant, layerKids, MISMATCH_BELOW } from './own-instances';
 import { ownSetsOf, ownVariants } from './own-registry';
 import type { BuildContext, BuildLayer, LayerCtx } from './types';
 
@@ -35,7 +35,7 @@ export function emitOwnInstance(bc: BuildContext, s: BuildScript, layer: BuildLa
     report.layerCopies.push(`${ctx.owner}: ${selector} (${own.entry.className} is not built yet)`);
     return undefined;
   }
-  const match = bestVariant(layer.children ?? [], available, { width: layer.width as number, height: layer.height as number });
+  const match = bestVariant(layerKids(layer), available, { width: layer.width as number, height: layer.height as number });
   if (!match) return undefined;
   const variant = available.find((v) => v.key === match.key)!;
   report.instances++;
@@ -44,7 +44,7 @@ export function emitOwnInstance(bc: BuildContext, s: BuildScript, layer: BuildLa
   s.add('instance.create', { component: targetOf(bc, s, variant.className, variant.key), parent, x: layer.x, y: layer.y }, ref);
   // the size of the capture: FigCraft does not lay an instance out again after a later resize
   s.add('node.set', { ids: [{ $ref: ref }], props: { name: layer.name, width: layer.width, height: layer.height } });
-  const { overrides, unpaired } = alignTextOverrides(variant.tree, layer.children ?? []);
+  const { overrides, unpaired } = alignTextOverrides(variant.tree, layerKids(layer));
   if (unpaired) report.textsUnpaired.push(`${ctx.owner}: ${selector} (${unpaired} text(s) without a counterpart)`);
   if (overrides.length) {
     const found = s.ref();

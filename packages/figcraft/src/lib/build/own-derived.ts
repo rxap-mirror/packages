@@ -5,7 +5,7 @@
 import { createHash } from 'node:crypto';
 import type { CacheEntry, CaptureFile, CaptureRecord } from '../capture/cache-types';
 import { ok } from './geometry';
-import { alignTextOverrides, bestVariant, MISMATCH_BELOW, shapeOf, type OwnVariant } from './own-instances';
+import { alignTextOverrides, bestVariant, layerKids, MISMATCH_BELOW, positionsClose, shapeOf, type OwnVariant } from './own-instances';
 import { ownSetsOf, ownVariants, type OwnSet } from './own-registry';
 import type { BuildContext, BuildLayer, BuildProject } from './types';
 
@@ -14,13 +14,13 @@ const WIDTH_TOLERANCE = 1.5;
 
 /** A showcase variant fits a host: the same structure, no text without a counterpart, the same width. */
 export function fits(host: BuildLayer, variants: OwnVariant[]): boolean {
-  const best = bestVariant(host.children ?? [], variants, { width: host.width as number, height: host.height as number });
+  const best = bestVariant(layerKids(host), variants, { width: host.width as number, height: host.height as number });
   if (!best || best.score < MISMATCH_BELOW) return false;
   const variant = variants.find((v) => v.key === best.key)!;
   if (Math.abs((variant.width ?? (host.width as number)) - (host.width as number)) > WIDTH_TOLERANCE) return false;
   // content that is centred or pinned to the bottom sits elsewhere at another height
   if (Math.abs((variant.height ?? (host.height as number)) - (host.height as number)) > WIDTH_TOLERANCE) return false;
-  return alignTextOverrides(variant.tree, host.children ?? []).unpaired === 0;
+  return alignTextOverrides(variant.tree, layerKids(host)).unpaired === 0 && positionsClose(variant.tree, layerKids(host));
 }
 
 const hash8 = (text: string): string => createHash('sha256').update(text).digest('hex').slice(0, 8);
@@ -54,22 +54,22 @@ export function deriveVariants(bc: BuildContext): Derived[] {
           for (const l of layers ?? []) {
             const target = l['host'] ? own.get(String(l['host'])) : undefined;
             if (!target) {
-              visit(l.children);
+              visit(layerKids(l));
               continue;
             }
             // a showcase draws its component (several times) inside a demo page: what is inside those hosts is the set itself
             if (target.entry.className === entry.className) {
-              visit(l.children);
+              visit(layerKids(l));
               continue;
             }
             if (fits(l, variantsOf(target))) continue;
-            const shape = shapeOf(l.children).join('|');
+            const shape = shapeOf(layerKids(l)).join('|');
             const key = `derived-${hash8(`${target.selector}|${shape}|${Math.round(l.width as number)}x${Math.round(l.height as number)}`)}`;
             const known = found.get(`${target.entry.className}/${key}`);
             if (known) known.uses++;
             else found.set(`${target.entry.className}/${key}`, { key, target, host: l, origin, data, uses: 1 });
             // the layers of the derived variant draw what is inside the host: hosts of other components in there need theirs
-            visit(l.children);
+            visit(layerKids(l));
           }
         };
         visit(data.tree.children as BuildLayer[]);

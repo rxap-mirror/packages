@@ -24,11 +24,20 @@ export interface VariantMatch {
   exact: boolean;
 }
 
+/**
+ * The layers below a layer: its children, and the content of the slots of a kit instance (`slots.<name>.children`: a
+ * dialog's body is in the slot of the bottom sheet container, not among its children).
+ */
+export function layerKids(l: BuildLayer): BuildLayer[] {
+  const slots = l['slots'] as Record<string, { children?: BuildLayer[] }> | undefined;
+  return slots ? [...(l.children ?? []), ...Object.values(slots).flatMap((s) => s.children ?? [])] : (l.children ?? []);
+}
+
 /** The layers depth first as `type:name`, without their text content. */
 export function shapeOf(layers: BuildLayer[] | undefined, out: string[] = []): string[] {
   for (const l of layers ?? []) {
     out.push(`${l.type}:${l.name ?? ''}`);
-    shapeOf(l.children, out);
+    shapeOf(layerKids(l), out);
   }
   return out;
 }
@@ -37,7 +46,7 @@ export function shapeOf(layers: BuildLayer[] | undefined, out: string[] = []): s
 export function textsOf(layers: BuildLayer[] | undefined, out: string[] = []): string[] {
   for (const l of layers ?? []) {
     if (l.type === 'text') out.push(String(l['characters'] ?? ''));
-    textsOf(l.children, out);
+    textsOf(layerKids(l), out);
   }
   return out;
 }
@@ -75,45 +84,64 @@ export function textOverrides(variantTexts: string[], hostTexts: string[]): { in
 
 interface Flat {
   token: string;
+  layer: BuildLayer;
   /** index among the texts, for a text layer */
   text?: number;
-  characters?: string;
 }
 
 function flatten(layers: BuildLayer[] | undefined, out: Flat[] = [], counter = { n: 0 }): Flat[] {
   for (const l of layers ?? []) {
-    if (l.type === 'text') out.push({ token: `${l.type}:${l.name ?? ''}`, text: counter.n++, characters: String(l['characters'] ?? '') });
-    else out.push({ token: `${l.type}:${l.name ?? ''}` });
-    flatten(l.children, out, counter);
+    const token = `${l.type}:${l.name ?? ''}`;
+    out.push(l.type === 'text' ? { token, layer: l, text: counter.n++ } : { token, layer: l });
+    flatten(layerKids(l), out, counter);
   }
   return out;
 }
 
-/**
- * The texts of the host that differ from the variant's, paired by aligning the two layer lists (the longest common
- * subsequence of type and name), so a host that shows one text less or more than the variant still gets the overrides of
- * the texts both have. `index` is the position among the texts of the variant (the order `node.find` returns them in);
- * `unpaired` counts the texts of the host that have no counterpart (they cannot be shown by an instance).
- */
-export function alignTextOverrides(variant: BuildLayer[], host: BuildLayer[]): { overrides: { index: number; characters: string }[]; unpaired: number } {
+/** The layers of the variant and of the host that correspond (the longest common subsequence of type and name). */
+export function alignLayers(variant: BuildLayer[], host: BuildLayer[]): { pairs: [Flat, Flat][]; hostTexts: number } {
   const a = flatten(variant);
   const b = flatten(host);
   const n = a.length;
   const m = b.length;
   const table: number[][] = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(0));
   for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) table[i][j] = a[i].token === b[j].token ? table[i + 1][j + 1] + 1 : Math.max(table[i + 1][j], table[i][j + 1]);
-  const overrides: { index: number; characters: string }[] = [];
-  let paired = 0;
+  const pairs: [Flat, Flat][] = [];
   for (let i = 0, j = 0; i < n && j < m; ) {
     if (a[i].token === b[j].token) {
-      if (a[i].text !== undefined && b[j].text !== undefined) {
-        paired++;
-        if (a[i].characters !== b[j].characters) overrides.push({ index: a[i].text as number, characters: b[j].characters as string });
-      }
+      pairs.push([a[i], b[j]]);
       i++;
       j++;
     } else if (table[i + 1][j] >= table[i][j + 1]) i++;
     else j++;
   }
-  return { overrides, unpaired: b.filter((x) => x.text !== undefined).length - paired };
+  return { pairs, hostTexts: b.filter((x) => x.text !== undefined).length };
+}
+
+/**
+ * The texts of the host that differ from the variant's, paired by aligning the two layer lists, so a host that shows one text
+ * less or more than the variant still gets the overrides of the texts both have. `index` is the position among the texts of
+ * the variant (the order `node.find` returns them in); `unpaired` counts the texts of the host that have no counterpart (they
+ * cannot be shown by an instance).
+ */
+export function alignTextOverrides(variant: BuildLayer[], host: BuildLayer[]): { overrides: { index: number; characters: string }[]; unpaired: number } {
+  const { pairs, hostTexts } = alignLayers(variant, host);
+  const overrides: { index: number; characters: string }[] = [];
+  let paired = 0;
+  for (const [v, h] of pairs) {
+    if (v.text === undefined || h.text === undefined) continue;
+    paired++;
+    if (String(v.layer['characters'] ?? '') !== String(h.layer['characters'] ?? '')) overrides.push({ index: v.text, characters: String(h.layer['characters'] ?? '') });
+  }
+  return { overrides, unpaired: hostTexts - paired };
+}
+
+/**
+ * The corresponding layers of variant and host (texts left out: they grow with their content) sit at the same place and have the
+ * same size within `tolerance`: the same structure with another layout (a button centred by the parent instead of at the start)
+ * is another state.
+ */
+export function positionsClose(variant: BuildLayer[], host: BuildLayer[], tolerance = 4): boolean {
+  const close = (x: unknown, y: unknown) => Math.abs(Number(x ?? 0) - Number(y ?? 0)) <= tolerance;
+  return alignLayers(variant, host).pairs.every(([v, h]) => v.text !== undefined || (close(v.layer.x, h.layer.x) && close(v.layer.y, h.layer.y) && close(v.layer.width, h.layer.width) && close(v.layer.height, h.layer.height)));
 }

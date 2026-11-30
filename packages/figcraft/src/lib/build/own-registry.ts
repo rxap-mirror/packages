@@ -3,7 +3,7 @@
 import type { CacheEntry } from '../capture/cache-types';
 import { ok } from './geometry';
 import { componentName } from './naming';
-import type { OwnVariant } from './own-instances';
+import { layerKids, type OwnVariant } from './own-instances';
 import { BuildError, type BuildContext, type BuildLayer, type BuildProject } from './types';
 
 export interface OwnSet {
@@ -47,7 +47,7 @@ export function ownSetsOf(bc: BuildContext): Map<string, OwnSet> {
 function firstHost(layers: BuildLayer[], selector: string): BuildLayer | undefined {
   for (const l of layers) {
     if (l['host'] === selector) return l;
-    const inner = firstHost(l.children ?? [], selector);
+    const inner = firstHost(layerKids(l), selector);
     if (inner) return inner;
   }
   return undefined;
@@ -64,7 +64,7 @@ const insideRoot = (tree: BuildLayer[], selector: string): BuildLayer[] => first
 export function hostsIn(layers: BuildLayer[] | undefined, out = new Set<string>(), self?: string): Set<string> {
   for (const l of layers ?? []) {
     if (l['host'] && l['host'] !== self) out.add(String(l['host']));
-    else hostsIn(l.children, out, self);
+    else hostsIn(layerKids(l), out, self);
   }
   return out;
 }

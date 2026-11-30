@@ -1,4 +1,4 @@
-import { alignTextOverrides, bestVariant, shapeOf, textOverrides, textsOf, MISMATCH_BELOW } from './own-instances';
+import { alignTextOverrides, bestVariant, layerKids, positionsClose, shapeOf, textOverrides, textsOf, MISMATCH_BELOW } from './own-instances';
 import type { BuildLayer } from './types';
 
 const frame = (name: string, children: BuildLayer[] = [], extra: Partial<BuildLayer> = {}): BuildLayer => ({ type: 'frame', name, children, width: 100, height: 40, ...extra });
@@ -68,5 +68,21 @@ describe('alignTextOverrides', () => {
     const r = alignTextOverrides([frame('a', [t('title', 'h'), t('body', 'p')])], more);
     expect(r.overrides).toEqual([{ index: 1, characters: 'body2' }]);
     expect(r.unpaired).toBe(1);
+  });
+});
+
+describe('slots and positions', () => {
+  it('layerKids adds the content of the slots of a kit instance to its children', () => {
+    const inst: BuildLayer = { type: 'instance', name: 'sheet', children: [frame('a')], slots: { body: { children: [frame('b')] }, foot: { children: [frame('c')] } } };
+    expect(layerKids(inst).map((l) => l.name)).toEqual(['a', 'b', 'c']);
+    expect(shapeOf([inst])).toEqual(['instance:sheet', 'frame:a', 'frame:b', 'frame:c']);
+  });
+
+  it('positionsClose: the same structure at another place or size is another state, texts are left out', () => {
+    const at = (x: number) => [frame('row', [frame('btn', [], { x, width: 100 }), { type: 'text', name: 'span', characters: 'x', x: 5, width: 10 }])];
+    expect(positionsClose(at(0), at(2))).toBe(true);
+    expect(positionsClose(at(0), at(60))).toBe(false); // centred instead of at the start
+    const text = (x: number, w: number) => [frame('row', [{ type: 'text', name: 'span', characters: 'x', x, width: w }])];
+    expect(positionsClose(text(0, 10), text(40, 90))).toBe(true);
   });
 });
