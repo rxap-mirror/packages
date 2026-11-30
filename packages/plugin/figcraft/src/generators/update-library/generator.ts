@@ -90,6 +90,11 @@ export async function updateLibraryGenerator(tree: Tree, options: UpdateLibraryG
     const config = JSON.parse(tree.read(configFile, 'utf-8') as string) as Partial<FigcraftConfig>;
     const libraries: ExternalLibrary[] = (config.libraries ??= []);
     const entry = libraries.find((l) => l.name === name);
+    // a project without a kit (not the kit itself) links the library that was just copied
+    if (config.mode !== 'kit' && !config.kit) {
+      config.kit = joinPathFragments(designDir, `${name}.figcraft`);
+      config.composition ??= compositionPath;
+    }
     if (entry) Object.assign(entry, { source: options.source, version });
     else libraries.push({ name, source: options.source, version });
     tree.write(configFile, JSON.stringify(config, null, 2) + '\n');

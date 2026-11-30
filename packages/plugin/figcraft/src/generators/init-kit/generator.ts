@@ -1,7 +1,7 @@
-import { formatFiles, getProjects, joinPathFragments, readProjectConfiguration, Tree, updateProjectConfiguration } from '@nx/devkit';
+import { formatFiles, getProjects, joinPathFragments, readProjectConfiguration, Tree } from '@nx/devkit';
 import { emptyOverrides } from '@rxap/figcraft';
 import { GenerateSerializedSchematicFile } from '@rxap/workspace-utilities';
-import { applyTargets, prismOutputPath, writeConfig, writeIfMissing } from '../../lib/init-project';
+import { applyTargets, editProject, prismOutputPath, writeConfig, writeIfMissing } from '../../lib/init-project';
 import initGenerator from '../init/generator';
 import { InitKitGeneratorSchema } from './schema';
 
@@ -36,12 +36,12 @@ export async function initKitGenerator(tree: Tree, options: InitKitGeneratorSche
     writeIfMissing(tree, joinPathFragments(dir, 'overrides.json'), JSON.stringify(emptyOverrides(), null, 2) + '\n');
     applyTargets(tree, name, {}, designFile);
 
-    const configured = readProjectConfiguration(tree, name);
-    configured.targets!['figcraft-update-test'] ??= {
-      executor: 'nx:run-commands',
-      options: { command: 'figcraft update-test --config {projectRoot}/figcraft/figcraft.json' },
-    };
-    updateProjectConfiguration(tree, name, configured);
+    editProject(tree, name, (configured) => {
+      configured.targets!['figcraft-update-test'] ??= {
+        executor: 'nx:run-commands',
+        options: { command: 'figcraft update-test --config {projectRoot}/figcraft/figcraft.json' },
+      };
+    });
 
     GenerateSerializedSchematicFile(tree, project.root, '@rxap/plugin-figcraft', 'init-kit', {
       libraryName: options.libraryName,

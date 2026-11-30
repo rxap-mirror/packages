@@ -40,6 +40,18 @@ describe('update-library generator', () => {
     expect(readJson(tree, 'apps/viewer/figcraft/figcraft.json').libraries).toEqual([{ name: 'kit', source: src, version: '2' }]);
   });
 
+  it('points kit and composition at the copied files of a project that has none, and leaves another kit and kit projects alone', async () => {
+    addProjectConfiguration(tree, 'other', { root: 'apps/other', projectType: 'application' });
+    writeJson(tree, 'apps/other/figcraft/figcraft.json', { mode: 'application', docName: 'o', designFile: 'o.figcraft', kit: 'design/another.figcraft', composition: 'design/another.composition.json' });
+    addProjectConfiguration(tree, 'material', { root: 'packages/material', projectType: 'library' });
+    writeJson(tree, 'packages/material/figcraft/figcraft.json', { mode: 'kit', docName: 'm', designFile: 'design/kit.figcraft' });
+    writeSource('2');
+    await updateLibraryGenerator(tree, { name: 'kit', source: src, skipFormat: true });
+    expect(readJson(tree, 'apps/viewer/figcraft/figcraft.json')).toMatchObject({ kit: 'design/kit.figcraft', composition: 'design/kit.composition.json' });
+    expect(readJson(tree, 'apps/other/figcraft/figcraft.json')).toMatchObject({ kit: 'design/another.figcraft', composition: 'design/another.composition.json' });
+    expect(readJson(tree, 'packages/material/figcraft/figcraft.json').kit).toBeUndefined();
+  });
+
   it('adds the library to projects that do not list it yet', async () => {
     writeJson(tree, 'apps/viewer/figcraft/figcraft.json', { mode: 'application', docName: 'v', designFile: 'a.figcraft' });
     writeSource('3');

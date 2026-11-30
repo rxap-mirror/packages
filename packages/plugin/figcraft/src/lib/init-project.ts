@@ -1,4 +1,4 @@
-import { joinPathFragments, ProjectConfiguration, readProjectConfiguration, Tree, updateProjectConfiguration } from '@nx/devkit';
+import { joinPathFragments, ProjectConfiguration, readJson, readProjectConfiguration, Tree, updateProjectConfiguration, writeJson } from '@nx/devkit';
 import type { FigcraftConfig } from '@rxap/figcraft';
 
 export const CONFIG_FILE = 'figcraft.json';
@@ -26,19 +26,34 @@ export function applyTargets(
   extra: Record<string, Record<string, unknown>> = {},
   designFile?: string,
 ): void {
-  const project = readProjectConfiguration(tree, projectName);
-  project.targets ??= {};
-  for (const [name, target] of Object.entries(figcraftTargets())) {
-    const existing = (project.targets[name] ??= target) as Record<string, any>;
-    for (const [key, value] of Object.entries(extra[name] ?? {})) existing[key] ??= value;
-    if (designFile && name === 'figcraft-build') (existing['options'] ??= {})['output'] ??= designFile;
+  editProject(tree, projectName, (project) => {
+    project.targets ??= {};
+    for (const [name, target] of Object.entries(figcraftTargets())) {
+      const existing = (project.targets[name] ??= target) as Record<string, any>;
+      for (const [key, value] of Object.entries(extra[name] ?? {})) existing[key] ??= value;
+      if (designFile && name === 'figcraft-build') (existing['options'] ??= {})['output'] ??= designFile;
+    }
+    project.tags ??= [];
+    if (!project.tags.includes('figcraft')) project.tags.push('figcraft');
+  });
+}
+
+/**
+ * Changes a project's configuration. A project with a `project.json` is edited in place, so nothing but what `change`
+ * touches is rewritten: Nx's own read and write turns the string "comment" keys some projects keep next to their
+ * configurations (`"// dev": "..."`) into objects and reorders keys. A project defined in a `package.json` goes through Nx.
+ */
+export function editProject(tree: Tree, projectName: string, change: (project: ProjectConfiguration) => void): void {
+  const config = readProjectConfiguration(tree, projectName);
+  const file = joinPathFragments(config.root, 'project.json');
+  if (tree.exists(file)) {
+    const json = readJson<ProjectConfiguration>(tree, file);
+    change(json);
+    writeJson(tree, file, json);
+    return;
   }
-  project.tags ??= [];
-  if (!project.tags.includes('figcraft')) project.tags.push('figcraft');
-  updateProjectConfiguration(tree, projectName, project);
-  // Nx writes the keys of a target in its own order the next time it reads the file; write that order now, so a
-  // re-run changes nothing.
-  updateProjectConfiguration(tree, projectName, readProjectConfiguration(tree, projectName));
+  change(config);
+  updateProjectConfiguration(tree, projectName, config);
 }
 
 /** The folder of the static styleguide build: the declared output of `prism-build`, else the default. */

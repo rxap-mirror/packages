@@ -59,6 +59,33 @@ describe('init-library generator', () => {
     expect(tree.read('packages/tour/project.json', 'utf-8')).toBe(once);
   });
 
+  it('adds its targets to project.json without rewriting what is there (comment keys, key order)', async () => {
+    const original = {
+      name: 'tour',
+      $schema: '../../node_modules/nx/schemas/project-schema.json',
+      root: 'packages/tour',
+      sourceRoot: 'packages/tour/src',
+      projectType: 'library',
+      tags: [],
+      targets: {
+        'prism-build': {
+          executor: 'nx:run-commands',
+          outputs: ['{workspaceRoot}/dist/prism/tour'],
+          defaultConfiguration: 'production',
+          options: { command: 'x' },
+          configurations: { '// dev-fixture': 'a comment, not a configuration', production: { command: 'y' } },
+        },
+      },
+    };
+    tree.write('packages/tour/project.json', JSON.stringify(original, null, 2) + '\n');
+    await initLibraryGenerator(tree, { project: 'tour', skipFormat: true });
+    const after = readJson(tree, 'packages/tour/project.json');
+    expect(after.targets['prism-build']).toEqual(original.targets['prism-build']);
+    expect(Object.keys(after.targets['prism-build'])).toEqual(Object.keys(original.targets['prism-build']));
+    expect(after.targets['figcraft-build'].executor).toBe('@rxap/plugin-figcraft:build');
+    expect(after.tags).toEqual(['figcraft']);
+  });
+
   it('creates empty overrides.json and runs init for the workspace', async () => {
     await initLibraryGenerator(tree, { project: 'tour', skipFormat: true });
     expect(readJson(tree, 'packages/tour/figcraft/overrides.json').accept).toEqual([]);

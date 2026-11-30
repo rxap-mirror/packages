@@ -73,13 +73,20 @@ function initTargetDefaults(tree: Tree, designDir: string) {
     nxJson,
     'figcraft-build',
     {
-      cache: true,
+      // Not cached: the design file is both the output and, for the next run, what a designer edited. A cache hit would
+      // restore the old output over those edits without a warning. The build is fast; the capture is the cached part.
+      cache: false,
       dependsOn: ['^figcraft-build', 'figcraft-capture'],
       inputs,
-      outputs: ['{options.output}'],
     },
     Strategy.MERGE,
   );
+  // an older init cached the build and declared the design file as its output
+  const build = nxJson.targetDefaults?.['figcraft-build'] as { cache?: boolean; outputs?: string[] } | undefined;
+  if (build && !Array.isArray(build)) {
+    build.cache = false;
+    if (JSON.stringify(build.outputs) === JSON.stringify(['{options.output}'])) delete build.outputs;
+  }
   CoerceTargetDefaults(
     nxJson,
     'figcraft-verify',

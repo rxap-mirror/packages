@@ -1,5 +1,5 @@
 import { formatFiles, getProjects, joinPathFragments, readProjectConfiguration, Tree, visitNotIgnoredFiles } from '@nx/devkit';
-import { emptyOverrides, emptyPrototype } from '@rxap/figcraft';
+import { DEFAULT_OVERLAY_OPENERS, emptyOverrides, emptyPrototype } from '@rxap/figcraft';
 import { GenerateSerializedSchematicFile } from '@rxap/workspace-utilities';
 import { applyTargets, prismOutputPath, writeConfig, writeIfMissing } from '../../lib/init-project';
 import { PROFILE } from '../record-finding/generator';
@@ -40,13 +40,19 @@ ${rows.length ? rows.join('\n') : '_none found_'}
 `;
 }
 
-/** Components with a selector but no @Showcase. */
+/**
+ * Components but no @Showcase. The decorators of a class are everything between the previous class and this one, in any
+ * order (`@Showcase<T>({...})` is written before `@Component` as often as after it).
+ */
 export function missingShowcases(tree: Tree, files: string[]): string[] {
   const missing: string[] = [];
   for (const f of files.filter((x) => x.endsWith('.ts'))) {
     const text = tree.read(f, 'utf-8') as string;
-    for (const m of text.matchAll(/@Component\s*\(\s*\{[\s\S]*?\}\s*\)\s*((?:@\w+\([\s\S]*?\)\s*)*)export\s+class\s+(\w+)/g)) {
-      if (!/@Showcase\b/.test(m[0])) missing.push(m[2]);
+    let from = 0;
+    for (const m of text.matchAll(/export\s+(?:abstract\s+)?class\s+(\w+)/g)) {
+      const decorators = text.slice(from, m.index);
+      from = m.index + m[0].length;
+      if (/@Component\s*\(/.test(decorators) && !/@Showcase\b/.test(decorators)) missing.push(m[1]);
     }
   }
   return missing;
@@ -95,6 +101,7 @@ export async function initApplicationGenerator(tree: Tree, options: InitApplicat
       rootSelector: options.rootSelector ?? selector,
       routes,
       viewports: options.viewports ?? [1440, 390],
+      overlayOpeners: DEFAULT_OVERLAY_OPENERS,
       prismOutputPath: prismOutputPath(prism, options.prismProject ?? name),
     },
     options.overwrite,

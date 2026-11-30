@@ -1,5 +1,6 @@
 import { addProjectConfiguration, readJson, readProjectConfiguration, Tree, writeJson } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
+import { DEFAULT_OVERLAY_OPENERS } from '@rxap/figcraft';
 import { initApplicationGenerator } from './generator';
 
 describe('init-application generator', () => {
@@ -109,6 +110,31 @@ describe('init-application generator', () => {
     expect(warned).toContain('HeroComponent');
     expect(warned).toContain('@rxap/plugin-ng-prism');
     expect(warned).not.toContain('AppComponent');
+  });
+
+  it('prefills the overlay openers with the defaults, so they can be adjusted in figcraft.json', async () => {
+    await initApplicationGenerator(tree, { project: 'viewer', skipFormat: true });
+    const openers = readJson(tree, 'apps/viewer/figcraft/figcraft.json').overlayOpeners;
+    expect(openers).toEqual(DEFAULT_OVERLAY_OPENERS);
+    expect(openers.length).toBeGreaterThan(0);
+  });
+
+  it('sees a @Showcase written before the @Component, with generics and nested braces', async () => {
+    tree.write(
+      'apps/viewer/src/app/before.component.ts',
+      [
+        "@Showcase<BeforeComponent>({ title: 'Before', variants: [{ name: 'a', inputs: { x: { y: 1 } } }] })",
+        "@Component({ selector: 'ed-before', template: '' })",
+        'export class BeforeComponent {}',
+        '',
+        "@Component({ selector: 'ed-after', template: '' })",
+        'export class AfterComponent {}',
+      ].join('\n'),
+    );
+    await initApplicationGenerator(tree, { project: 'viewer', skipFormat: true });
+    const warned = (console.warn as jest.Mock).mock.calls.flat().join('\n');
+    expect(warned).not.toContain('BeforeComponent');
+    expect(warned).toContain('AfterComponent');
   });
 
   it('honours the options', async () => {

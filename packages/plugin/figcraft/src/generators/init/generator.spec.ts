@@ -21,16 +21,28 @@ describe('init generator', () => {
     expect(defaults['figcraft-changes'].dependsOn).toBeUndefined();
   });
 
-  it('caches capture and build with the styleguide build, the configuration and the kit as inputs', async () => {
+  it('caches capture, but never the build: restoring a cached design file would overwrite a designer\'s edits', async () => {
     await initGenerator(tree, { skipFormat: true });
     const defaults = readJson(tree, 'nx.json').targetDefaults;
-    expect(defaults['figcraft-build'].cache).toBe(true);
+    expect(defaults['figcraft-build'].cache).toBe(false);
+    expect(defaults['figcraft-build'].outputs).toBeUndefined();
     expect(defaults['figcraft-capture'].cache).toBe(true);
     expect(defaults['figcraft-verify'].cache).toBe(false);
     expect(defaults['figcraft-build'].inputs).toEqual(
       expect.arrayContaining(['{projectRoot}/figcraft/**/*', '{workspaceRoot}/design/*.figcraft']),
     );
     expect(defaults['figcraft-capture'].outputs).toEqual(['{workspaceRoot}/tmp/figcraft-cache/{projectName}']);
+  });
+
+  it('turns the cache off of a build default an older init wrote', async () => {
+    updateJson(tree, 'nx.json', (j) => {
+      j.targetDefaults = { 'figcraft-build': { cache: true, outputs: ['{options.output}'] } };
+      return j;
+    });
+    await initGenerator(tree, { skipFormat: true });
+    const build = readJson(tree, 'nx.json').targetDefaults['figcraft-build'];
+    expect(build.cache).toBe(false);
+    expect(build.outputs).toBeUndefined();
   });
 
   it('invalidates a build when a dependency changed, but never because of a design file', async () => {
