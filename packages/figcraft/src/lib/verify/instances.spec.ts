@@ -37,6 +37,16 @@ describe('checkInstances', () => {
     expect(checkInstances(d, { selectors: ['ed-pdf'], selectorOf: { Other: 'ed-other' } })).toHaveLength(1);
   });
 
+  it('reports a derived variant as missing-showcase, with where the state is used', () => {
+    const d = doc();
+    d.nodes['v'].plugin_data = { prismKey: 'ui/EdPdfComponent/derived-1', derived: 'EdDialogComponent 0@390:advanced' };
+    d.nodes['v'].parent = 'set';
+    d.nodes['set'] = { id: 'set', type: 'componentSet', name: 'ed-pdf', parent: 'p', children: ['v'] } as never;
+    const f = checkInstances(d, { selectors: [] });
+    expect(f).toEqual([{ check: 'instances', item: 'ed-pdf / variant=Default, state=default', message: expect.stringContaining('missing-showcase') }]);
+    expect(f[0].message).toContain('EdDialogComponent 0@390:advanced');
+  });
+
   it('does not report the layers inside an instance (they are the main component\'s own)', () => {
     const d = doc();
     d.nodes['i'].children = ['s'];

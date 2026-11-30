@@ -50,6 +50,8 @@ export interface CaptureRecord {
   outletFor?: string;
   /** an overlay capture: the route it is opened over */
   overlayOver?: string;
+  /** a variant the build derived from a usage (decision 6, the bridge): there is no capture of it in the cache */
+  derived?: { origin: string; uses: number };
 }
 
 export interface CacheEntry {

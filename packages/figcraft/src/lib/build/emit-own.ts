@@ -6,7 +6,7 @@ import { ownSetsOf, ownVariants } from './own-registry';
 import type { BuildContext, BuildLayer, LayerCtx } from './types';
 
 const state = (bc: BuildContext): NonNullable<BuildContext['report']['ownInstances']> =>
-  (bc.report.ownInstances ??= { instances: 0, mismatches: [], layerCopies: [], textsUnpaired: [] });
+  (bc.report.ownInstances ??= { instances: 0, mismatches: [], layerCopies: [], textsUnpaired: [], derived: [] });
 
 /**
  * The variant node a host is an instance of: an id of an earlier page, or the reference of a variant drawn earlier in this

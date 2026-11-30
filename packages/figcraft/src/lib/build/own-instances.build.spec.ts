@@ -95,4 +95,23 @@ describeIfZip('own components as instances (decision 6)', () => {
     write(index(), { AOuter: cyc, BInner: cyc2 });
     await expect(run()).rejects.toThrow(/embed each other/);
   });
+
+  it('adds a derived variant to the set of the embedded component when no showcase variant fits the usage, and instances it', async () => {
+    // Outer shows Inner at another width and with another structure than Inner's only showcase variant
+    const wide = tree([{ type: 'frame', fcId: 'o', host: 'x-outer', name: 'x-outer', x: 0, y: 0, width: 400, height: 40, children: [{ type: 'frame', fcId: 'h', host: 'x-inner', name: 'x-inner', x: 0, y: 0, width: 300, height: 40, children: [{ type: 'frame', fcId: 'a', name: 'div.stack', x: 0, y: 0, width: 300, height: 20, children: [txt('t1', 'One'), txt('t2', 'Two')] }, { type: 'frame', fcId: 'b', name: 'div.more', x: 0, y: 20, width: 300, height: 20, children: [txt('t3', 'Three')] }] }] }]);
+    write(index(), { AOuter: wide, BInner: innerCapture });
+    const { result, steps } = await run();
+    expect(result.report.ownInstances?.derived).toHaveLength(1);
+    expect(result.report.ownInstances?.derived[0]).toMatch(/BInner\/derived-[0-9a-f]{8} \(AOuter 0, 1 use/);
+    // the set of Inner holds two variants (the showcase one and the derived one), and the instance targets the derived one
+    expect(steps.filter((s) => s.command === 'node.set' && JSON.stringify(s.params).includes('"derived"')).length).toBeGreaterThan(0);
+    expect(steps.filter((s) => s.command === 'instance.create')).toHaveLength(1);
+    expect(result.report.ownInstances).toMatchObject({ mismatches: [], layerCopies: [] });
+  });
+
+  it('adds no derived variant when a showcase variant fits (same structure, same width)', async () => {
+    write(index(), { AOuter: outerCapture, BInner: innerCapture });
+    const { result } = await run();
+    expect(result.report.ownInstances?.derived ?? []).toEqual([]);
+  });
 });

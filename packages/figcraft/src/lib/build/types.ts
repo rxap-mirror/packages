@@ -163,7 +163,7 @@ export interface BuildReport {
   tiers: Record<string, string>;
   instances?: number;
   /** instances of the app's own components (decision 6) */
-  ownInstances?: { instances: number; mismatches: string[]; layerCopies: string[]; textsUnpaired: string[] };
+  ownInstances?: { instances: number; mismatches: string[]; layerCopies: string[]; textsUnpaired: string[]; derived: string[] };
   missingSlots?: Record<string, number>;
   screens?: { drawn: string[]; missing: string[] };
   prototype?: Record<string, unknown>;

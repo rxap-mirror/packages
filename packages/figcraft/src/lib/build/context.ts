@@ -1,5 +1,6 @@
 // The BuildContext: everything the old build.mjs kept in module globals (the kit, the token model, the report, the
 // imported variables, the variant references, the captures, the fonts, the forge), created once per build.
+import { installDerivedVariants } from './own-derived';
 import { execFileSync } from 'node:child_process';
 import * as path from 'node:path';
 import * as fs from 'node:fs';
@@ -155,7 +156,7 @@ export function createBuildContext(options: BuildOptions, seams: ContextSeams = 
     return fcCache.get(family) ?? null;
   };
 
-  return {
+  const bc: BuildContext = {
     workspaceRoot,
     config,
     options,
@@ -198,6 +199,15 @@ export function createBuildContext(options: BuildOptions, seams: ContextSeams = 
     log,
     warn,
   };
+  // The bridge of decision 6: states and widths of an embedded component that no showcase variant shows get a derived variant.
+  if (config.ownInstances && config.mode !== 'kit') {
+    const derived = installDerivedVariants(bc);
+    if (derived.length) {
+      report.ownInstances = { instances: 0, mismatches: [], layerCopies: [], textsUnpaired: [], derived: derived.map((d) => `${d.target.entry.className}/${d.key} (${d.origin}, ${d.uses} use(s))`) };
+      log(`[figcraft-build] ${derived.length} derived variant(s) for states no showcase variant shows`);
+    }
+  }
+  return bc;
 }
 
 /** `sets` of the compose.json of a kit; none for another mode. */

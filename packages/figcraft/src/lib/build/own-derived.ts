@@ -1,0 +1,105 @@
+// The bridge of decision 6: a state or width in which an own component is embedded but that no showcase variant shows (the
+// dialog's advanced area at 390 px, a list at another width). Until the showcase has it, the build adds a derived variant to
+// the component's set, generated from the usage, so the embedded host is still an instance of its set. verify reports each
+// derived variant as `missing-showcase`; a real showcase variant that fits replaces it in the next build.
+import { createHash } from 'node:crypto';
+import type { CacheEntry, CaptureFile, CaptureRecord } from '../capture/cache-types';
+import { ok } from './geometry';
+import { alignTextOverrides, bestVariant, MISMATCH_BELOW, shapeOf, type OwnVariant } from './own-instances';
+import { ownSetsOf, ownVariants, type OwnSet } from './own-registry';
+import type { BuildContext, BuildLayer, BuildProject } from './types';
+
+/** Width and height the host may differ from a variant by and still count as the same state. */
+const WIDTH_TOLERANCE = 1.5;
+
+/** A showcase variant fits a host: the same structure, no text without a counterpart, the same width. */
+export function fits(host: BuildLayer, variants: OwnVariant[]): boolean {
+  const best = bestVariant(host.children ?? [], variants, { width: host.width as number, height: host.height as number });
+  if (!best || best.score < MISMATCH_BELOW) return false;
+  const variant = variants.find((v) => v.key === best.key)!;
+  if (Math.abs((variant.width ?? (host.width as number)) - (host.width as number)) > WIDTH_TOLERANCE) return false;
+  // content that is centred or pinned to the bottom sits elsewhere at another height
+  if (Math.abs((variant.height ?? (host.height as number)) - (host.height as number)) > WIDTH_TOLERANCE) return false;
+  return alignTextOverrides(variant.tree, host.children ?? []).unpaired === 0;
+}
+
+const hash8 = (text: string): string => createHash('sha256').update(text).digest('hex').slice(0, 8);
+
+interface Derived {
+  key: string;
+  target: OwnSet;
+  host: BuildLayer;
+  origin: string;
+  data: CaptureFile;
+  uses: number;
+}
+
+/** The derived variants of the project's own components, found in every capture that embeds them. */
+export function deriveVariants(bc: BuildContext): Derived[] {
+  const own = ownSetsOf(bc);
+  const found = new Map<string, Derived>();
+  const showcase = new Map<string, OwnVariant[]>();
+  const variantsOf = (set: OwnSet): OwnVariant[] => {
+    let v = showcase.get(set.entry.className);
+    if (!v) showcase.set(set.entry.className, (v = ownVariants(bc, set)));
+    return v;
+  };
+  for (const project of bc.projects) {
+    for (const entry of bc.captures[project.name]?.entries ?? []) {
+      if (bc.only && !bc.only.has(entry.className)) continue;
+      for (const cap of entry.captures.filter(ok)) {
+        const data = bc.readCapture(project, entry, cap);
+        const origin = `${entry.className} ${cap.key}`;
+        const visit = (layers: BuildLayer[] | undefined) => {
+          for (const l of layers ?? []) {
+            const target = l['host'] ? own.get(String(l['host'])) : undefined;
+            if (!target) {
+              visit(l.children);
+              continue;
+            }
+            // a showcase draws its component (several times) inside a demo page: what is inside those hosts is the set itself
+            if (target.entry.className === entry.className) {
+              visit(l.children);
+              continue;
+            }
+            if (fits(l, variantsOf(target))) continue;
+            const shape = shapeOf(l.children).join('|');
+            const key = `derived-${hash8(`${target.selector}|${shape}|${Math.round(l.width as number)}x${Math.round(l.height as number)}`)}`;
+            const known = found.get(`${target.entry.className}/${key}`);
+            if (known) known.uses++;
+            else found.set(`${target.entry.className}/${key}`, { key, target, host: l, origin, data, uses: 1 });
+            // the layers of the derived variant draw what is inside the host: hosts of other components in there need theirs
+            visit(l.children);
+          }
+        };
+        visit(data.tree.children as BuildLayer[]);
+      }
+    }
+  }
+  return [...found.values()];
+}
+
+/**
+ * Adds the derived variants to the capture index in memory (a capture record and a variant per derived variant) and makes
+ * `readCapture` serve them from the usage that produced them. Returns them for the report.
+ */
+export function installDerivedVariants(bc: BuildContext): Derived[] {
+  const derived = deriveVariants(bc);
+  if (!derived.length) return derived;
+  const served = new Map<string, CaptureFile>();
+  for (const d of derived) {
+    const entry: CacheEntry = d.target.entry;
+    const index = Math.max(-1, ...entry.variants.map((v) => v.index)) + 1;
+    const width = Math.max(1, Math.round(d.host.width as number));
+    const height = Math.max(1, Math.round(d.host.height as number));
+    const record: CaptureRecord & { derived: { origin: string; uses: number } } = { key: d.key, variant: index, state: null, width, height, derived: { origin: d.origin, uses: d.uses } };
+    entry.captures.push(record);
+    entry.variants.push({ index, name: `derived ${d.origin}`, description: `Derived from the usage in ${d.origin} (${d.uses} use(s)); add it as an @Showcase variant of ${entry.className}.`, template: null, inputs: null });
+    // the root host sits at the origin of the variant, as it does in the component's own captures
+    const root: BuildLayer = { ...d.host, x: 0, y: 0 };
+    served.set(`${entry.className}/${d.key}`, { tree: { width, height, children: [root as never] }, dark: d.data.dark, decl: d.data.decl });
+  }
+  const base = bc.readCapture;
+  (bc as { readCapture: BuildContext['readCapture'] }).readCapture = (project: BuildProject, entry: CacheEntry, cap: CaptureRecord) => served.get(`${entry.className}/${cap.key}`) ?? base(project, entry, cap);
+  return derived;
+}

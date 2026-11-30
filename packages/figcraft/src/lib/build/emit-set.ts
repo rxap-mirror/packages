@@ -72,8 +72,8 @@ export function emitComponentSet(
         ),
         ...(cap.outlets?.length ? fixedLayers(data.tree.children) : []),
       ],
-      pluginData: { prismKey: `${project.name}/${entry.className}/${cap.key}` },
-      description: v?.template ?? '',
+      pluginData: { prismKey: `${project.name}/${entry.className}/${cap.key}`, ...(cap.derived && { derived: cap.derived.origin }) },
+      description: cap.derived ? (v?.description ?? '') : (v?.template ?? ''),
     };
     const ref = emitLayer(bc, s, root, section, {
       outlets,

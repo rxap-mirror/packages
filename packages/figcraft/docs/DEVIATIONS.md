@@ -93,3 +93,13 @@ is an **instance of the variant of its set** that looks most like it:
   composition, so their components become instances too.
 - **Not yet (phase 2):** slots for projected content (`ng-content`) of own sets, text properties, a contract file for own sets,
   library mode against other libraries of the same workspace.
+
+### The bridge: derived variants (decision 6, user decision C, 2026-11-30)
+
+Target: every state and width in which a component is embedded is an `@Showcase` variant of that component. Until then
+(`build/own-derived.ts`): a host that no showcase variant fits (structure below 0.8, a text without counterpart, or width or height
+more than 1.5 px off) gets a **derived variant** in the set of its component, generated from the usage capture, and the instance
+uses it. It is marked (`pluginData.derived` = where it is used, description, variant name `derived <class> <key>`), named by a
+hash of selector, structure and size (stable across builds), and listed in `build-report.json` → `ownInstances.derived`.
+`verify --checks instances` reports each as `missing-showcase` (the to-do list for the showcases). A showcase variant that fits
+the usage replaces it in the next build. Known limit: a derived variant does not follow edits of the other variants.

@@ -39,6 +39,13 @@ export function checkInstances(doc: VerifyDoc, input: InstancesInput): Finding[]
       findings.push({ check: 'instances', item: [page?.name, parent.name, n.name].filter(Boolean).join(' / '), message: `layer-copy: ${n.name} is drawn as layers, not as an instance of its set` });
     }
   }
+  // a variant the build derived from a usage (the bridge): the component's showcase has to show that state
+  for (const n of Object.values(doc.nodes)) {
+    const origin = n.type === 'component' ? n.plugin_data?.['derived'] : undefined;
+    if (!origin || !n.parent) continue;
+    const set = doc.nodes[n.parent];
+    findings.push({ check: 'instances', item: `${set?.name ?? n.name} / ${n.name}`, message: `missing-showcase: add the state used in ${origin} as an @Showcase variant of ${set?.name ?? 'the component'}` });
+  }
   for (const m of input.layerCopies ?? []) findings.push({ check: 'instances', item: m, message: 'layer-copy: the embedded component is drawn as layers' });
   for (const m of input.mismatches ?? []) findings.push({ check: 'instances', item: m, message: 'instance-mismatch: no variant of the set fits; the nearest one is instanced with overrides' });
   return findings;
