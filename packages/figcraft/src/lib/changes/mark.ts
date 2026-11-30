@@ -1,5 +1,6 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { readDocument, writeDocument } from '../io/document';
 import { pack, unpack } from '../io/zip';
 import type { DocNode, DocNodes } from '../model/types';
 import { generatedHash, generatedProps, snapshotOf } from './hash';
@@ -53,9 +54,9 @@ export function markGeneratedFile(file: string, options: MarkOptions = {}): Mark
   const dir = unpack(file, 'figcraft-mark-');
   try {
     const docFile = path.join(dir, 'document.json');
-    const doc = JSON.parse(fs.readFileSync(docFile, 'utf8')) as { nodes: DocNodes };
+    const { doc, numeric } = readDocument<{ nodes: DocNodes }>(docFile);
     const result = markGenerated(doc.nodes, options);
-    fs.writeFileSync(docFile, JSON.stringify(doc));
+    writeDocument(docFile, doc, numeric);
     pack(dir, file);
     return result;
   } finally {

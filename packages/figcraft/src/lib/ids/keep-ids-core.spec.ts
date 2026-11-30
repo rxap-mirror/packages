@@ -48,6 +48,19 @@ describe('matchNodes', () => {
     expect(map.get('11')).toBe('2'); // same type in order under the matched parent
   });
 
+  it('also matches the hidden page of FigCraft\'s library copies (not listed in `pages`), so identical files keep every id', () => {
+    const lib = (ids: string[]): Spec => [ids[0], 'page', 'Library components', undefined, [[ids[1], 'component', 'copy', 'kit/Button']]];
+    const prev = doc([['1', 'page', 'A']]);
+    const next = doc([['10', 'page', 'A']]);
+    for (const [d, ids] of [[prev, ['5', '6']], [next, ['50', '60']]] as const) {
+      const hidden = doc([lib([...ids])]);
+      Object.assign(d.nodes, hidden.nodes);
+    }
+    const map = matchNodes(prev, next);
+    expect(map.get('50')).toBe('5');
+    expect(map.get('60')).toBe('6');
+  });
+
   it('matches layers that share a prismKey (a section of the same name on two pages) each to the one on its own page', () => {
     const prev = doc([
       ['1', 'page', 'Components', undefined, [['2', 'section', 'ui', 'p/section/ui']]],

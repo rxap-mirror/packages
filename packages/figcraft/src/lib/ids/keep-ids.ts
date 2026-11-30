@@ -12,6 +12,7 @@
 // - carries the pages the build does not generate (hand pages) over from the previous file.
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { readDocument, writeDocument } from '../io/document';
 import { pack, unpack } from '../io/zip';
 import type { DesignChange } from '../changes/detect';
 import type { ManifestEntry } from '../changes/manifest';
@@ -31,7 +32,7 @@ import {
   type Graft,
 } from './keep-ids-core';
 
-const readDoc = (dir: string): FigDoc => JSON.parse(fs.readFileSync(path.join(dir, 'document.json'), 'utf8'));
+const readDoc = (dir: string) => readDocument<FigDoc>(path.join(dir, 'document.json'));
 
 export interface KeepIdsOptions {
   handPages?: string[];
@@ -55,8 +56,8 @@ export function keepIds(prevFile: string, nextFile: string, { handPages = [], de
   const prevDir = unpack(prevFile);
   const nextDir = unpack(nextFile);
   try {
-    const prev = readDoc(prevDir);
-    const next = readDoc(nextDir);
+    const { doc: prev } = readDoc(prevDir);
+    const { doc: next, numeric } = readDoc(nextDir);
     // a corrupt previous file would send every walk up the tree into a loop: stop with a clear error
     assertAcyclic(prev.nodes);
     // Layers drawn by hand into a generated container keep their ids (no generated layer may take one); deleted ones are
@@ -108,7 +109,7 @@ export function keepIds(prevFile: string, nextFile: string, { handPages = [], de
       dropped: [...pages.grafted.dropped.map((g) => grafts.get(g)), ...removed.dropped.map((d) => deletions.get(d))] as DesignChange[],
     };
 
-    fs.writeFileSync(path.join(nextDir, 'document.json'), JSON.stringify(next));
+    writeDocument(path.join(nextDir, 'document.json'), next, numeric);
     fs.rmSync(path.join(nextDir, 'library'), { recursive: true, force: true });
     if (fs.existsSync(path.join(prevDir, 'library'))) {
       fs.cpSync(path.join(prevDir, 'library'), path.join(nextDir, 'library'), { recursive: true });

@@ -36,11 +36,13 @@ export * from './lib/model/types';
 // endregion
 
 // region io
+export * from './lib/io/document';
 export * from './lib/io/figcraft-cli';
 export * from './lib/io/zip';
 // endregion
 
 // region ids
+export * from './lib/ids/doc-ids';
 export * from './lib/ids/keep-ids-core';
 export * from './lib/ids/keep-ids';
 // endregion
@@ -58,6 +60,7 @@ export * from './lib/cli/default-deps';
 // region changes
 export * from './lib/changes/detect';
 export * from './lib/changes/hash';
+export * from './lib/changes/instance-layers';
 export * from './lib/changes/manifest';
 export * from './lib/changes/mark';
 // endregion

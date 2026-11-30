@@ -148,6 +148,8 @@ export function createFigcraftCli({
       const args = ['run', file];
       if (opts.in) args.push('--in', opts.in);
       if (opts.out) args.push('--out', opts.out);
+      // figcraft-cli >= 0.19 refuses to replace its input unless told to
+      if (opts.in && opts.out && path.resolve(opts.in) === path.resolve(opts.out)) args.push('--in-place');
       const limit = opts.timeoutMs ?? timeoutMs;
       const started = Date.now();
       let stdout: string;

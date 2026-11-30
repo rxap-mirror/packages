@@ -59,4 +59,39 @@ describe('parseRoutes', () => {
       bootstrapApplication(App, { providers: [provideRouter([{ path: 'a', component: A }, ...other])] });`);
     expect(routes).toEqual([{ route: '/a', classes: ['A'] }]);
   });
+
+  it('follows `children` and spreads that name an array of the same file', () => {
+    const routes = parseRoutes(`
+      const iirdsRoutes: Routes = [
+        { path: 'details', component: DetailsComponent },
+        { path: 'search', component: SearchComponent },
+      ];
+      const extra = [{ path: 'help', component: HelpComponent }];
+      export const routes: Routes = [
+        { path: 'iirds/:language', component: LayoutComponent, children: iirdsRoutes },
+        { path: 'more', children: [...extra] },
+        { path: '', component: HomeComponent },
+      ];`);
+    expect(routes).toEqual([
+      { route: '/iirds/:language/details', classes: ['LayoutComponent', 'DetailsComponent'] },
+      { route: '/iirds/:language/search', classes: ['LayoutComponent', 'SearchComponent'] },
+      { route: '/more/help', classes: ['HelpComponent'] },
+      { route: '/', classes: ['HomeComponent'] },
+    ]);
+  });
+
+  it('does not list the routes of a named children array a second time as top-level routes', () => {
+    const routes = parseRoutes(`
+      const childRoutes: Routes = [{ path: 'a', component: A }];
+      export const routes: Routes = [{ path: 'x', children: childRoutes }];`);
+    expect(routes).toEqual([{ route: '/x/a', classes: ['A'] }]);
+  });
+
+  it('survives routes that name each other', () => {
+    const routes = parseRoutes(`
+      const a: Routes = [{ path: 'a', children: b }];
+      const b: Routes = [{ path: 'b', children: a }];
+      export const routes: Routes = [{ path: 'r', component: R, children: a }];`);
+    expect(routes.length).toBeLessThan(10);
+  });
 });

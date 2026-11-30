@@ -66,6 +66,16 @@ describe('createFigcraftCli', () => {
     expect(fs.existsSync(path.join(dir, 'scripts', 'page-1.json'))).toBe(true);
   });
 
+  it('passes --in-place when the result replaces the input (figcraft-cli >= 0.19 refuses otherwise)', () => {
+    const argsFile = path.join(dir, 'args.txt');
+    const bin = fakeBin(dir, `echo "$@" > ${argsFile}\necho '{"command":"x","ok":true,"result":{},"step":0}'`);
+    const cli = createFigcraftCli({ bin, scriptsDir: path.join(dir, 'scripts') });
+    cli.run([{ command: 'x' }], { in: path.join(dir, 'a.figcraft'), out: path.join(dir, 'x', '..', 'a.figcraft') });
+    expect(fs.readFileSync(argsFile, 'utf8').trim().split(' ').slice(2)).toEqual(['--in', path.join(dir, 'a.figcraft'), '--out', path.join(dir, 'x', '..', 'a.figcraft'), '--in-place']);
+    cli.run([{ command: 'x' }], { in: 'a.figcraft', out: 'b.figcraft' });
+    expect(fs.readFileSync(argsFile, 'utf8')).not.toContain('--in-place');
+  });
+
   it('removes the script file unless keepScripts is set', () => {
     const bin = fakeBin(dir, `echo '{"command":"x","ok":true,"result":{},"step":0}'`);
     const cli = createFigcraftCli({ bin, scriptsDir: path.join(dir, 'scripts') });

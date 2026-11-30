@@ -3,6 +3,7 @@
 
 import { childToken, diffManifest } from '../changes/manifest';
 import { pageOfNode } from '../util/ancestry';
+import { mapDocIds } from './doc-ids';
 
 type Json = any;
 
@@ -134,6 +135,14 @@ export function matchNodes(prev: FigDoc, next: FigDoc, reserved: Iterable<string
     if (o) take(p, o);
     walk(id, o?.id, p.name);
   }
+  // FigCraft keeps its copies of linked library components on a page that `pages` does not list.
+  const listed = new Set(next.pages);
+  for (const p of Object.values(next.nodes)) {
+    if (p.type !== 'page' || listed.has(p.id) || map.has(p.id)) continue;
+    const o = Object.values(prev.nodes).find((x) => x.type === 'page' && x.name === p.name && !used.has(x.id));
+    if (o) take(p, o);
+    walk(p.id, o?.id, p.name);
+  }
   return map;
 }
 
@@ -207,48 +216,7 @@ export function renameStrings(value: Json, map: Map<string, string>): Json {
 
 /** Renames node ids in place: node keys, parents, children, sources, flows, interactions, props, page lists. */
 export function renumber(doc: FigDoc, map: Map<string, string>): void {
-  const id = (i: any) => (i === undefined || i === null ? i : (map.get(i) ?? i));
-  const ids = (list?: any[]) => list?.map(id);
-  const nodes: Record<string, Json> = {};
-  for (const n of Object.values(doc.nodes)) {
-    const m: Json = { ...n, id: id(n.id) };
-    if ('parent' in n) m.parent = id(n.parent);
-    if (n.children) m.children = ids(n.children);
-    if ('source' in n) m.source = id(n.source);
-    if ('component' in n) m.component = id(n.component);
-    if (n.flows?.length) m.flows = n.flows.map((f: Json) => ({ ...f, start: id(f.start) }));
-    // Prototype interactions name their target screen (and nested conditional actions theirs).
-    if (n.interactions?.length) {
-      const remapAction = (a: Json): Json => ({
-        ...a,
-        ...('dest' in a && { dest: id(a.dest) }),
-        ...(a.blocks && {
-          blocks: a.blocks.map((b: Json) => ({ ...b, actions: (b.actions ?? []).map(remapAction) })),
-        }),
-      });
-      m.interactions = n.interactions.map((x: Json) => ({ ...x, actions: (x.actions ?? []).map(remapAction) }));
-    }
-    if (n.props && n.type !== 'instance') {
-      m.props = Object.fromEntries(
-        Object.entries(n.props as Record<string, Json>).map(([k, p]) => [
-          k,
-          p?.type === 'instanceSwap' || p?.type === 'slot'
-            ? { ...p, ...('default' in p && { default: id(p.default) }), ...(p.preferred && { preferred: ids(p.preferred) }) }
-            : p,
-        ]),
-      );
-    }
-    nodes[m.id] = m;
-  }
-  doc.nodes = nodes;
-  doc.pages = ids(doc.pages) as string[];
-  // The table of local copies of linked library components names their node ids too.
-  for (const e of doc.libraries?.components ?? []) {
-    e.root = id(e.root);
-    if (e.ids) e.ids = Object.fromEntries(Object.entries(e.ids).map(([kit, local]) => [kit, id(local)]));
-  }
-  doc.current_page = id(doc.current_page);
-  doc.comments = (doc.comments ?? []).map((c) => ({ ...c, page: id(c.page), ...('anchor' in c && { anchor: id(c.anchor) }) }));
+  mapDocIds(doc, (i) => map.get(i) ?? i);
 }
 
 /** Every node id below `id`, `id` included. */

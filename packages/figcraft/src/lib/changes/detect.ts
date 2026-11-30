@@ -2,6 +2,7 @@ import type { DocNode, DocNodes } from '../model/types';
 import { ancestors } from '../util/ancestry';
 import { GENERATED_KEYS, generatedHash, generatedProps, isHashedValue, stableStringify, valueHash } from './hash';
 import { GENERATED_KEY, GENERATED_PROPS_KEY } from './mark';
+import { editedInstanceLayers } from './instance-layers';
 import { diffManifest } from './manifest';
 
 /** One property of a generated layer that was edited after the build. */
@@ -98,6 +99,12 @@ export function detectChanges(doc: { nodes: DocNodes }, options: DetectOptions =
   for (const n of Object.values(N)) {
     if (n.type === 'instance' || 'source' in n) continue;
     const isContainer = n.plugin_data?.[GENERATED_KEY] !== undefined;
+    // The label of a button, a hidden icon: what was edited inside the instances of a container whose children are still all there
+    // (positions are the key; a deleted or added child shifts them and is reported below).
+    if (isContainer && !diffManifest(N, n)?.deleted.length && !diffManifest(N, n)?.added.length) {
+      const { page, ...rest } = owner(n);
+      for (const l of editedInstanceLayers(N, n)) changes.push({ nodeId: l.id, name: l.name, page, property: '*', newValue: generatedProps(l), ...rest });
+    }
     if (!isContainer && n.type !== 'page') continue;
     const diff = diffManifest(N, n);
     if (!diff) continue;

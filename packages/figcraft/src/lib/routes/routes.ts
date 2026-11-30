@@ -49,8 +49,27 @@ export function parseRoutes(source: string): RouteInfo[] {
     return { cls, file };
   };
 
+  // arrays of the file by name: `children: iirdsRoutes` and `...iirdsRoutes` point at them
+  const named = new Map<string, TS.ArrayLiteralExpression>();
+  const collect = (n: TS.Node) => {
+    if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && n.initializer && ts.isArrayLiteralExpression(n.initializer)) named.set(n.name.text, n.initializer);
+    ts.forEachChild(n, collect);
+  };
+  collect(sf);
+  const arrayOf = (e: TS.Expression | undefined): TS.ArrayLiteralExpression | undefined =>
+    !e ? undefined : ts.isArrayLiteralExpression(e) ? e : ts.isIdentifier(e) ? named.get(e.text) : undefined;
+  const walking = new Set<TS.ArrayLiteralExpression>();
+
   const walk = (routes: TS.ArrayLiteralExpression, base: string[], chain: string[]) => {
+    // routes that name each other would loop
+    if (walking.has(routes)) return;
+    walking.add(routes);
     for (const el of routes.elements) {
+      if (ts.isSpreadElement(el)) {
+        const spread = arrayOf(el.expression);
+        if (spread) walk(spread, base, chain);
+        continue;
+      }
       if (!ts.isObjectLiteralExpression(el)) continue;
       const pathExpr = prop(el, 'path');
       if (!pathExpr || !ts.isStringLiteralLike(pathExpr)) continue;
@@ -68,8 +87,8 @@ export function parseRoutes(source: string): RouteInfo[] {
         else if (file) lazyDefault = file;
       }
 
-      const children = prop(el, 'children');
-      if (children && ts.isArrayLiteralExpression(children)) {
+      const children = arrayOf(prop(el, 'children'));
+      if (children) {
         const before = out.length;
         walk(children, segments, classes);
         // a layout whose children do not cover its own path is not routable itself
@@ -78,6 +97,7 @@ export function parseRoutes(source: string): RouteInfo[] {
         out.push(leaf(segments, classes, lazyDefault));
       }
     }
+    walking.delete(routes);
   };
 
   const leaf = (segments: string[], classes: string[], lazyDefault?: string): RouteInfo => ({
@@ -109,8 +129,13 @@ export function parseRoutes(source: string): RouteInfo[] {
   const inner = new Set<TS.Node>();
   for (const arr of found) {
     const mark = (n: TS.Node) => {
-      if (ts.isPropertyAssignment(n) && ts.isIdentifier(n.name) && n.name.text === 'children' && ts.isArrayLiteralExpression(n.initializer)) {
-        inner.add(n.initializer);
+      if (ts.isPropertyAssignment(n) && ts.isIdentifier(n.name) && n.name.text === 'children') {
+        const target = arrayOf(n.initializer);
+        if (target) inner.add(target);
+      }
+      if (ts.isSpreadElement(n)) {
+        const target = arrayOf(n.expression);
+        if (target) inner.add(target);
       }
       ts.forEachChild(n, mark);
     };

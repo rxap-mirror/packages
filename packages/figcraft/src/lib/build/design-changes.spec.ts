@@ -112,4 +112,26 @@ describeIfZip('applyDesignChanges', () => {
       fs.rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  it('carries the edit of a layer inside an instance (a `*` change with all its generated properties)', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'figcraft-apply-'));
+    try {
+      const src = path.join(dir, 'doc');
+      fs.mkdirSync(src);
+      fs.writeFileSync(path.join(src, 'document.json'), JSON.stringify({ pages: [], nodes: { l: { id: 'l', type: 'text', name: 'label', source: 'k', characters: 'Save', width: 30 }, t: { id: 't', type: 'text', name: 'x', characters: 'a' } } }));
+      const file = path.join(dir, 'a.figcraft');
+      pack(src, file);
+      const result = applyDesignChanges(file, [
+        { nodeId: 'l', name: 'label', page: 'Views', property: '*', newValue: { type: 'text', name: 'label', characters: 'Store', width: 30 } },
+        { nodeId: 't', name: 'x', page: 'Views', property: '*', newValue: { characters: 'b' } },
+      ]);
+      const nodes = readFigcraftDoc<any>(file).nodes;
+      expect(nodes['l'].characters).toBe('Store');
+      expect(nodes['t'].characters).toBe('a'); // a layer outside an instance has a snapshot: `*` there means it cannot be applied
+      expect(result.applied.map((c) => c.nodeId)).toEqual(['l']);
+      expect(result.dropped.map((c) => c.nodeId)).toEqual(['t']);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });

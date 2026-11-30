@@ -5,6 +5,7 @@ import { hasZipTools, pack, readFigcraftDoc } from '../io/zip';
 import { detectChanges, isStructural } from '../changes/detect';
 import { markGenerated } from '../changes/mark';
 import { stampManifests } from '../changes/manifest';
+import { idsToNumbers } from './doc-ids';
 import { keepIds } from './keep-ids';
 
 const describeIfZip = hasZipTools() ? describe : describe.skip;
@@ -48,6 +49,19 @@ describeIfZip('keepIds (needs zip and unzip)', () => {
     expect(Object.keys(doc.nodes).sort()).toEqual(['5', '7']);
     expect(doc.nodes['7'].parent).toBe('5');
     expect(stats.nodes).toMatchObject({ kept: 2, new: 0 });
+  });
+
+  it('keeps the ids of a file whose ids are numbers (figcraft-cli >= 0.19) and writes numbers back', () => {
+    const prev = path.join(dir, 'prev.figcraft');
+    const next = path.join(dir, 'next.figcraft');
+    write(dir, prev, idsToNumbers(baseDoc('5', '7')));
+    write(dir, next, idsToNumbers(baseDoc('1', '2')));
+    const stats = keepIds(prev, next);
+    expect(stats.nodes).toMatchObject({ kept: 2, new: 0, removed: 0 });
+    const doc = JSON.parse(require('node:child_process').execFileSync('unzip', ['-p', next, 'document.json'], { encoding: 'utf8' }));
+    expect(Object.keys(doc.nodes).sort()).toEqual(['5', '7']);
+    expect(doc.nodes['7']).toMatchObject({ id: 7, parent: 5 });
+    expect(doc.pages).toEqual([5]);
   });
 
   it('gives nodes without a match ids above everything the previous file and its library used', () => {

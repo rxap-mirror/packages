@@ -3,8 +3,10 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import type { DesignChange } from '../changes/detect';
+import { stampInstanceLayers } from '../changes/instance-layers';
 import { markGenerated } from '../changes/mark';
 import { stampManifests } from '../changes/manifest';
+import { readDocument, writeDocument } from '../io/document';
 import { pack, unpack } from '../io/zip';
 import type { DocNode, DocNodes } from '../model/types';
 import type { PostProcessContext, PostProcessor } from './types';
@@ -26,7 +28,7 @@ export const markGeneratedLayers: PostProcessor = {
     const dir = unpack(file, 'figcraft-mark-');
     try {
       const docFile = path.join(dir, 'document.json');
-      const doc = JSON.parse(fs.readFileSync(docFile, 'utf8')) as { pages: string[]; nodes: DocNodes };
+      const { doc, numeric } = readDocument<{ pages: string[]; nodes: DocNodes }>(docFile);
       const ids: string[] = [];
       const containers: string[] = [];
       doc.pages.forEach((pageId, i) => {
@@ -36,9 +38,10 @@ export const markGeneratedLayers: PostProcessor = {
         containers.push(pageId);
       });
       markGenerated(doc.nodes, { ids });
+      stampInstanceLayers(doc.nodes, [...containers, ...ids]);
       // after the markers: the manifest of a layer names its children by their markers
       stampManifests(doc.nodes, [...containers, ...ids]);
-      fs.writeFileSync(docFile, JSON.stringify(doc));
+      writeDocument(docFile, doc, numeric);
       pack(dir, file);
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
@@ -64,18 +67,21 @@ export function applyDesignChanges(file: string, changes: DesignChange[]): Appli
   const dir = unpack(file, 'figcraft-apply-');
   try {
     const docFile = path.join(dir, 'document.json');
-    const doc = JSON.parse(fs.readFileSync(docFile, 'utf8')) as { nodes: DocNodes };
+    const { doc, numeric } = readDocument<{ nodes: DocNodes }>(docFile);
     for (const c of changes) {
       const node: DocNode | undefined = doc.nodes[c.nodeId];
-      if (!node || c.property === '*') {
+      // `*` on a layer inside an instance carries all of its generated properties (there is no snapshot to say which one changed)
+      const inInstance = !!node && ('source' in node || node.type === 'instance') && c.property === '*' && !!c.newValue && typeof c.newValue === 'object';
+      if (!node || (c.property === '*' && !inInstance)) {
         result.dropped.push(c);
         continue;
       }
-      if (c.newValue === undefined) delete node[c.property];
+      if (inInstance) Object.assign(node, c.newValue);
+      else if (c.newValue === undefined) delete node[c.property];
       else node[c.property] = c.newValue;
       result.applied.push(c);
     }
-    fs.writeFileSync(docFile, JSON.stringify(doc));
+    writeDocument(docFile, doc, numeric);
     pack(dir, file);
     return result;
   } finally {
