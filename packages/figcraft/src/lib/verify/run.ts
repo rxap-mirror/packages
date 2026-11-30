@@ -131,8 +131,9 @@ export async function runVerify(options: RunVerifyOptions): Promise<RunVerifyOut
   if (checks.has('tiers')) add(checkTiers(options.designDocs ?? []));
   if (checks.has('instances')) {
     const report = readIfExists<{ ownInstances?: { layerCopies?: string[]; mismatches?: string[] } }>(path.join(options.cacheDir, 'build-report.json'))?.ownInstances;
-    const selectors = options.projects.flatMap((p) => readIfExists<CaptureIndex>(path.join(options.cacheDir, p.name, 'index.json'))?.entries ?? []).flatMap((e) => (e.kind === 'component' && e.selector ? [e.selector.split(',')[0].trim()] : []));
-    add(checkInstances(doc, { selectors, layerCopies: report?.layerCopies, mismatches: report?.mismatches }));
+    const entries = options.projects.flatMap((p) => readIfExists<CaptureIndex>(path.join(options.cacheDir, p.name, 'index.json'))?.entries ?? []).filter((e) => e.kind === 'component' && e.selector);
+    const selectorOf = Object.fromEntries(entries.map((e) => [e.className, (e.selector as string).split(',')[0].trim()]));
+    add(checkInstances(doc, { selectors: Object.values(selectorOf), selectorOf, layerCopies: report?.layerCopies, mismatches: report?.mismatches }));
   }
   if (checks.has('references')) {
     for (const p of options.projects) {

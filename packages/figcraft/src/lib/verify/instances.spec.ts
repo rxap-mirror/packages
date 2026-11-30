@@ -30,6 +30,13 @@ describe('checkInstances', () => {
     expect(checkInstances(doc(), { selectors: [] })).toEqual([]);
   });
 
+  it('does not report the own host inside a variant of the component itself (its showcase draws it as layers: that is the set)', () => {
+    const d = doc();
+    d.nodes['v'].plugin_data = { prismKey: 'ui/EdPdfComponent/0' };
+    expect(checkInstances(d, { selectors: ['ed-pdf'], selectorOf: { EdPdfComponent: 'ed-pdf' } })).toEqual([]);
+    expect(checkInstances(d, { selectors: ['ed-pdf'], selectorOf: { Other: 'ed-other' } })).toHaveLength(1);
+  });
+
   it('does not report the layers inside an instance (they are the main component\'s own)', () => {
     const d = doc();
     d.nodes['i'].children = ['s'];
