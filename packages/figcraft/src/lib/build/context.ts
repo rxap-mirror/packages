@@ -7,7 +7,7 @@ import { resolveAdapter, type KitInfo } from '../adapters/adapter';
 import type { CacheEntry, CaptureFile, CaptureIndex, CaptureRecord } from '../capture/cache-types';
 import { cachePaths, type ComposeSets } from '../capture/jobs';
 import { selectorClasses as scanSelectorClasses, type SelectorClass } from '../capture/selector-classes';
-import { createFigcraftCli, probeFonts, type FigcraftCli } from '../io/figcraft-cli';
+import { assertFigcraftCliVersion, createFigcraftCli, probeFonts, type FigcraftCli } from '../io/figcraft-cli';
 import { readFigcraftDoc } from '../io/zip';
 import type { Theme } from '../model/types';
 import { readJson } from '../util/fs';
@@ -98,6 +98,7 @@ const fontconfig = (family: string): string | null => {
 /** The cli of the build: the one in the options, else the real one writing its scripts below the cache. */
 export function resolveCli(options: BuildOptions): FigcraftCli {
   if (options.cli) return options.cli;
+  assertFigcraftCliVersion();
   const cacheRoot = path.resolve(options.workspaceRoot, options.config.cacheDir);
   return createFigcraftCli({
     scriptsDir: path.join(cacheRoot, 'scripts'),

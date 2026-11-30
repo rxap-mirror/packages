@@ -2,7 +2,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import type { OverridesCatalog } from '../catalog/catalog';
 import { DEFAULT_THRESHOLDS, Thresholds } from '../config/config';
-import { createFigcraftCli, FigcraftCli, ScriptStep } from '../io/figcraft-cli';
+import { assertFigcraftCliVersion, createFigcraftCli, FigcraftCli, ScriptStep } from '../io/figcraft-cli';
 import { readFigcraftDoc } from '../io/zip';
 import { readJson, writeJson } from '../util/fs';
 import { overlayPanels } from './accept';
@@ -140,6 +140,7 @@ export async function runVerify(options: RunVerifyOptions): Promise<RunVerifyOut
   if (checks.has('visual') && visualItems.length) {
     const project = options.projects[0].name;
     const surface = options.surface ?? loadSurface(path.join(options.cacheDir, `tokens.${project}.json`));
+    if (!options.cli) assertFigcraftCliVersion();
     const cli = options.cli ?? createFigcraftCli();
     for (const mode of modes) {
       const dir = path.join(options.outDir, mode);

@@ -1,7 +1,7 @@
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { createFigcraftCli, parseStepResults, probeFonts, probeFontsAsync, Script, type FigcraftCli, type ScriptStep } from './figcraft-cli';
+import { assertFigcraftCliVersion, createFigcraftCli, figcraftCliVersion, parseStepResults, probeFonts, probeFontsAsync, Script, type FigcraftCli, type ScriptStep } from './figcraft-cli';
 
 describe('Script', () => {
   it('numbers refs and returns a $ref only for steps that are named', () => {
@@ -142,5 +142,31 @@ describe('probeFontsAsync', () => {
   it('works with a cli that answers asynchronously', async () => {
     const cli: FigcraftCli = { run: async () => [{ ok: true, step: 0, command: 'text.fonts', result: ['Inter'] }] };
     expect([...(await probeFontsAsync(cli))]).toEqual(['Inter']);
+  });
+});
+
+describe('figcraft-cli version', () => {
+  let dir: string;
+  beforeEach(() => {
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'figcraft-ver-'));
+  });
+  afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const bin = (out: string) => fakeBin(dir, `echo '${out}'`);
+
+  it('reads the version `figcraft-cli --version` prints', () => {
+    expect(figcraftCliVersion(bin('figcraft-cli 0.19.2'))).toBe('0.19.2');
+    expect(figcraftCliVersion(bin('nothing useful'))).toBeUndefined();
+    expect(figcraftCliVersion(path.join(dir, 'missing'))).toBeUndefined();
+  });
+
+  it('accepts 0.19.0 and newer', () => {
+    expect(() => assertFigcraftCliVersion(bin('figcraft-cli 0.19.0'))).not.toThrow();
+    expect(() => assertFigcraftCliVersion(bin('figcraft-cli 0.20.1'))).not.toThrow();
+    expect(() => assertFigcraftCliVersion(bin('figcraft-cli 1.0.0'))).not.toThrow();
+  });
+
+  it('refuses an older one, and one that cannot be run, with the version needed', () => {
+    expect(() => assertFigcraftCliVersion(bin('figcraft-cli 0.18.1'))).toThrow(/0\.18\.1[\s\S]*0\.19\.0/);
+    expect(() => assertFigcraftCliVersion(path.join(dir, 'missing'))).toThrow(/figcraft-cli[\s\S]*0\.19\.0/);
   });
 });

@@ -124,6 +124,29 @@ export interface FigcraftCliOptions {
 
 export const DEFAULT_CLI_TIMEOUT_MS = 10 * 60 * 1000;
 
+/** The oldest figcraft-cli the pipeline works with: numeric node ids, `--in-place`, and the fixes of the 0.18 library bugs. */
+export const MIN_FIGCRAFT_CLI = '0.19.0';
+
+/** The version `<bin> --version` prints (`figcraft-cli 0.19.0`); undefined when it cannot be run or says nothing parseable. */
+export function figcraftCliVersion(bin = 'figcraft-cli'): string | undefined {
+  const r = spawnSync(bin, ['--version'], { encoding: 'utf8' });
+  return r.status === 0 ? /(\d+\.\d+\.\d+)/.exec(r.stdout)?.[1] : undefined;
+}
+
+const older = (a: string, b: string): boolean => {
+  const [x, y] = [a, b].map((v) => v.split('.').map(Number));
+  for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] < y[i];
+  return false;
+};
+
+/** Throws a clear error when figcraft-cli is missing or older than `MIN_FIGCRAFT_CLI`. */
+export function assertFigcraftCliVersion(bin = 'figcraft-cli'): string {
+  const version = figcraftCliVersion(bin);
+  if (!version) throw new Error(`figcraft-cli could not be run (\`${bin} --version\`); figcraft-cli >= ${MIN_FIGCRAFT_CLI} is required`);
+  if (older(version, MIN_FIGCRAFT_CLI)) throw new Error(`figcraft-cli ${version} is too old; figcraft-cli >= ${MIN_FIGCRAFT_CLI} is required (numeric node ids, --in-place)`);
+  return version;
+}
+
 /** Whether `figcraft-cli` can be run (component specs skip without it). */
 export function hasFigcraftCli(bin = 'figcraft-cli'): boolean {
   return spawnSync(bin, ['--version'], { stdio: 'ignore' }).status === 0;

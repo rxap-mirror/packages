@@ -1,6 +1,9 @@
 import { readJson, Tree, updateJson } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
+import { assertFigcraftCliVersion } from '@rxap/figcraft';
 import { initGenerator, PLAYWRIGHT_VERSION } from './generator';
+
+jest.mock('@rxap/figcraft', () => ({ ...jest.requireActual('@rxap/figcraft'), assertFigcraftCliVersion: jest.fn() }));
 
 describe('init generator', () => {
   let tree: Tree;
@@ -77,6 +80,16 @@ describe('init generator', () => {
     });
     await initGenerator(tree, { skipFormat: true });
     expect(readJson(tree, 'nx.json').namedInputs.default).toEqual(['{projectRoot}/**/*', '!{projectRoot}/**/*.figcraft']);
+  });
+
+  it('warns when figcraft-cli is too old, and carries on', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation();
+    (assertFigcraftCliVersion as jest.Mock).mockImplementationOnce(() => {
+      throw new Error('figcraft-cli 0.18.1 is too old; figcraft-cli >= 0.19.0 is required');
+    });
+    await initGenerator(tree, { skipFormat: true });
+    expect(warn.mock.calls.flat().join('\n')).toContain('0.19.0');
+    expect(readJson(tree, 'nx.json').targetDefaults['figcraft-build']).toBeDefined();
   });
 
   it('stores *.figcraft files in git lfs and ignores the capture cache', async () => {

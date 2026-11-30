@@ -6,6 +6,7 @@ import {
   GenerateSerializedSchematicFile,
   Strategy,
 } from '@rxap/workspace-utilities';
+import { assertFigcraftCliVersion } from '@rxap/figcraft';
 import { InitGeneratorSchema } from './schema';
 
 /** Version of the figcraft core a generated workspace depends on (set by the release). */
@@ -19,6 +20,13 @@ export const CACHE_DIR = 'tmp/figcraft-cache';
 export async function initGenerator(tree: Tree, options: InitGeneratorSchema) {
   options.designDir ??= 'design';
   console.log('figcraft init generator:', options);
+
+  // the targets need figcraft-cli >= 0.19: say so now instead of in the first build
+  try {
+    assertFigcraftCliVersion();
+  } catch (e) {
+    console.warn(`figcraft init: ${(e as Error).message}`);
+  }
 
   await AddPackageJsonDevDependency(tree, '@rxap/figcraft', FIGCRAFT_VERSION, { soft: true });
   await AddPackageJsonDevDependency(tree, 'playwright', PLAYWRIGHT_VERSION, { soft: true });
