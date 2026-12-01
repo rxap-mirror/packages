@@ -131,6 +131,7 @@ async function applyKitInstanceTexts({ bc, file, cli, pages }: PostProcessContex
       continue;
     }
     if (Object.keys(j.properties).length) commands.push({ command: 'instance.setProperties', params: { ids: [id], properties: j.properties } });
+    if (j.size) commands.push({ command: 'node.set', params: { ids: [id], props: { width: j.size.width, height: j.size.height } } });
     for (const [prop, color] of Object.entries(j.iconColors ?? {})) colorJobs.push({ id, prop, color });
   }
   if (commands.length) await cli.run([{ command: 'command.batch', params: { onError: 'continue', commands } }], { in: file, out: file, label: 'own-props' });

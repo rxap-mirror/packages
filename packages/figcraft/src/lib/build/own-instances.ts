@@ -191,9 +191,9 @@ export const singleLine = (text: BuildLayer): boolean => Number(text.height ?? 0
  * are properties of the nested instance, not text layers. `nth` is the position among the instances of the variant whose name
  * contains this one (`node.find` matches by substring).
  */
-export function kitInstanceOverrides(variant: BuildLayer[], host: BuildLayer[]): { name: string; nth: number; properties: Record<string, string>; iconColors?: Record<string, unknown> }[] {
+export function kitInstanceOverrides(variant: BuildLayer[], host: BuildLayer[]): { name: string; nth: number; properties: Record<string, string>; iconColors?: Record<string, unknown>; size?: { width: number; height: number } }[] {
   const instances = flatten(variant).filter((f) => f.layer.type === 'instance');
-  const out: { name: string; nth: number; properties: Record<string, string>; iconColors?: Record<string, unknown> }[] = [];
+  const out: { name: string; nth: number; properties: Record<string, string>; iconColors?: Record<string, unknown>; size?: { width: number; height: number } }[] = [];
   for (const [v, h] of alignLayers(variant, host).pairs) {
     if (v.layer.type !== 'instance' || h.layer.type !== 'instance') continue;
     const from = (v.layer['texts'] ?? {}) as Record<string, string>;
@@ -203,10 +203,14 @@ export function kitInstanceOverrides(variant: BuildLayer[], host: BuildLayer[]):
     const colorsFrom = (v.layer['iconColors'] ?? {}) as Record<string, unknown>;
     const colorsTo = (h.layer['iconColors'] ?? {}) as Record<string, unknown>;
     const iconColors = Object.fromEntries(Object.entries(colorsTo).filter(([k, c]) => JSON.stringify(c) !== JSON.stringify(colorsFrom[k])));
-    if (!Object.keys(properties).length && !Object.keys(iconColors).length) continue;
+    // a kit instance is as wide as its content (a button as its label): the other text makes another width
+    const width = Number(h.layer.width ?? 0);
+    const height = Number(h.layer.height ?? 0);
+    const resized = Math.abs(width - Number(v.layer.width ?? 0)) > 1 || Math.abs(height - Number(v.layer.height ?? 0)) > 1;
+    if (!Object.keys(properties).length && !Object.keys(iconColors).length && !resized) continue;
     const name = String(v.layer.name ?? '');
     const nth = instances.slice(0, instances.findIndex((f) => f.layer === v.layer)).filter((f) => String(f.layer.name ?? '').toLowerCase().includes(name.toLowerCase())).length;
-    out.push({ name, nth, properties, ...(Object.keys(iconColors).length && { iconColors }) });
+    out.push({ name, nth, properties, ...(Object.keys(iconColors).length && { iconColors }), ...(resized && { size: { width, height } }) });
   }
   return out;
 }

@@ -170,6 +170,9 @@ describe('kitInstanceOverrides of icon colours', () => {
   it('lists the icon colours of nested kit instances that the usage paints differently', () => {
     const primary = { icon: { r: 71, g: 127, b: 176, a: 1 } };
     expect(kitInstanceOverrides(btn(), btn(primary))).toEqual([{ name: 'button', nth: 0, properties: {}, iconColors: primary }]);
+    // a kit instance as wide as its other label
+    const sized = (w: number): BuildLayer[] => [frame('footer', [{ type: 'instance', name: 'button', width: w, height: 40, texts: { label: 'x' } }])];
+    expect(kitInstanceOverrides(sized(165), sized(109))).toEqual([{ name: 'button', nth: 0, properties: {}, size: { width: 109, height: 40 } }]);
     expect(kitInstanceOverrides(btn(primary), btn(primary))).toEqual([]);
   });
 });
