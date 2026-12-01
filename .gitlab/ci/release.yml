@@ -37,6 +37,7 @@
     GIT_DEPTH: 0
     GIT_STRATEGY: clone
     HUSKY: "0"
+    GIT_LFS_SKIP_SMUDGE: "1"
     NX_TUI: "false"
     NX_DAEMON: "false"
     NX_NO_CLOUD: "true"
@@ -50,6 +51,9 @@
       if [ -z "$RELEASE_GITLAB_TOKEN" ]; then
         echo "RELEASE_GITLAB_TOKEN is not set (RELEASE_WORKFLOW.md, activation)"; exit 1
       fi
+    # *.figcraft is tracked with Git LFS (.gitattributes) and the runner's clone installs the LFS git hooks, but this image has no
+    # git-lfs and a release never reads those files (LFS pointers stay pointers): without hooks `git checkout` / `git push` work
+    - git config core.hooksPath /dev/null
     # push + fetch as the release bot (the URL is never printed)
     - git remote set-url origin "https://release-bot:${RELEASE_GITLAB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
     - git fetch --quiet --tags --force origin
