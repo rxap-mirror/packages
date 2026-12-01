@@ -20,10 +20,20 @@ function followsParentWidth(variant: OwnVariant): boolean {
   // a text that wraps and sits in no auto layout does not wrap again at another width
   const wrapsInBlock = (layers: BuildLayer[], parent?: BuildLayer): boolean =>
     layers.some((l) => (l.type === 'text' && !singleLine(l) && !parent?.['layout']) || wrapsInBlock(layerKids(l), l));
-  // an embedded own component becomes a nested instance, and FigCraft does not lay an instance out again after a resize: only
-  // one that fills its parent takes the new width along
-  const fixedHost = (layers: BuildLayer[]): boolean => layers.some((l) => (!!l['host'] && l['layoutSizingH'] !== 'fill') || fixedHost(layerKids(l)));
-  return variant.tree.every((l) => !!l['layout']) && !wrapsInBlock(variant.tree) && !fixedHost(variant.tree.flatMap(layerKids));
+  // An embedded own component becomes a nested instance, and FigCraft does not lay an instance out again after a resize. One of its
+  // own size in an auto layout is moved by that layout; one that spans its parent (stretched) or sits in a frame without auto layout
+  // must fill its parent to take the new width along.
+  const inner = (l: BuildLayer): number => {
+    const pad = l['padding'];
+    const [, r, , left] = Array.isArray(pad) ? (pad as number[]) : [0, Number(pad ?? 0), 0, Number(pad ?? 0)];
+    return Number(l.width ?? 0) - Number(r ?? 0) - Number(left ?? 0);
+  };
+  const fixedHost = (layers: BuildLayer[], parent: BuildLayer): boolean =>
+    layers.some(
+      (l) =>
+        (!!l['host'] && l['layoutSizingH'] !== 'fill' && (!parent['layout'] || Number(l.width ?? 0) >= inner(parent) - 1)) || fixedHost(layerKids(l), l),
+    );
+  return variant.tree.every((l) => !!l['layout']) && !wrapsInBlock(variant.tree) && !variant.tree.some((l) => fixedHost(layerKids(l), l));
 }
 
 /** Every layer directly in the variant is an auto layout frame whose height is its content's. */
