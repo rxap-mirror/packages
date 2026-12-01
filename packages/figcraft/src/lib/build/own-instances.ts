@@ -164,11 +164,34 @@ export function positionsClose(variant: BuildLayer[], host: BuildLayer[], tolera
 }
 
 /**
- * The kit instances of variant and host that correspond are the same variant of the kit set with the same texts and switches
- * (a button that says "Loading..." or "Show full content", disabled or not). Their texts are properties, not text layers, so
- * nothing else would notice; an own instance cannot override them.
+ * The kit instances of variant and host that correspond are the same variant of the kit set with the same switches (a button that
+ * is loading or disabled or not). Another text is no state: the texts of a kit instance are overridden (`kitInstanceOverrides`).
  */
 export function kitInstancesSame(variant: BuildLayer[], host: BuildLayer[]): boolean {
-  const key = (l: BuildLayer) => JSON.stringify([l['variants'] ?? {}, l['texts'] ?? {}, l['booleans'] ?? {}]);
+  const key = (l: BuildLayer) => JSON.stringify([l['variants'] ?? {}, l['booleans'] ?? {}]);
   return alignLayers(variant, host).pairs.every(([v, h]) => v.layer.type !== 'instance' || h.layer.type !== 'instance' || key(v.layer) === key(h.layer));
+}
+
+/** A text of one line: its box is about one line high. */
+export const singleLine = (text: BuildLayer): boolean => Number(text.height ?? 0) <= 1.6 * Number(text['lineHeight'] ?? Number(text['fontSize'] ?? 14) * 1.4);
+
+/**
+ * The texts of the kit instances inside the host that differ from the variant's (a form field's value, a button's label): these
+ * are properties of the nested instance, not text layers. `nth` is the position among the instances of the variant whose name
+ * contains this one (`node.find` matches by substring).
+ */
+export function kitInstanceOverrides(variant: BuildLayer[], host: BuildLayer[]): { name: string; nth: number; properties: Record<string, string> }[] {
+  const instances = flatten(variant).filter((f) => f.layer.type === 'instance');
+  const out: { name: string; nth: number; properties: Record<string, string> }[] = [];
+  for (const [v, h] of alignLayers(variant, host).pairs) {
+    if (v.layer.type !== 'instance' || h.layer.type !== 'instance') continue;
+    const from = (v.layer['texts'] ?? {}) as Record<string, string>;
+    const to = (h.layer['texts'] ?? {}) as Record<string, string>;
+    const properties = Object.fromEntries(Object.entries(to).filter(([k, t]) => t && t !== from[k]));
+    if (!Object.keys(properties).length) continue;
+    const name = String(v.layer.name ?? '');
+    const nth = instances.slice(0, instances.findIndex((f) => f.layer === v.layer)).filter((f) => String(f.layer.name ?? '').toLowerCase().includes(name.toLowerCase())).length;
+    out.push({ name, nth, properties });
+  }
+  return out;
 }

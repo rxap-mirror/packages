@@ -1,7 +1,7 @@
 // An embedded component of the app itself as an instance of its set (decision 6), never as copied layers.
 import type { StepRef } from '../io/figcraft-cli';
 import type { BuildScript } from './script';
-import { alignTextOverrides, bestVariant, layerKids, MISMATCH_BELOW } from './own-instances';
+import { alignTextOverrides, bestVariant, kitInstanceOverrides, layerKids, MISMATCH_BELOW } from './own-instances';
 import { fits } from './own-derived';
 import { expandOwn, variantsOfSet } from './own-expand';
 import { ownSetsOf } from './own-registry';
@@ -50,6 +50,7 @@ export function emitOwnInstance(bc: BuildContext, s: BuildScript, layer: BuildLa
   s.add('node.set', { ids: [{ $ref: ref }], props: { name: layer.name, width: layer.width, height: layer.height } });
   const { overrides, unpaired } = alignTextOverrides(expandOwn(bc, variant.tree), layerKids(layer));
   if (unpaired) report.textsUnpaired.push(`${ctx.owner}: ${selector} (${unpaired} text(s) without a counterpart)`);
+  for (const o of kitInstanceOverrides(expandOwn(bc, variant.tree), layerKids(layer))) if (o.name) s.ownProps.push({ ref, ...o });
   // by the text they show, not by position: the texts inside kit instances are in the node, not among the captured layers
   for (const o of overrides) if (o.from) s.ownTexts.push({ ref, from: o.from, to: o.characters, nth: o.nth });
   return { $ref: ref };

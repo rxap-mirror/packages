@@ -5,7 +5,7 @@
 import { createHash } from 'node:crypto';
 import type { CacheEntry, CaptureFile, CaptureRecord } from '../capture/cache-types';
 import { ok } from './geometry';
-import { alignTextOverrides, bestVariant, kitInstancesSame, layerKids, MISMATCH_BELOW, positionsClose, type OwnVariant } from './own-instances';
+import { alignTextOverrides, bestVariant, kitInstancesSame, layerKids, MISMATCH_BELOW, positionsClose, singleLine, type OwnVariant } from './own-instances';
 import { hasUnmapped, ownSetsOf, ownVariants, type OwnSet } from './own-registry';
 import type { BuildContext, BuildLayer, BuildProject } from './types';
 
@@ -17,7 +17,10 @@ const WIDTH_TOLERANCE = 1.5;
  * width (constraints left and right) does not: the text inside it does not wrap again, so another width is another state.
  */
 function followsParentWidth(variant: OwnVariant): boolean {
-  return variant.tree.every((l) => !!l['layout']);
+  // a text that wraps and sits in no auto layout does not wrap again at another width
+  const wrapsInBlock = (layers: BuildLayer[], parent?: BuildLayer): boolean =>
+    layers.some((l) => (l.type === 'text' && !singleLine(l) && !parent?.['layout']) || wrapsInBlock(layerKids(l), l));
+  return variant.tree.every((l) => !!l['layout']) && !wrapsInBlock(variant.tree);
 }
 
 /** Every layer directly in the variant is an auto layout frame whose height is its content's. */

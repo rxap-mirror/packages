@@ -1,4 +1,4 @@
-import { alignTextOverrides, bestVariant, kitInstancesSame, layerKids, positionsClose, shapeOf, textOverrides, textsOf, MISMATCH_BELOW } from './own-instances';
+import { alignTextOverrides, bestVariant, kitInstanceOverrides, kitInstancesSame, singleLine, layerKids, positionsClose, shapeOf, textOverrides, textsOf, MISMATCH_BELOW } from './own-instances';
 import type { BuildLayer } from './types';
 
 const frame = (name: string, children: BuildLayer[] = [], extra: Partial<BuildLayer> = {}): BuildLayer => ({ type: 'frame', name, children, width: 100, height: 40, ...extra });
@@ -107,9 +107,21 @@ describe('positionsClose of a responsive variant', () => {
 
 describe('kitInstancesSame', () => {
   const button = (label: string, disabled = false): BuildLayer[] => [frame('footer', [{ type: 'instance', name: 'button', variants: { appearance: 'text', disabled }, texts: { label } }])];
-  it('is the same state only with the same variant, texts and switches of the kit instances', () => {
+  it('is the same state only with the same variant and switches of the kit instances (the texts are overridden)', () => {
     expect(kitInstancesSame(button('Show full content'), button('Show full content'))).toBe(true);
     expect(kitInstancesSame(button('Show full content'), button('Loading...', true))).toBe(false);
-    expect(kitInstancesSame(button('Show full content'), button('Loading...'))).toBe(false);
+    expect(kitInstancesSame(button('Show full content'), button('Loading...'))).toBe(true); // another text is an override
+  });
+});
+
+describe('kitInstanceOverrides and singleLine', () => {
+  const field = (value: string, label = 'File name'): BuildLayer[] => [frame('dialog', [{ type: 'instance', name: 'mat-form-field', texts: { label, value } }, { type: 'instance', name: 'mat-form-field', texts: { label: 'Other', value: 'x' } }])];
+  it('lists the texts of nested kit instances that differ, by the name and position of the instance', () => {
+    expect(kitInstanceOverrides(field('manual-mx-9'), field('pump-station'))).toEqual([{ name: 'mat-form-field', nth: 0, properties: { value: 'pump-station' } }]);
+    expect(kitInstanceOverrides(field('a'), field('a'))).toEqual([]);
+  });
+  it('a text of one line is about one line high', () => {
+    expect(singleLine({ type: 'text', height: 20, lineHeight: 20 })).toBe(true);
+    expect(singleLine({ type: 'text', height: 60, lineHeight: 20 })).toBe(false);
   });
 });

@@ -6,6 +6,7 @@ import type { StepRef } from '../io/figcraft-cli';
 import { applyStyle, darkOf, declOf, paint, paintOf, parseExprSafe, useVar } from './emit-common';
 import { emitPartGeometry, emitTextOverrides, kitLayers, kitRoom } from './emit-kit';
 import { emitOwnInstance } from './emit-own';
+import { singleLine } from './own-instances';
 import { emitText } from './emit-text';
 import type { BuildScript } from './script';
 import { backgroundSvg, sizedSvg } from './svg';
@@ -400,9 +401,10 @@ export function emitLayer(bc: BuildContext, s: BuildScript, layer: BuildLayer, p
         const kitLike = !!ctx.compose || bc.config.mode === 'kit';
         if (kitLike && c.type === 'text' && c['layoutSizingH'] === 'fill') p['textAutoResize'] = 'height';
         // A text in a row (a tab's label) grows with a longer override instead of wrapping at the example's width.
-        // In own components only a text that sits in a mapped row next to others hugs: that is where a longer text moves the
-        // siblings after it (the badge after a title); a text alone in its line box keeps its captured box.
-        else if ((kitLike || (ctx.responsive && kids.length > 1)) && c.type === 'text' && layer['layout'] === 'horizontal') p['textAutoResize'] = 'widthAndHeight';
+        // In own components a text of one line in a mapped row hugs (a longer text moves the siblings after it: the badge after a
+        // title); a text that wraps keeps its width and grows in height. Elsewhere (a column) it keeps its captured box.
+        else if (ctx.responsive && !kitLike && c.type === 'text' && layer['layout'] === 'horizontal') p['textAutoResize'] = singleLine(c) ? 'widthAndHeight' : 'height';
+        else if (kitLike && c.type === 'text' && layer['layout'] === 'horizontal') p['textAutoResize'] = 'widthAndHeight';
         if (c['layoutSizingV'] && (c.type !== 'text' || ctx.compose || bc.config.mode === 'kit')) p['sizingV'] = c['layoutSizingV'];
         if (c['layoutAbsolute']) Object.assign(p, { absolute: true, x: c.x, y: c.y });
         if (Object.keys(p).length) s.add('node.set', { ids: [cref], props: p });
