@@ -155,5 +155,23 @@ describeWithBrowser('serialize-dom in Chromium', () => {
       expect(r?.['unmappedLayout']).toBeUndefined();
       expect((r?.['children'] as Layer[]).map((c) => Math.round(c.width))).toEqual([60, 24]);
     });
+
+    it('keeps a transparent wrapper that is the flex item (a 48px box around a centred 24px icon) as a frame, so the gaps of the row are uniform', async () => {
+      const icon = `<i style="display:block;width:24px;height:24px;background:#f00"></i>`;
+      const html = row(
+        'r5',
+        `${icon}<div style="min-width:0;display:flex;flex-direction:column"><span style="display:block;height:24px;width:75px;background:#ccc"></span></div><span style="flex-grow:1"></span><span style="display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;flex-shrink:0">${icon}</span>`,
+        'gap:16px;height:72px;width:400px;',
+      );
+      const layers = await serialize(html);
+      const r = layers.find((l) => l['layout'] === 'horizontal' && l['gap'] === 16) as Record<string, any> | undefined;
+      expect(r).toBeDefined();
+      expect(r?.['unmappedLayout']).toBeUndefined();
+      const names = (r?.['children'] as Record<string, any>[]).map((c) => (c['spacer'] ? 'spacer' : c['wrapper'] ? 'wrapper' : 'item'));
+      expect(names).toEqual(['item', 'item', 'spacer', 'wrapper']);
+      const wrapper = (r?.['children'] as Record<string, any>[]).find((c) => c['wrapper']);
+      expect(Math.round(wrapper?.['width'])).toBe(48);
+      expect(Math.round(wrapper?.['children'][0].x)).toBe(12);
+    });
   });
 });

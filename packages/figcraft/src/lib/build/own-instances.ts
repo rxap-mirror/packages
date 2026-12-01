@@ -162,7 +162,8 @@ export function positionsClose(variant: BuildLayer[], host: BuildLayer[], tolera
   const close = (x: unknown, y: unknown) => Math.abs(Number(x ?? 0) - Number(y ?? 0)) <= tolerance;
   return alignLayers(variant, host).pairs.every(([v, h]) => {
     // A text has the type size of its component or it is another state (a placeholder at 16 px in the sheet, 14 px in its showcase).
-    if (v.text !== undefined && (!sameTextStyle(v.layer, h.layer) || lines(v.layer) !== lines(h.layer))) return false;
+    // (the line count only where the text has the same width: at another width it wraps differently by itself)
+    if (v.text !== undefined && (!sameTextStyle(v.layer, h.layer) || (close(v.layer.width, h.layer.width) && lines(v.layer) !== lines(h.layer)))) return false;
     // A picture cannot reflow: its pixels belong to one size, so a layer with an image compares size and source whatever places it.
     if (hasPicture(v.layer) || hasPicture(h.layer)) {
       if (!close(v.layer.width, h.layer.width) || !close(v.layer.height, h.layer.height) || pictureOf(v.layer) !== pictureOf(h.layer)) return false;
@@ -279,7 +280,7 @@ export function explainFit(variant: BuildLayer[], host: BuildLayer[], tolerance 
     const path = v.path;
     if (v.text !== undefined) {
       if (!sameTextStyle(v.layer, h.layer)) out.push({ check: 'text-style', path, variant: `${v.layer['fontSize']}/${v.layer['lineHeight']}`, use: `${h.layer['fontSize']}/${h.layer['lineHeight']}` });
-      if (lines(v.layer) !== lines(h.layer)) out.push({ check: 'lines', path, variant: lines(v.layer), use: lines(h.layer) });
+      if (close(v.layer.width, h.layer.width) && lines(v.layer) !== lines(h.layer)) out.push({ check: 'lines', path, variant: lines(v.layer), use: lines(h.layer) });
     }
     if (v.layer.type === 'instance' && h.layer.type === 'instance') {
       const k = (l: BuildLayer) => ({ variants: l['variants'] ?? {}, booleans: l['booleans'] ?? {} });

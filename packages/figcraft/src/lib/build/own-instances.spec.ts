@@ -153,6 +153,9 @@ describe('a text that wraps differently is another state', () => {
   it('one line against three lines derives a variant, even in a responsive variant', () => {
     expect(positionsClose(para(20), para(20), 4, true)).toBe(true);
     expect(positionsClose(para(20), para(60), 4, true)).toBe(false);
+    // at another width a text wraps differently by itself: no reason to derive
+    const wide = (w: number, height: number): BuildLayer[] => [frame('p', [{ type: 'text', name: 't', characters: 'x', fontSize: 14, lineHeight: 20, height, width: w }], { layout: 'vertical', crossAlign: 'min', mainAlign: 'min', gap: 0, padding: [0, 0, 0, 0] })];
+    expect(positionsClose(wide(400, 20), wide(200, 60), 4, true)).toBe(true);
   });
 });
 

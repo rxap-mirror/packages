@@ -1003,6 +1003,38 @@
       const at = kids.findIndex((k) => k.el && c.compareDocumentPosition(k.el) & Node.DOCUMENT_POSITION_FOLLOWING);
       kids.splice(at < 0 ? kids.length : at, 0, spacer);
     }
+    // A transparent wrapper paints nothing, so its children are lifted into the row: but the wrapper is the flex item (a 48px
+    // box with a 24px icon centred in it), and its box, not the icon's, makes the gaps. It stays a frame of its box.
+    for (const c of el.children) {
+      const group = kids.filter((k) => k.el && k.el !== c && c.contains(k.el));
+      if (!group.length || kids.some((k) => k.el === c)) continue;
+      const ccs = getComputedStyle(c);
+      if (ccs.display === 'none' || /absolute|fixed/.test(ccs.position)) continue;
+      const cr = c.getBoundingClientRect();
+      const wx = round(cr.left - r.left);
+      const wy = round(cr.top - r.top);
+      const left = Math.min(...group.map((k) => k.x));
+      const top = Math.min(...group.map((k) => k.y));
+      const right = Math.max(...group.map((k) => k.x + k.width));
+      const bottom = Math.max(...group.map((k) => k.y + k.height));
+      if (Math.abs(left - wx) < 1 && Math.abs(top - wy) < 1 && Math.abs(right - (wx + cr.width)) < 1 && Math.abs(bottom - (wy + cr.height)) < 1) continue;
+      const wrapper = {
+        type: 'frame',
+        name: layerName(c),
+        el: c,
+        wrapper: true,
+        x: wx,
+        y: wy,
+        width: round(cr.width),
+        height: round(cr.height),
+        opacity: 1,
+        clip: false,
+        children: group.map((k) => ({ ...k, x: round(k.x - wx), y: round(k.y - wy) })),
+      };
+      const first = kids.indexOf(group[0]);
+      for (const k of group) kids.splice(kids.indexOf(k), 1);
+      kids.splice(Math.min(first, kids.length), 0, wrapper);
+    }
   }
 
   /** CSS paint order inside a stacking context: negative z, in-flow, positioned (z auto/0), positive z. */
