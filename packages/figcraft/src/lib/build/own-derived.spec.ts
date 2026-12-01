@@ -1,0 +1,35 @@
+import { fits } from './own-derived';
+import type { OwnVariant } from './own-instances';
+import type { BuildLayer } from './types';
+
+const col = (children: BuildLayer[], width: number): BuildLayer => ({
+  type: 'frame',
+  name: 'section',
+  width,
+  height: 120,
+  x: 0,
+  y: 0,
+  layout: 'vertical',
+  mainAlign: 'min',
+  crossAlign: 'min',
+  gap: 8,
+  padding: [0, 0, 0, 0],
+  sizingH: 'fixed',
+  sizingV: 'hug',
+  children,
+});
+const row = (width: number, extra: Partial<BuildLayer> = {}): BuildLayer => ({ type: 'frame', name: 'ed-row', host: 'ed-row', width, height: 72, x: 0, y: 0, children: [], ...extra });
+const variant = (tree: BuildLayer[], width: number): OwnVariant => ({ key: '0', className: 'ListComponent', tree, width, height: 120, responsive: true }) as unknown as OwnVariant;
+const host = (kids: BuildLayer[], width: number): BuildLayer => ({ type: 'frame', name: 'ed-list', width, height: 120, x: 0, y: 0, children: kids });
+
+describe('fits: a responsive variant at another width', () => {
+  it('follows the width when it reflows', () => {
+    expect(fits(host([col([{ type: 'text', name: 't', characters: 'a', width: 30, height: 20, x: 0, y: 0, fontSize: 14, lineHeight: 20 }], 804)], 804), [variant([col([{ type: 'text', name: 't', characters: 'a', width: 30, height: 20, x: 0, y: 0, fontSize: 14, lineHeight: 20 }], 420)], 420)])).toBe(true);
+  });
+  it('does not claim to follow it when an embedded own component keeps its captured width (an instance is not laid out again)', () => {
+    expect(fits(host([col([row(804)], 804)], 804), [variant([col([row(420)], 420)], 420)])).toBe(false);
+  });
+  it('follows it when the embedded own component fills its parent', () => {
+    expect(fits(host([col([row(804, { layoutSizingH: 'fill' })], 804)], 804), [variant([col([row(420, { layoutSizingH: 'fill' })], 420)], 420)])).toBe(true);
+  });
+});

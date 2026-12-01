@@ -984,7 +984,7 @@
     for (const c of el.children) {
       if (kids.some((k) => k.el && (k.el === c || c.contains(k.el)))) continue;
       const ccs = getComputedStyle(c);
-      if (!(+ccs.flexGrow > 0) || ccs.display === 'none' || /absolute|fixed/.test(ccs.position)) continue;
+      if (!(+ccs.flexGrow > 0) || ccs.display === 'none' || ccs.display === 'contents' || /absolute|fixed/.test(ccs.position)) continue;
       const cr = c.getBoundingClientRect();
       const spacer = {
         type: 'frame',
@@ -1009,7 +1009,8 @@
       const group = kids.filter((k) => k.el && k.el !== c && c.contains(k.el));
       if (!group.length || kids.some((k) => k.el === c)) continue;
       const ccs = getComputedStyle(c);
-      if (ccs.display === 'none' || /absolute|fixed/.test(ccs.position)) continue;
+      // `display: contents` has no box: its children are the flex items
+      if (ccs.display === 'none' || ccs.display === 'contents' || /absolute|fixed/.test(ccs.position)) continue;
       const cr = c.getBoundingClientRect();
       const wx = round(cr.left - r.left);
       const wy = round(cr.top - r.top);
@@ -1717,6 +1718,8 @@
         walk(c, parentRect),
       );
       delete composed.pinned;
+      // the instance stands for its element: the row's spacers and wrappers are found by it (stripped like every `el`)
+      composed.el = el;
       return withKey([composed, ...pinned], cs);
     }
 

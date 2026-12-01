@@ -20,7 +20,10 @@ function followsParentWidth(variant: OwnVariant): boolean {
   // a text that wraps and sits in no auto layout does not wrap again at another width
   const wrapsInBlock = (layers: BuildLayer[], parent?: BuildLayer): boolean =>
     layers.some((l) => (l.type === 'text' && !singleLine(l) && !parent?.['layout']) || wrapsInBlock(layerKids(l), l));
-  return variant.tree.every((l) => !!l['layout']) && !wrapsInBlock(variant.tree);
+  // an embedded own component becomes a nested instance, and FigCraft does not lay an instance out again after a resize: only
+  // one that fills its parent takes the new width along
+  const fixedHost = (layers: BuildLayer[]): boolean => layers.some((l) => (!!l['host'] && l['layoutSizingH'] !== 'fill') || fixedHost(layerKids(l)));
+  return variant.tree.every((l) => !!l['layout']) && !wrapsInBlock(variant.tree) && !fixedHost(variant.tree.flatMap(layerKids));
 }
 
 /** Every layer directly in the variant is an auto layout frame whose height is its content's. */

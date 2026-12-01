@@ -173,5 +173,33 @@ describeWithBrowser('serialize-dom in Chromium', () => {
       expect(Math.round(wrapper?.['width'])).toBe(48);
       expect(Math.round(wrapper?.['children'][0].x)).toBe(12);
     });
+
+    it('does not make a wrapper of a `display: contents` element (it has no box: its children are the flex items)', async () => {
+      const html = `<div id="c1" style="position:absolute;left:0;top:200px;width:300px;height:200px;display:flex;flex-direction:column"><x-tabs style="display:contents"><div style="height:74px;flex-shrink:0;background:#ccc"></div></x-tabs><div style="flex:1;background:#eee"></div></div>`;
+      const layers = await serialize(html);
+      const col = layers.find((l) => l['layout'] === 'vertical') as Record<string, any> | undefined;
+      expect(col).toBeDefined();
+      expect((col?.['children'] as Record<string, any>[]).some((c) => c['wrapper'])).toBe(false);
+      expect(Math.round((col?.['children'] as Record<string, any>[])[0].y)).toBe(0);
+    });
+
+    it('does the same when the icons are kit instances (composed elements have no DOM element of their own in the child list)', async () => {
+      await page.evaluate(() => {
+        (window as any).__fcCompose = { 'mat-icon': { component: 'Compose/mat-icon', root: 'mat-icon', variants: {}, text: { icon: { selector: ':scope', default: 'home' } }, boolean: {}, slots: {}, templates: {} } };
+      });
+      const icon = `<mat-icon style="display:block;width:24px;height:24px">home</mat-icon>`;
+      const html = row(
+        'r6',
+        `${icon}<div style="min-width:0;display:flex;flex-direction:column"><span style="display:block;height:24px;width:75px;background:#ccc"></span></div><span style="flex-grow:1"></span><span style="display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;flex-shrink:0">${icon}</span>`,
+        'gap:16px;height:72px;width:400px;',
+      );
+      const layers = await serialize(html);
+      await page.evaluate(() => delete (window as any).__fcCompose);
+      const r = layers.find((l) => l['layout'] === 'horizontal' && l['gap'] === 16) as Record<string, any> | undefined;
+      expect(r).toBeDefined();
+      expect(r?.['unmappedLayout']).toBeUndefined();
+      const names = (r?.['children'] as Record<string, any>[]).map((c) => (c['spacer'] ? 'spacer' : c['wrapper'] ? 'wrapper' : c['type'] === 'instance' ? 'instance' : 'item'));
+      expect(names).toEqual(['instance', 'item', 'spacer', 'wrapper']);
+    });
   });
 });
