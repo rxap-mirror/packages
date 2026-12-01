@@ -160,6 +160,10 @@ export function positionsClose(variant: BuildLayer[], host: BuildLayer[], tolera
   return alignLayers(variant, host).pairs.every(([v, h]) => {
     // A text has the type size of its component or it is another state (a placeholder at 16 px in the sheet, 14 px in its showcase).
     if (v.text !== undefined && (!sameTextStyle(v.layer, h.layer) || lines(v.layer) !== lines(h.layer))) return false;
+    // A picture cannot reflow: its pixels belong to one size, so a layer with an image compares size and source whatever places it.
+    if (hasPicture(v.layer) || hasPicture(h.layer)) {
+      if (!close(v.layer.width, h.layer.width) || !close(v.layer.height, h.layer.height) || pictureOf(v.layer) !== pictureOf(h.layer)) return false;
+    }
     // A different alignment, gap or padding of an auto layout frame is a different layout (a column centred or at the start).
     if (v.layer['layout'] && h.layer['layout'] && !sameLayout(v.layer, h.layer, tolerance)) return false;
     // In a responsive variant the layout decides the place and size of an auto layout frame and of its children.
@@ -219,4 +223,15 @@ export function sameLayout(a: BuildLayer, b: BuildLayer, tolerance = 4): boolean
 /** The number of lines a text shows: a text that wraps at another width is another state. */
 export function lines(text: BuildLayer): number {
   return Math.max(1, Math.round(Number(text.height ?? 0) / Number(text['lineHeight'] ?? Number(text['fontSize'] ?? 14) * 1.4)));
+}
+
+/** A raster or vector picture (an `img`, an svg, a background image) is drawn by this layer. */
+export function hasPicture(l: BuildLayer): boolean {
+  return l.type === 'image' || l.type === 'svg' || !!l['bgImage'];
+}
+
+/** What the picture is: the stored file of a raster, the markup of a vector. */
+export function pictureOf(l: BuildLayer): string {
+  const b = l['bgImage'] as { file?: string; src?: string } | undefined;
+  return String(l['file'] ?? l['src'] ?? b?.file ?? b?.src ?? l['markup'] ?? '');
 }

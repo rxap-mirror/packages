@@ -155,3 +155,12 @@ describe('a text that wraps differently is another state', () => {
     expect(positionsClose(para(20), para(60), 4, true)).toBe(false);
   });
 });
+
+describe('pictures decide the variant', () => {
+  const img = (w: number, file: string): BuildLayer[] => [frame('col', [{ type: 'image', name: 'img.w-full', file, width: w, height: 100 }], { layout: 'vertical', crossAlign: 'min', mainAlign: 'min', gap: 0, padding: [0, 0, 0, 0] })];
+  it('another size or another file of a picture is another state, even where a layout places it', () => {
+    expect(positionsClose(img(324, 'a'), img(324, 'a'), 4, true)).toBe(true);
+    expect(positionsClose(img(832, 'a'), img(324, 'a'), 4, true)).toBe(false);
+    expect(positionsClose(img(324, 'a'), img(324, 'b'), 4, true)).toBe(false);
+  });
+});
