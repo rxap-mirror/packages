@@ -172,6 +172,7 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
+  webpack-dev-middleware@<7.4.6: 7.4.6
   ws@>=8.0.0 <8.21.0: 8.23.0
   protobufjs@<6.11.6: 6.11.6
   '@grpc/grpc-js@<1.13.6': 1.14.7
@@ -16580,8 +16581,8 @@ packages:
       webpack-dev-server:
         optional: true
 
-  webpack-dev-middleware@7.4.5:
-    resolution: {integrity: sha512-uxQ6YqGdE4hgDKNf7hUiPXOdtkXvBJXrfEGYSx7P7LC8hnUYGK70X6xQXUvXeNyBDDcsiQXpG2m3G9vxowaEuA==}
+  webpack-dev-middleware@7.4.6:
+    resolution: {integrity: sha512-yBWCMvIfUmuhAE8vdqUKzH0vg9kuWN0KeG4vBnqRplUFHRU7lMQjkiJWxVQzvo2BTewqhPhDlMB41rAt2jVA9A==}
     engines: {node: '>= 18.12.0'}
     peerDependencies:
       webpack: ^5.0.0
@@ -32686,7 +32687,7 @@ snapshots:
       json5: 2.2.3
       webpack-dev-server: 5.2.7(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)(webpack-cli@7.3.1)(webpack@5.113.0)
 
-  webpack-dev-middleware@7.4.5(webpack@5.113.0):
+  webpack-dev-middleware@7.4.6(webpack@5.113.0):
     dependencies:
       colorette: 2.0.20
       memfs: 4.80.1
@@ -32738,7 +32739,7 @@ snapshots:
       serve-index: 1.9.2(supports-color@8.1.1)
       sockjs: 0.3.24
       spdy: 4.0.2(supports-color@8.1.1)
-      webpack-dev-middleware: 7.4.5(webpack@5.113.0)
+      webpack-dev-middleware: 7.4.6(webpack@5.113.0)
       ws: 8.23.0
     optionalDependencies:
       webpack: 5.113.0(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@7.1.9(postcss@8.5.33))(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.33)(svgo@4.1.0)(uglify-js@3.19.3)(webpack-cli@7.3.1)
