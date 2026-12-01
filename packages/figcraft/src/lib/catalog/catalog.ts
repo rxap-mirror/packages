@@ -49,6 +49,8 @@ export interface OverlayEntry {
   level: string[];
   click: string[];
   class: string;
+  /** keep the focus and the pointer where the last click left them (default: a dialog or sheet is blurred) */
+  keepFocus?: boolean;
 }
 
 export interface ScreensCatalog {

@@ -164,3 +164,12 @@ describe('pictures decide the variant', () => {
     expect(positionsClose(img(324, 'a'), img(324, 'b'), 4, true)).toBe(false);
   });
 });
+
+describe('kitInstanceOverrides of icon colours', () => {
+  const btn = (iconColors?: Record<string, unknown>): BuildLayer[] => [frame('footer', [{ type: 'instance', name: 'button', texts: { label: 'Collapse' }, ...(iconColors && { iconColors }) }])];
+  it('lists the icon colours of nested kit instances that the usage paints differently', () => {
+    const primary = { icon: { r: 71, g: 127, b: 176, a: 1 } };
+    expect(kitInstanceOverrides(btn(), btn(primary))).toEqual([{ name: 'button', nth: 0, properties: {}, iconColors: primary }]);
+    expect(kitInstanceOverrides(btn(primary), btn(primary))).toEqual([]);
+  });
+});

@@ -191,18 +191,22 @@ export const singleLine = (text: BuildLayer): boolean => Number(text.height ?? 0
  * are properties of the nested instance, not text layers. `nth` is the position among the instances of the variant whose name
  * contains this one (`node.find` matches by substring).
  */
-export function kitInstanceOverrides(variant: BuildLayer[], host: BuildLayer[]): { name: string; nth: number; properties: Record<string, string> }[] {
+export function kitInstanceOverrides(variant: BuildLayer[], host: BuildLayer[]): { name: string; nth: number; properties: Record<string, string>; iconColors?: Record<string, unknown> }[] {
   const instances = flatten(variant).filter((f) => f.layer.type === 'instance');
-  const out: { name: string; nth: number; properties: Record<string, string> }[] = [];
+  const out: { name: string; nth: number; properties: Record<string, string>; iconColors?: Record<string, unknown> }[] = [];
   for (const [v, h] of alignLayers(variant, host).pairs) {
     if (v.layer.type !== 'instance' || h.layer.type !== 'instance') continue;
     const from = (v.layer['texts'] ?? {}) as Record<string, string>;
     const to = (h.layer['texts'] ?? {}) as Record<string, string>;
     const properties = Object.fromEntries(Object.entries(to).filter(([k, t]) => t && t !== from[k]));
-    if (!Object.keys(properties).length) continue;
+    // the colour an icon is painted in (the app's primary instead of the kit's): the kit instance keeps its own unless it is overridden
+    const colorsFrom = (v.layer['iconColors'] ?? {}) as Record<string, unknown>;
+    const colorsTo = (h.layer['iconColors'] ?? {}) as Record<string, unknown>;
+    const iconColors = Object.fromEntries(Object.entries(colorsTo).filter(([k, c]) => JSON.stringify(c) !== JSON.stringify(colorsFrom[k])));
+    if (!Object.keys(properties).length && !Object.keys(iconColors).length) continue;
     const name = String(v.layer.name ?? '');
     const nth = instances.slice(0, instances.findIndex((f) => f.layer === v.layer)).filter((f) => String(f.layer.name ?? '').toLowerCase().includes(name.toLowerCase())).length;
-    out.push({ name, nth, properties });
+    out.push({ name, nth, properties, ...(Object.keys(iconColors).length && { iconColors }) });
   }
   return out;
 }

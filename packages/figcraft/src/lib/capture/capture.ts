@@ -90,6 +90,8 @@ export interface CaptureScreens {
     over: string | string[];
     level: string | string[];
     click: CaptureStep[];
+  /** keep the focus and the pointer where the last click left them (default: a dialog or sheet is blurred) */
+  keepFocus?: boolean;
     /** one class, or per viewport name */
     class: string | Record<string, string>;
   }[];
@@ -340,11 +342,14 @@ export async function actOn(page: PwPage, ctx: CaptureContext, box: ScreenBox): 
   }
   // What the last step clicked keeps the focus (and the pointer rests on it): the capture would show its focus ring and hover
   // colour, a state the reader leaves again. `keepFocus` on the level opts out.
-  if (!box.keepFocus) {
-    await page.evaluate(/* istanbul ignore next */ () => (document.activeElement as HTMLElement | null)?.blur?.());
-    await page.mouse.move(1, 1);
-    await settle(page);
-  }
+  if (!box.keepFocus) await restFocus(page);
+}
+
+/** Takes the focus off whatever the last step used and moves the pointer away: the capture holds no focus ring and no hover colour. */
+export async function restFocus(page: PwPage): Promise<void> {
+  await page.evaluate(/* istanbul ignore next */ () => (document.activeElement as HTMLElement | null)?.blur?.());
+  await page.mouse.move(1, 1);
+  await settle(page);
 }
 
 /**
@@ -366,6 +371,10 @@ export async function openOverlay(page: PwPage, ctx: CaptureContext, box: Screen
   await pageCall(page, 'showSheets');
   await page.waitForTimeout(500);
   await settle(page);
+  // A dialog or sheet the reader opened by clicking and typing keeps the focus on the last control (the card's focus ring, the
+  // field's outline). A menu or select panel is left alone: its active option belongs to it. `keepFocus` opts out.
+  const sheet = await page.evaluate(/* istanbul ignore next */ () => !!document.querySelector('.cdk-overlay-pane mat-dialog-container, .cdk-overlay-pane mat-bottom-sheet-container'));
+  if (sheet && !box.keepFocus) await restFocus(page);
 }
 
 /**
@@ -735,7 +744,7 @@ export async function captureScreens(
                 fixed: !last,
                 ...(!last && { placeholder: placeholders[i] }),
                 act: levels[i].act,
-                keepFocus: levels[i].keepFocus,
+                keepFocus: ov.keepFocus ?? levels[i].keepFocus,
                 storage,
                 clicks: ov.click,
                 viewport: { width: vp.width, height: vp.height },

@@ -3,6 +3,7 @@
 import { Script, type FigcraftCli, type ScriptStep } from '../io/figcraft-cli';
 import { readFigcraftDoc } from '../io/zip';
 import type { Rgba } from '../model/types';
+import { hexa } from '../tokens/token-model';
 import { rawColor, useVar } from './emit-common';
 import { cssRgb, toRgba } from './naming';
 import type { PostProcessContext, PostProcessor } from './types';
@@ -121,13 +122,34 @@ async function applyKitInstanceTexts({ bc, file, cli, pages }: PostProcessContex
   const idsOf = new Map<string, (string | number)[]>();
   for (const r of found) if (r.as) idsOf.set(r.as, ((r.result as { ids?: (string | number)[] } | undefined)?.ids ?? []));
   const commands: ScriptStep[] = [];
+  const colorJobs: { id: string | number; prop: string; color: unknown }[] = [];
   let missing = 0;
   for (const j of jobs) {
     const id = idsOf.get(lookups.get(`${j.id}\u0000${j.name.toLowerCase()}`) as string)?.[j.nth];
-    if (id === undefined) missing++;
-    else commands.push({ command: 'instance.setProperties', params: { ids: [id], properties: j.properties } });
+    if (id === undefined) {
+      missing++;
+      continue;
+    }
+    if (Object.keys(j.properties).length) commands.push({ command: 'instance.setProperties', params: { ids: [id], properties: j.properties } });
+    for (const [prop, color] of Object.entries(j.iconColors ?? {})) colorJobs.push({ id, prop, color });
   }
   if (commands.length) await cli.run([{ command: 'command.batch', params: { onError: 'continue', commands } }], { in: file, out: file, label: 'own-props' });
+  // the colours of icons: the text layer named like the property inside the kit instance gets the fill
+  if (colorJobs.length) {
+    const finds = new Script('own-colors-find');
+    const asOf = colorJobs.map((c) => {
+      const as = finds.ref();
+      finds.add('node.find', { root: c.id, name: c.prop, type: 'TEXT', limit: 1 }, as);
+      return as;
+    });
+    const hits = await cli.run(finds.steps, { in: file, label: 'own-colors-find' });
+    const byAs = new Map(hits.filter((r) => r.as).map((r) => [r.as as string, ((r.result as { ids?: (string | number)[] } | undefined)?.ids ?? [])[0]]));
+    const sets: ScriptStep[] = colorJobs.flatMap((c, i) => {
+      const t = byAs.get(asOf[i]);
+      return t === undefined ? [] : [{ command: 'node.set', params: { ids: [t], props: { fill: hexa(c.color as never) } } }];
+    });
+    if (sets.length) await cli.run([{ command: 'command.batch', params: { onError: 'continue', commands: sets } }], { in: file, out: file, label: 'own-colors' });
+  }
   const state = (bc.report.ownInstances ??= { instances: 0, mismatches: [], layerCopies: [], textsUnpaired: [], derived: [] });
   if (missing) state.textsUnpaired.push(`${missing} kit instance text(s) found no instance to change`);
   bc.log(`[figcraft-build] ${commands.length} kit instance text(s) of own instances${missing ? `, ${missing} not found` : ''}`);
