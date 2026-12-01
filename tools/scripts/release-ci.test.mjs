@@ -33,6 +33,16 @@ describe('release-ci gate', () => {
     assert.match(decide({ kind: 'nightly', commits, pipeline: 'running' }).reasons[0], /still running/);
   });
 
+  it('fails a nightly that somebody started by hand when the pipeline is not green: nothing was released, say so', () => {
+    for (const pipeline of [ 'running', 'failed', null ]) {
+      const d = decide({ kind: 'nightly', commits, pipeline, explicit: true });
+      assert.equal(d.action, 'fail', String(pipeline));
+    }
+    // the schedule still waits for the next night, and a green pipeline runs in both cases
+    assert.equal(decide({ kind: 'nightly', commits, pipeline: 'running', explicit: false }).action, 'skip');
+    assert.equal(decide({ kind: 'nightly', commits, pipeline: 'success', explicit: true }).action, 'run');
+  });
+
   it('adds --stamped for a pending framework stamp and passes a specifier', () => {
     const d = decide({ kind: 'nightly', commits, pipeline: 'success', stamped: [ 'forms' ], specifier: 'prerelease' });
     assert.deepEqual(d.args, [ '--skip-validate', '--stamped', '--specifier=prerelease' ]);

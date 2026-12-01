@@ -182,7 +182,7 @@ Every release pipeline has two jobs, so that only the upload costs GitLab comput
 | `NX_RELEASE=publish-only` | Run pipeline on `development` / `latest` | checks out the newest release commit, `release.mjs --publish-only --rebuild --pack` (only when the artifact of the build job expired; otherwise retry `release:npm`; published versions are skipped) |
 
 **Gate** (`release-ci.mjs`): the push pipeline of the newest non-release commit on `development` must be green
-(running / red / missing → the nightly waits for the next night, the stable job fails), so the release skips its own
+(running / red / missing → the scheduled nightly waits for the next night; the stable job and a nightly started by hand through Run pipeline fail, so `release:npm` does not start), so the release skips its own
 build/test/lint. Every package must already exist on npm. A framework stamp from a migration
 (`FRAMEWORK-WATCH.md`, package major on disk > newest tag) adds `--stamped` automatically. Whether anything is
 releasable decides `release.mjs` itself (conventional commits since the last tag, before it builds anything).

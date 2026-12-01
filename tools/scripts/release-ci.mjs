@@ -40,9 +40,10 @@ export const baseCommit = commits => commits.find(c => !isReleaseCommit(c.subjec
  * @param specifier optional RELEASE_SPECIFIER
  * @param projects optional RELEASE_PROJECTS (nx project names): release only these (`--projects`)
  * @param pack optional RELEASE_PACK_DIR: release.mjs packs instead of publishing (the publish job uploads)
+ * @param explicit the release was started by hand (Run pipeline): a gate that holds it back fails the job instead of waiting for the next night
  * @returns { action: 'run' | 'skip' | 'fail', reasons: string[], args: string[], base }
  */
-export function decide({ kind, commits, pipeline, stamped = [], missing = [], specifier, projects = [], pack }) {
+export function decide({ kind, commits, pipeline, stamped = [], missing = [], specifier, projects = [], pack, explicit = false }) {
   const base = baseCommit(commits);
   const reasons = [];
   if (missing.length > 0) {
@@ -59,8 +60,9 @@ export function decide({ kind, commits, pipeline, stamped = [], missing = [], sp
     reasons.push(`pipeline of ${ short } not checked (no RELEASE_GITLAB_TOKEN)`);
   } else if (pipeline !== 'success') {
     const why = pipeline === null ? 'has no push pipeline' : ACTIVE.has(pipeline) ? `pipeline still ${ pipeline }` : `pipeline ${ pipeline }`;
-    // nightly: a red or running pipeline just waits for the next night; a stable release was asked for explicitly
-    return { action: kind === 'stable' ? 'fail' : 'skip', base, args: [], reasons: [ `${ short } ${ why }` ] };
+    // the schedule: a red or running pipeline just waits for the next night. A stable release and a nightly somebody started by
+    // hand were asked for explicitly: nothing was released, so the job fails (and release:npm does not start)
+    return { action: kind === 'stable' || explicit ? 'fail' : 'skip', base, args: [], reasons: [ `${ short } ${ why }${ explicit ? ' (run it again when the push pipeline is green)' : '' }` ] };
   } else {
     reasons.push(`pipeline of ${ short } succeeded`);
   }
@@ -177,7 +179,7 @@ async function main([ kind, ...argv ]) {
     .filter(p => projects.length === 0 || projects.includes(p.name)).map(p => p.pkgName);
   const missing = await missingOnNpm(names);
   const decision = decide({ kind, commits, pipeline, stamped, missing, specifier: process.env.RELEASE_SPECIFIER || undefined, projects,
-    pack: process.env.RELEASE_PACK_DIR || undefined });
+    pack: process.env.RELEASE_PACK_DIR || undefined, explicit: process.env.CI_PIPELINE_SOURCE === 'web' });
 
   console.log(`${ kind }: ${ decision.action } — ${ decision.reasons.join('; ') }`);
   if (decision.action !== 'run') {
