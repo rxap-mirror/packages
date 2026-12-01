@@ -6,6 +6,11 @@ import { componentName } from './naming';
 import { layerKids, type OwnVariant } from './own-instances';
 import { BuildError, type BuildContext, type BuildLayer, type BuildProject } from './types';
 
+/** A frame of the layers whose flex layout is not mapped to auto layout (it keeps absolute children). */
+export function hasUnmapped(layers: BuildLayer[] | undefined): boolean {
+  return (layers ?? []).some((l) => !!l['unmappedLayout'] || hasUnmapped(layerKids(l)));
+}
+
 export interface OwnSet {
   /** the element selector (`ed-pdf`), as a host layer names it */
   selector: string;
@@ -123,6 +128,9 @@ export function ownVariants(bc: BuildContext, own: OwnSet): (OwnVariant & { clas
   const preferred = captures.filter((c) => c.state === null);
   return (preferred.length ? preferred : captures).map((cap) => {
     const data = bc.readCapture(own.project, own.entry, cap);
-    return { key: cap.key, className: own.entry.className, tree: insideRoot(data.tree.children as BuildLayer[], own.selector), width: cap.width, height: cap.height };
+    const tree = insideRoot(data.tree.children as BuildLayer[], own.selector);
+    // Responsive: captured with the layer format that says which flex rows are not mapped, and none is. An instance of it can be
+    // given another width or text: its auto layout and constraints reflow it.
+    return { key: cap.key, className: own.entry.className, tree, width: cap.width, height: cap.height, responsive: (data.layout ?? 0) >= 2 && !hasUnmapped(tree) };
   });
 }

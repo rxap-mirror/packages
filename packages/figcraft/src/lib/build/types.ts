@@ -163,6 +163,8 @@ export interface BuildReport {
   tiers: Record<string, string>;
   instances?: number;
   /** instances of the app's own components (decision 6) */
+  /** frames of own components whose flex layout could not be mapped to auto layout exactly, with the reason (decision 6: they keep absolute children) */
+  unmappedLayout?: Record<string, string>;
   ownInstances?: { instances: number; mismatches: string[]; layerCopies: string[]; textsUnpaired: string[]; derived: string[] };
   missingSlots?: Record<string, number>;
   screens?: { drawn: string[]; missing: string[] };
@@ -308,6 +310,8 @@ export interface LayerCtx {
   outlets?: { ref: StepRef; scroll?: boolean }[];
   /** the children are placed by auto layout */
   flow?: boolean;
+  /** the frames are drawn responsive (own components as instances): children that grow fill, constraints follow a resized parent */
+  responsive?: boolean;
   /** (kit mode) the properties of the composable set being drawn: the nodes that hold each text, optional part and slot */
   compose?: ComposeRegistry;
 }

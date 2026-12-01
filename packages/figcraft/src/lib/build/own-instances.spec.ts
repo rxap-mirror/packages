@@ -90,3 +90,17 @@ describe('slots and positions', () => {
     expect(positionsClose(runs(100), runs(180))).toBe(false);
   });
 });
+
+describe('positionsClose of a responsive variant', () => {
+  const row = (title: number, badge: number): BuildLayer[] => [
+    frame('div.flex', [frame('span.truncate', [{ type: 'text', name: 'span', characters: 't', x: 0, width: title }], { x: 32, width: title }), frame('ed-count-badge', [], { x: badge, width: 23 })], { layout: 'horizontal', width: 300 }),
+  ];
+  it('ignores what the auto layout decides (width of the row, place of its children), another width of the title is the same state', () => {
+    expect(positionsClose(row(89, 129), row(45, 85), 4, false)).toBe(false);
+    expect(positionsClose(row(89, 129), row(45, 85), 4, true)).toBe(true);
+  });
+  it('still compares frames that no layout places', () => {
+    const abs = (x: number) => [frame('wrap', [frame('child', [], { x, width: 20 }), frame('other', [], { x: 100, width: 20 })])];
+    expect(positionsClose(abs(0), abs(50), 4, true)).toBe(false);
+  });
+});

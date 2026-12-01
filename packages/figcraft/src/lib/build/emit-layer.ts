@@ -153,6 +153,7 @@ const imageFile = (bc: BuildContext, file: unknown): string | undefined => {
 /** Emits one layer (and its children) below `parent`; returns the reference of the node it created, if any. */
 export function emitLayer(bc: BuildContext, s: BuildScript, layer: BuildLayer, parent: StepRef | undefined, ctx: LayerCtx): StepRef | undefined {
   bc.report.layers++;
+  if (ctx.responsive && layer['unmappedLayout']) (bc.report.unmappedLayout ??= {})[`${ctx.owner}: ${layer.name}`] = String(layer['unmappedLayout']);
   // A button or link drawn as its only child (serialize-dom.js) stays clickable for the prototype.
   const clickable = <T extends StepRef | undefined>(ref: T): T => {
     if (ref && layer['pluginData']?.click) s.add('node.set', { ids: [ref], props: { pluginData: { click: layer['pluginData'].click } } });
@@ -361,14 +362,14 @@ export function emitLayer(bc: BuildContext, s: BuildScript, layer: BuildLayer, p
   const kids = (layer.children ?? []).map((c): [BuildLayer, StepRef | undefined] => [c, emitLayer(bc, s, c, { $ref: ref }, inner)]);
   // Composable variants are resized where they are used: a child placed by position (no auto layout, or taken out of
   // it) follows the edges it is attached to, so a wider form field stretches its outline and keeps its suffix at the right.
-  if (ctx.compose)
+  if (ctx.compose || ctx.responsive)
     for (const [c, cref] of kids) {
       if (!cref || (layer['layout'] && !c['layoutAbsolute'])) continue;
       const constraints = {
-        horizontal: edges(c.x as number, c.width as number, layer.width as number, 'left', 'right', 'leftRight'),
+        horizontal: edges(c.x as number, c.width as number, layer.width as number, 'left', 'right', 'leftRight', ctx.responsive ? 'center' : undefined),
         // A text grows downwards when an instance wraps it (a form field's hint in a narrow column): attached to the
         // bottom, a taller part would push its first line out of the part.
-        vertical: c.type === 'text' ? 'top' : edges(c.y as number, c.height as number, layer.height as number, 'top', 'bottom', 'topBottom'),
+        vertical: c.type === 'text' ? 'top' : edges(c.y as number, c.height as number, layer.height as number, 'top', 'bottom', 'topBottom', ctx.responsive ? 'center' : undefined),
       };
       if (constraints.horizontal !== 'left' || constraints.vertical !== 'top') s.add('node.set', { ids: [cref], props: { constraints } });
     }
@@ -389,7 +390,7 @@ export function emitLayer(bc: BuildContext, s: BuildScript, layer: BuildLayer, p
     // The kit and its composable variants: children that span the frame fill it, absolutely placed ones keep their place.
     // DEVIATION: the kit script sized the children of every auto layout this way; the library and application pipelines
     // never did, so it only applies in kit mode and to composable variants.
-    if (ctx.compose || bc.config.mode === 'kit')
+    if (ctx.compose || ctx.responsive || bc.config.mode === 'kit')
       for (const [c, cref] of kids) {
         if (!cref) continue;
         const p: Record<string, unknown> = {};
@@ -411,11 +412,13 @@ export function emitLayer(bc: BuildContext, s: BuildScript, layer: BuildLayer, p
  * the far half that keeps the parent's padding from the far edge (an expansion panel's chevron, 24px in from the right)
  * also belongs to that edge: left at the start, a wider panel leaves it in the middle.
  */
-export function edges(pos: number, size: number, parentSize: number, start: string, end: string, both: string): string {
+export function edges(pos: number, size: number, parentSize: number, start: string, end: string, both: string, centre?: string): string {
   const atStart = pos <= 2;
   const gapEnd = parentSize - (pos + size);
   const atEnd = gapEnd <= 2 || (gapEnd <= 32 && pos > parentSize / 2);
   if (atStart && atEnd) return both;
+  // a block in the middle of its parent stays there when the parent is resized (only where `centre` is passed)
+  if (centre && !atStart && !atEnd && Math.abs(pos - gapEnd) <= 2) return centre;
   if (atEnd && !atStart) return end;
   return start;
 }

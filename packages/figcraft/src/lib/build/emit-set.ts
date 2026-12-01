@@ -83,6 +83,7 @@ export function emitComponentSet(
       dark: data.dark,
       decl: data.decl,
       backdrop: useVar(bc, s, bc.adapter.chrome.surface),
+      responsive: bc.config.ownInstances && bc.config.mode !== 'kit',
     }) as StepRef;
     bc.variantRefs.set(`${entry.className}/${cap.key}`, { script: s, ref: ref.$ref });
     return ref;

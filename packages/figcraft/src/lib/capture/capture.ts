@@ -130,6 +130,9 @@ export const DEFAULT_BASELINE_CSS =
   ':root .demo-wrap[data-prism-rendered] { color: var(--mat-sys-on-surface); font: var(--mat-sys-body-medium); }';
 
 /** What every render shares. */
+/** the layer format: 2 = flex rows carry `unmappedLayout`, spacers are frames, growing children `layoutSizingH/V` */
+export const CAPTURE_LAYOUT = 2;
+
 export interface CaptureContext {
   timeout: number;
   /** showcases that show today's date would change the design on every run: the clock stands still here */
@@ -615,7 +618,7 @@ export async function captureScreens(
     if ('excluded' in res) rec.excluded = res.excluded;
     else if ('empty' in res) rec.empty = true;
     else {
-      const file: CaptureFile = { tree: res.tree, dark: res.dark, decl: res.decl };
+      const file: CaptureFile = { tree: res.tree, dark: res.dark, decl: res.decl, layout: CAPTURE_LAYOUT };
       writeJson(`${base}.json`, file);
       rec.width = res.tree.width;
       rec.height = res.tree.height;
@@ -859,7 +862,7 @@ export async function captureProject(browser: PwBrowser, options: CaptureOptions
           if ('excluded' in res) rec.excluded = res.excluded;
           else if ('empty' in res) rec.empty = true;
           else {
-            const file: CaptureFile = { tree: res.tree, dark: res.dark, decl: res.decl };
+            const file: CaptureFile = { tree: res.tree, dark: res.dark, decl: res.decl, layout: CAPTURE_LAYOUT };
             writeJson(`${base}.json`, file);
             rec.width = res.tree.width;
             rec.height = res.tree.height;

@@ -86,6 +86,8 @@ export interface CaptureFile {
   dark: Record<string, unknown>;
   /** `data-fc-id` -> declared token chains (declared.ts) */
   decl: Record<string, DeclaredEntry>;
+  /** the layer format (see `CAPTURE_LAYOUT`); missing in captures of older versions */
+  layout?: number;
 }
 
 /** The root of a serialized tree; layers are loosely typed (see serialize-dom.js for their fields). */

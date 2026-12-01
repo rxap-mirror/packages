@@ -8,6 +8,8 @@ import type { BuildLayer } from './types';
 export const MISMATCH_BELOW = 0.8;
 
 export interface OwnVariant {
+  /** the layers reflow when the instance is resized or its texts change: width, height and the place of children decided by layout are not compared */
+  responsive?: boolean;
   /** the capture key of the variant (`<variant>/<state>`...) */
   key: string;
   /** the layers inside the captured root host */
@@ -89,14 +91,16 @@ interface Flat {
   text?: number;
   /** the layer has siblings (a text with siblings is part of a row of runs: its width moves the next one) */
   sibling?: boolean;
+  /** the layer whose child this is */
+  parent?: BuildLayer;
 }
 
-function flatten(layers: BuildLayer[] | undefined, out: Flat[] = [], counter = { n: 0 }): Flat[] {
+function flatten(layers: BuildLayer[] | undefined, out: Flat[] = [], counter = { n: 0 }, parent?: BuildLayer): Flat[] {
   for (const l of layers ?? []) {
     const token = `${l.type}:${l.name ?? ''}`;
     const sibling = (layers?.length ?? 0) > 1;
-    out.push(l.type === 'text' ? { token, layer: l, text: counter.n++, sibling } : { token, layer: l });
-    flatten(layerKids(l), out, counter);
+    out.push(l.type === 'text' ? { token, layer: l, text: counter.n++, sibling, parent } : { token, layer: l, parent });
+    flatten(layerKids(l), out, counter, l);
   }
   return out;
 }
@@ -148,9 +152,11 @@ export function alignTextOverrides(variant: BuildLayer[], host: BuildLayer[]): {
  * same size within `tolerance`: the same structure with another layout (a button centred by the parent instead of at the start)
  * is another state.
  */
-export function positionsClose(variant: BuildLayer[], host: BuildLayer[], tolerance = 4): boolean {
+export function positionsClose(variant: BuildLayer[], host: BuildLayer[], tolerance = 4, responsive = false): boolean {
   const close = (x: unknown, y: unknown) => Math.abs(Number(x ?? 0) - Number(y ?? 0)) <= tolerance;
   return alignLayers(variant, host).pairs.every(([v, h]) => {
+    // In a responsive variant the layout decides the place and size of an auto layout frame and of its children.
+    if (responsive && (v.layer['layout'] || (v.parent?.['layout'] && !v.layer['layoutAbsolute']))) return true;
     // a text in a row of runs (text, highlighted part, text) keeps its place and width only if the runs have the same widths
     if (v.text !== undefined) return !(v.sibling && h.sibling) || (close(v.layer.x, h.layer.x) && close(v.layer.width, h.layer.width));
     return close(v.layer.x, h.layer.x) && close(v.layer.y, h.layer.y) && close(v.layer.width, h.layer.width) && close(v.layer.height, h.layer.height);

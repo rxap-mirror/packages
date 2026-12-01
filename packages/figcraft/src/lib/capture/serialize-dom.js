@@ -878,16 +878,18 @@
    * Checks whether FigCraft's auto layout would place the children exactly where the browser did.
    * Returns the layout props when it does, otherwise null (the frame keeps absolute positions).
    */
+  let unmapped = null;
+  const no = (reason) => {
+    unmapped = reason;
+    return null;
+  };
   function verifiedLayout(el, cs, w, h, kids) {
-    if (
-      !/flex/.test(cs.display) ||
-      cs.flexWrap !== 'nowrap' ||
-      kids.length === 0
-    )
-      return null;
-    if (kids.some((k) => k.absolute)) return null;
+    unmapped = null;
+    if (!/flex/.test(cs.display) || kids.length === 0) return null;
+    if (cs.flexWrap !== 'nowrap') return no('wrap');
+    if (kids.some((k) => k.absolute)) return no('absolute child');
     const row = cs.flexDirection === 'row';
-    if (!row && cs.flexDirection !== 'column') return null;
+    if (!row && cs.flexDirection !== 'column') return no('direction');
     const pad = ['Top', 'Right', 'Bottom', 'Left'].map(
       (s) =>
         (parseFloat(cs[`padding${s}`]) || 0) +
@@ -904,13 +906,13 @@
     const cpos = (k) => (row ? k.y : k.x);
     const csize = (k) => (row ? k.height : k.width);
     const sorted = [...kids].sort((a, b) => pos(a) - pos(b));
-    if (sorted.some((k, i) => k !== kids[i])) return null; // visual order differs from DOM order (order, *-reverse)
+    if (sorted.some((k, i) => k !== kids[i])) return no('order'); // visual order differs from DOM order (order, *-reverse)
     const total = sorted.reduce((s, k) => s + size(k), 0);
     const gaps = sorted
       .slice(1)
       .map((k, i) => pos(k) - (pos(sorted[i]) + size(sorted[i])));
     const gap = gaps.length ? gaps[0] : 0;
-    if (gaps.some((g) => Math.abs(g - gap) > EPS) || gap < -EPS) return null;
+    if (gaps.some((g) => Math.abs(g - gap) > EPS) || gap < -EPS) return no('gap');
     const used = total + gap * gaps.length;
     const free = mainSize - mainStart - mainEnd - used;
     const jc = cs.justifyContent;
@@ -937,7 +939,7 @@
         ['max', mainStart + free],
       ];
       const hit = tries.find(([, s]) => Math.abs(pos(sorted[0]) - s) <= EPS);
-      if (!hit) return null;
+      if (!hit) return no('main alignment');
       [mainAlign, start] = hit;
     }
     const crossInner = crossSize - crossStart - crossEnd;
@@ -951,11 +953,12 @@
     const crossAlign = crossAligns.find((a) =>
       sorted.every((k) => Math.abs(cpos(k) - crossOf(a, k)) <= EPS),
     );
-    if (!crossAlign) return null;
+    if (!crossAlign) return no('cross alignment');
     const natMain = mainStart + used + mainEnd;
     const natCross = crossStart + Math.max(...sorted.map(csize)) + crossEnd;
+    // a child that grows (a spacer, flex-1) takes the free room: the row is not the size of its children
     const hugMain =
-      Math.abs(natMain - mainSize) <= EPS && mainAlign !== 'spaceBetween';
+      Math.abs(natMain - mainSize) <= EPS && mainAlign !== 'spaceBetween' && !sorted.some((k) => k.grow);
     const hugCross = Math.abs(natCross - crossSize) <= EPS;
     return {
       layout: row ? 'horizontal' : 'vertical',
@@ -966,6 +969,37 @@
       sizingH: (row ? hugMain : hugCross) ? 'hug' : 'fixed',
       sizingV: (row ? hugCross : hugMain) ? 'hug' : 'fixed',
     };
+  }
+
+  /**
+   * Adds the empty growing children of a flex container to `kids` as spacer frames (in document order) and marks every
+   * child that grows. Only direct children in flow count.
+   */
+  function addSpacers(el, kids, r, parentRect) {
+    for (const k of kids)
+      if (k.el instanceof Element && k.el.parentElement === el && +getComputedStyle(k.el).flexGrow > 0) k.grow = true;
+    for (const c of el.children) {
+      if (kids.some((k) => k.el && (k.el === c || c.contains(k.el)))) continue;
+      const ccs = getComputedStyle(c);
+      if (!(+ccs.flexGrow > 0) || ccs.display === 'none' || /absolute|fixed/.test(ccs.position)) continue;
+      const cr = c.getBoundingClientRect();
+      const spacer = {
+        type: 'frame',
+        name: 'spacer',
+        el: c,
+        spacer: true,
+        grow: true,
+        x: round(cr.left - r.left),
+        y: round(cr.top - r.top),
+        width: round(cr.width),
+        height: round(cr.height),
+        opacity: 1,
+        clip: false,
+        children: [],
+      };
+      const at = kids.findIndex((k) => k.el && c.compareDocumentPosition(k.el) & Node.DOCUMENT_POSITION_FOLLOWING);
+      kids.splice(at < 0 ? kids.length : at, 0, spacer);
+    }
   }
 
   /** CSS paint order inside a stacking context: negative z, in-flow, positioned (z auto/0), positive z. */
@@ -2022,12 +2056,28 @@
     // A slot, or a frame the composable layer asks for, gets auto layout even where the browser's layout can't be
     // reproduced exactly (block flow, margins): content put into it has to stack.
     const forced = fc.fcLayout ? JSON.parse(fc.fcLayout) : fc.fcSlot ? {} : null;
+    const saved = [...kids];
+    // An empty element that grows (`<span class="grow">`, a flex-1 spacer) paints nothing and has no layer, yet it
+    // decides where the children after it sit: it is a spacer frame, so the gaps around it are the row's gap.
+    if (!forced && /flex/.test(cs.display)) addSpacers(el, kids, r, parentRect, fid);
     const layout = forced
       ? forcedLayout(el, cs, r.width, r.height, kids, forced)
       : verifiedLayout(el, cs, r.width, r.height, kids);
     // Auto layout places children in list order, so only frames without it are re-stacked.
-    if (layout) Object.assign(frame, layout);
-    else paintOrder();
+    if (layout) {
+      Object.assign(frame, layout);
+      // children that take the free room of the row fill it
+      if (!forced)
+        for (const k of kids)
+          if (k.grow)
+            k[layout.layout === 'horizontal' ? 'layoutSizingH' : 'layoutSizingV'] = 'fill';
+    } else {
+      if (!forced) {
+        kids.splice(0, kids.length, ...saved);
+        if (unmapped) frame.unmappedLayout = unmapped;
+      }
+      paintOrder();
+    }
     frame.pk = paintKey(cs);
     // A rotated box without children (a CSS check mark, a chevron): its own size, turned around its centre.
     const m = /^matrix\(([^)]+)\)$/.exec(cs.transform);

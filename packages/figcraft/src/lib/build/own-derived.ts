@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import type { CacheEntry, CaptureFile, CaptureRecord } from '../capture/cache-types';
 import { ok } from './geometry';
 import { alignTextOverrides, bestVariant, layerKids, MISMATCH_BELOW, positionsClose, type OwnVariant } from './own-instances';
-import { ownSetsOf, ownVariants, type OwnSet } from './own-registry';
+import { hasUnmapped, ownSetsOf, ownVariants, type OwnSet } from './own-registry';
 import type { BuildContext, BuildLayer, BuildProject } from './types';
 
 /** Width and height the host may differ from a variant by and still count as the same state. */
@@ -17,10 +17,13 @@ export function fits(host: BuildLayer, variants: OwnVariant[]): boolean {
   const best = bestVariant(layerKids(host), variants, { width: host.width as number, height: host.height as number });
   if (!best || best.score < MISMATCH_BELOW) return false;
   const variant = variants.find((v) => v.key === best.key)!;
-  if (Math.abs((variant.width ?? (host.width as number)) - (host.width as number)) > WIDTH_TOLERANCE) return false;
-  // content that is centred or pinned to the bottom sits elsewhere at another height
-  if (Math.abs((variant.height ?? (host.height as number)) - (host.height as number)) > WIDTH_TOLERANCE) return false;
-  return alignTextOverrides(variant.tree, layerKids(host)).unpaired === 0 && positionsClose(variant.tree, layerKids(host));
+  // A responsive variant reflows to the size of the use; another one has to be captured at it (content that is centred or pinned
+  // to the bottom sits elsewhere at another size).
+  if (!variant.responsive) {
+    if (Math.abs((variant.width ?? (host.width as number)) - (host.width as number)) > WIDTH_TOLERANCE) return false;
+    if (Math.abs((variant.height ?? (host.height as number)) - (host.height as number)) > WIDTH_TOLERANCE) return false;
+  }
+  return alignTextOverrides(variant.tree, layerKids(host)).unpaired === 0 && positionsClose(variant.tree, layerKids(host), 4, !!variant.responsive);
 }
 
 const hash8 = (text: string): string => createHash('sha256').update(text).digest('hex').slice(0, 8);
@@ -77,7 +80,7 @@ export function deriveVariants(bc: BuildContext): Derived[] {
             }
             // a derived variant of an earlier use counts as a variant: the same state is derived once
             const earlier = [...found.values()].filter((d) => d.target === target);
-            const candidates = [...variantsOf(target), ...earlier.map((d): OwnVariant => ({ key: d.key, tree: layerKids(d.host), width: d.host.width as number, height: d.host.height as number }))];
+            const candidates = [...variantsOf(target), ...earlier.map((d): OwnVariant => ({ key: d.key, tree: layerKids(d.host), width: d.host.width as number, height: d.host.height as number, responsive: (d.data.layout ?? 0) >= 2 && !hasUnmapped(layerKids(d.host)) }))];
             const same = fits(l, candidates);
             if (same) {
               const hit = earlier.find((d) => d.key === bestVariant(layerKids(l), candidates, { width: l.width as number, height: l.height as number })?.key);
@@ -115,7 +118,7 @@ export function installDerivedVariants(bc: BuildContext): Derived[] {
     entry.variants.push({ index, name: `derived ${d.origin}`, description: `Derived from the usage in ${d.origin} (${d.uses} use(s)); add it as an @Showcase variant of ${entry.className}.`, template: null, inputs: null });
     // the root host sits at the origin of the variant, as it does in the component's own captures
     const root: BuildLayer = { ...d.host, x: 0, y: 0 };
-    served.set(`${entry.className}/${d.key}`, { tree: { width, height, children: [root as never] }, dark: d.data.dark, decl: d.data.decl });
+    served.set(`${entry.className}/${d.key}`, { tree: { width, height, children: [root as never] }, dark: d.data.dark, decl: d.data.decl, layout: d.data.layout });
   }
   const base = bc.readCapture;
   (bc as { readCapture: BuildContext['readCapture'] }).readCapture = (project: BuildProject, entry: CacheEntry, cap: CaptureRecord) => served.get(`${entry.className}/${cap.key}`) ?? base(project, entry, cap);

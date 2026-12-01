@@ -103,3 +103,14 @@ uses it. It is marked (`pluginData.derived` = where it is used, description, var
 hash of selector, structure and size (stable across builds), and listed in `build-report.json` → `ownInstances.derived`.
 `verify --checks instances` reports each as `missing-showcase` (the to-do list for the showcases). A showcase variant that fits
 the usage replaces it in the next build. Known limit: a derived variant does not follow edits of the other variants.
+
+### Responsive mains (decision 6, user decision of 2026-12-01: own components only, absolute fallback, reported)
+
+Capture format 2 (`CaptureFile.layout`): an empty growing child of a flex row (`<span class="grow">`) is a `spacer` frame, so the
+gaps around it are the row gap and `verifiedLayout` maps the row; growing children carry `layoutSizingH/V: fill`; a flex
+container that cannot be mapped exactly says why (`unmappedLayout`: wrap, absolute child, direction, order, gap, main or cross
+alignment) and keeps absolute children. In the variants of own sets (`ownInstances`) the build applies the sizing of the children
+and constraints (including centre) to frames no layout places; the unmapped frames are listed in `build-report.json` →
+`unmappedLayout`. A variant captured with format 2 without unmapped frames is `responsive`: the fit test no longer compares size,
+nor the place and size of what an auto layout decides, so another width or text length is no longer a derived variant.
+Old captures (without the format) behave as before. Recapture after updating.

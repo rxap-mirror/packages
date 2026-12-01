@@ -105,4 +105,47 @@ describeWithBrowser('serialize-dom in Chromium', () => {
     const iso = await page.evaluate(() => new Date().toISOString().slice(0, 10));
     expect(iso).toBe('2026-01-15');
   });
+
+  describe('flex rows (auto layout)', () => {
+    const row = (id: string, children: string, extra = '') =>
+      `<div id="${id}" style="position:absolute;left:0;top:200px;width:320px;height:48px;display:flex;align-items:center;gap:8px;${extra}">${children}</div>`;
+    const box = (w: number, color = '#ccc') => `<i style="display:block;width:${w}px;height:24px;background:${color}"></i>`;
+    const serialize = async (html: string) => {
+      await page.evaluate((markup) => {
+        const host = document.createElement('div');
+        host.id = 'rows';
+        host.innerHTML = markup;
+        document.body.appendChild(host);
+      }, html);
+      const result = await page.evaluate(() => (window as any).__fcSerialize([document.getElementById('rows')]));
+      await page.evaluate(() => (window as any).__fcRestore());
+      await page.evaluate(() => document.getElementById('rows')?.remove());
+      return flatten((result.tree ?? result) as Layer) as (Layer & Record<string, unknown>)[];
+    };
+
+    it('maps a row with an empty growing spacer to auto layout with a fill spacer (the gaps around it are the row gap)', async () => {
+      const layers = await serialize(row('r1', `${box(24)}${box(60)}${box(23)}<span style="flex-grow:1"></span><b style="display:block;width:48px;height:24px;background:#00f"></b>`));
+      const r = layers.find((l) => l['layout'] === 'horizontal' && (l.children ?? []).length === 5) as Record<string, any> | undefined;
+      expect(r).toBeDefined();
+      expect(r).toMatchObject({ gap: 8, mainAlign: 'min', sizingH: 'fixed' });
+      const spacer = r?.['children'].find((c: Record<string, unknown>) => c['spacer']);
+      expect(spacer).toMatchObject({ type: 'frame', name: 'spacer', layoutSizingH: 'fill' });
+      expect(r?.['unmappedLayout']).toBeUndefined();
+    });
+
+    it('a row that cannot be mapped exactly says why (`unmappedLayout`) and keeps absolute children', async () => {
+      const layers = await serialize(row('r2', `${box(24)}<i style="display:block;width:60px;height:24px;margin-left:16px;background:#ccc"></i>${box(23)}`));
+      const r = layers.find((l) => l['unmappedLayout']) as Record<string, any> | undefined;
+      expect(r?.['unmappedLayout']).toBe('gap');
+      expect(r?.['layout']).toBeUndefined();
+      expect((r?.['children'] ?? []).some((c: Record<string, unknown>) => c['spacer'])).toBe(false);
+    });
+
+    it('a spacer that does not make the row exact is not kept', async () => {
+      const layers = await serialize(row('r3', `${box(24)}<span style="flex-grow:1"></span><i style="display:block;width:60px;height:24px;margin-left:5px;background:#ccc"></i>`));
+      const r = layers.find((l) => l['unmappedLayout']) as Record<string, any> | undefined;
+      expect(r).toBeDefined();
+      expect((r?.['children'] ?? []).some((c: Record<string, unknown>) => c['spacer'])).toBe(false);
+    });
+  });
 });
