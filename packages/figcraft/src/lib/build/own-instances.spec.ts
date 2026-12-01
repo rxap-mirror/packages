@@ -1,4 +1,4 @@
-import { alignTextOverrides, bestVariant, kitInstanceOverrides, kitInstancesSame, singleLine, layerKids, positionsClose, shapeOf, textOverrides, textsOf, MISMATCH_BELOW } from './own-instances';
+import { alignTextOverrides, bestVariant, explainFit, kitInstanceOverrides, kitInstancesSame, singleLine, layerKids, positionsClose, shapeOf, textOverrides, textsOf, MISMATCH_BELOW } from './own-instances';
 import type { BuildLayer } from './types';
 
 const frame = (name: string, children: BuildLayer[] = [], extra: Partial<BuildLayer> = {}): BuildLayer => ({ type: 'frame', name, children, width: 100, height: 40, ...extra });
@@ -174,5 +174,24 @@ describe('kitInstanceOverrides of icon colours', () => {
     const sized = (w: number): BuildLayer[] => [frame('footer', [{ type: 'instance', name: 'button', width: w, height: 40, texts: { label: 'x' } }])];
     expect(kitInstanceOverrides(sized(165), sized(109))).toEqual([{ name: 'button', nth: 0, properties: {}, size: { width: 109, height: 40 } }]);
     expect(kitInstanceOverrides(btn(primary), btn(primary))).toEqual([]);
+  });
+});
+
+describe('explainFit', () => {
+  const row = (title: string, x: number, icon = 'html'): BuildLayer[] => [
+    frame('div.flex', [{ type: 'instance', name: 'mat-icon', texts: { icon }, variants: {}, x: 0, width: 24, height: 24 }, { type: 'text', name: 't', characters: title, x, width: 80, height: 20, fontSize: 14, lineHeight: 20 }], { layout: 'horizontal', crossAlign: 'center', width: 253 }),
+  ];
+  it('lists nothing for a use that fits', () => {
+    expect(explainFit(row('Intro', 32), row('Other', 32), 4, true)).toEqual([]);
+  });
+  it('names every failed criterion with the layer and both values', () => {
+    const reasons = explainFit(row('Intro', 32), [frame('div.flex', [{ type: 'instance', name: 'mat-icon', variants: { size: 'l' }, texts: {}, x: 0, width: 24, height: 24 }, { type: 'text', name: 't', characters: 'x', x: 32, width: 80, height: 20, fontSize: 16, lineHeight: 24 }], { layout: 'horizontal', crossAlign: 'min', width: 253 })], 4, true);
+    expect(reasons.map((r) => r.check).sort()).toEqual(['kit-variant', 'layout', 'text-style']);
+    expect(reasons.find((r) => r.check === 'text-style')).toMatchObject({ path: 'div.flex/t', variant: '14/20', use: '16/24' });
+    expect(reasons.find((r) => r.check === 'layout')).toMatchObject({ prop: 'crossAlign', variant: 'center', use: 'min' });
+  });
+  it('reports a layer the use does not have as missing and one it has too much as extra', () => {
+    const reasons = explainFit([frame('a', [frame('b'), frame('c')])], [frame('a', [frame('b'), frame('d')])]);
+    expect(reasons[0]).toMatchObject({ check: 'structure', missing: ['a/c'], extra: ['a/d'] });
   });
 });

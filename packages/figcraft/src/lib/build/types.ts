@@ -165,7 +165,7 @@ export interface BuildReport {
   /** instances of the app's own components (decision 6) */
   /** frames of own components whose flex layout could not be mapped to auto layout exactly, with the reason (decision 6: they keep absolute children) */
   unmappedLayout?: Record<string, string>;
-  ownInstances?: { instances: number; mismatches: string[]; layerCopies: string[]; textsUnpaired: string[]; derived: string[] };
+  ownInstances?: { instances: number; mismatches: string[]; layerCopies: string[]; textsUnpaired: string[]; derived: string[]; derivedDetails?: { component: string; key: string; origin: string; uses: number; nearest?: { key: string; score: number }; reasons: unknown[] }[] };
   missingSlots?: Record<string, number>;
   screens?: { drawn: string[]; missing: string[] };
   prototype?: Record<string, unknown>;

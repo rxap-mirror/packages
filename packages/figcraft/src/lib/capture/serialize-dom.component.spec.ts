@@ -147,5 +147,13 @@ describeWithBrowser('serialize-dom in Chromium', () => {
       expect(r).toBeDefined();
       expect((r?.['children'] ?? []).some((c: Record<string, unknown>) => c['spacer'])).toBe(false);
     });
+
+    it('maps a row whose visual order differs from the DOM order (`order`) and lists the children as they are seen', async () => {
+      const layers = await serialize(row('r4', `<i style="display:block;order:2;width:24px;height:24px;background:#f00" id="last"></i><i style="display:block;order:1;width:60px;height:24px;background:#0f0" id="first"></i>`));
+      const r = layers.find((l) => l['layout'] === 'horizontal' && (l.children ?? []).length === 2) as Record<string, any> | undefined;
+      expect(r).toBeDefined();
+      expect(r?.['unmappedLayout']).toBeUndefined();
+      expect((r?.['children'] as Layer[]).map((c) => Math.round(c.width))).toEqual([60, 24]);
+    });
   });
 });

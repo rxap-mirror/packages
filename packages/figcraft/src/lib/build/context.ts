@@ -203,7 +203,15 @@ export function createBuildContext(options: BuildOptions, seams: ContextSeams = 
   if (config.ownInstances && config.mode !== 'kit') {
     const derived = installDerivedVariants(bc);
     if (derived.length) {
-      report.ownInstances = { instances: 0, mismatches: [], layerCopies: [], textsUnpaired: [], derived: derived.map((d) => `${d.target.entry.className}/${d.key} (${d.origin}, ${d.uses} use(s))`) };
+      report.ownInstances = {
+        instances: 0,
+        mismatches: [],
+        layerCopies: [],
+        textsUnpaired: [],
+        derived: derived.map((d) => `${d.target.entry.className}/${d.key} (${d.origin}, ${d.uses} use(s))`),
+        // why each one was derived: the variant it was compared with and every criterion that failed, with the layer and both values
+        derivedDetails: derived.map((d) => ({ component: d.target.entry.className, key: d.key, origin: d.origin, uses: d.uses, nearest: d.nearest, reasons: d.reasons })),
+      };
       log(`[figcraft-build] ${derived.length} derived variant(s) for states no showcase variant shows`);
     }
   }

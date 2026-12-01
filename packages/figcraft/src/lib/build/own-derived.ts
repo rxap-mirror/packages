@@ -5,7 +5,7 @@
 import { createHash } from 'node:crypto';
 import type { CacheEntry, CaptureFile, CaptureRecord } from '../capture/cache-types';
 import { ok } from './geometry';
-import { alignTextOverrides, bestVariant, kitInstancesSame, layerKids, MISMATCH_BELOW, positionsClose, singleLine, type OwnVariant } from './own-instances';
+import { alignTextOverrides, bestVariant, explainFit, kitInstancesSame, layerKids, MISMATCH_BELOW, positionsClose, singleLine, type FitReason, type OwnVariant } from './own-instances';
 import { hasUnmapped, ownSetsOf, ownVariants, type OwnSet } from './own-registry';
 import type { BuildContext, BuildLayer, BuildProject } from './types';
 
@@ -64,6 +64,9 @@ interface Derived {
   origin: string;
   data: CaptureFile;
   uses: number;
+  /** the variant the use was compared with (the nearest one) and why none of the variants fitted */
+  nearest?: { key: string; score: number };
+  reasons: FitReason[];
 }
 
 /** The derived variants of the project's own components, found in every capture that embeds them. */
@@ -104,7 +107,12 @@ export function deriveVariants(bc: BuildContext): Derived[] {
               continue;
             }
             const key = `derived-${hash8(`${target.selector}|${Math.round(l.width as number)}x${Math.round(l.height as number)}|${layout(l)}`)}`;
-            found.set(`${target.entry.className}/${key}`, { key, target, host: l, origin, data, uses: 1 });
+            const near = bestVariant(layerKids(l), candidates, { width: l.width as number, height: l.height as number });
+            const nearVariant = candidates.find((c) => c.key === near?.key);
+            const reasons: FitReason[] = nearVariant ? explainFit(nearVariant.tree, layerKids(l), 4, !!nearVariant.responsive) : [{ check: 'structure', extra: ['the component has no showcase variant'] }];
+            if (nearVariant && !(nearVariant.responsive && followsParentWidth(nearVariant)) && Math.abs((nearVariant.width ?? 0) - Number(l.width ?? 0)) > WIDTH_TOLERANCE) reasons.unshift({ check: 'position', path: '(size)', prop: 'width', variant: Math.round(nearVariant.width ?? 0), use: Math.round(Number(l.width ?? 0)) });
+            if (nearVariant && !(nearVariant.responsive && hugsHeight(nearVariant)) && Math.abs((nearVariant.height ?? 0) - Number(l.height ?? 0)) > WIDTH_TOLERANCE) reasons.unshift({ check: 'position', path: '(size)', prop: 'height', variant: Math.round(nearVariant.height ?? 0), use: Math.round(Number(l.height ?? 0)) });
+            found.set(`${target.entry.className}/${key}`, { key, target, host: l, origin, data, uses: 1, nearest: near && { key: near.key, score: Math.round(near.score * 100) / 100 }, reasons });
             // the layers of the derived variant draw what is inside the host: hosts of other components in there need theirs
             visit(layerKids(l));
           }

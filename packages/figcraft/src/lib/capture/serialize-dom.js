@@ -906,7 +906,9 @@
     const cpos = (k) => (row ? k.y : k.x);
     const csize = (k) => (row ? k.height : k.width);
     const sorted = [...kids].sort((a, b) => pos(a) - pos(b));
-    if (sorted.some((k, i) => k !== kids[i])) return no('order'); // visual order differs from DOM order (order, *-reverse)
+    // The visual order differs from the DOM order (`order`, `*-reverse`): auto layout stacks in list order, so the children are
+    // listed in the order they are seen (the gaps are checked below, so nothing overlaps).
+    const reordered = sorted.some((k, i) => k !== kids[i]);
     const total = sorted.reduce((s, k) => s + size(k), 0);
     const gaps = sorted
       .slice(1)
@@ -960,6 +962,7 @@
     const hugMain =
       Math.abs(natMain - mainSize) <= EPS && mainAlign !== 'spaceBetween' && !sorted.some((k) => k.grow);
     const hugCross = Math.abs(natCross - crossSize) <= EPS;
+    if (reordered) kids.splice(0, kids.length, ...sorted);
     return {
       layout: row ? 'horizontal' : 'vertical',
       gap: round(mainAlign === 'spaceBetween' ? 0 : gap),

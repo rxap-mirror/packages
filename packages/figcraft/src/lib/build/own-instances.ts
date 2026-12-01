@@ -93,14 +93,17 @@ interface Flat {
   sibling?: boolean;
   /** the layer whose child this is */
   parent?: BuildLayer;
+  /** the names of the layers from the root to this one, `a/b/c` */
+  path?: string;
 }
 
-function flatten(layers: BuildLayer[] | undefined, out: Flat[] = [], counter = { n: 0 }, parent?: BuildLayer): Flat[] {
+function flatten(layers: BuildLayer[] | undefined, out: Flat[] = [], counter = { n: 0 }, parent?: BuildLayer, prefix = ''): Flat[] {
   for (const l of layers ?? []) {
     const token = `${l.type}:${l.name ?? ''}`;
     const sibling = (layers?.length ?? 0) > 1;
-    out.push(l.type === 'text' ? { token, layer: l, text: counter.n++, sibling, parent } : { token, layer: l, parent });
-    flatten(layerKids(l), out, counter, l);
+    const path = `${prefix}${prefix ? '/' : ''}${String(l.name || l.type).slice(0, 40)}`;
+    out.push(l.type === 'text' ? { token, layer: l, text: counter.n++, sibling, parent, path } : { token, layer: l, parent, path });
+    flatten(layerKids(l), out, counter, l, path);
   }
   return out;
 }
@@ -242,4 +245,60 @@ export function hasPicture(l: BuildLayer): boolean {
 export function pictureOf(l: BuildLayer): string {
   const b = l['bgImage'] as { file?: string; src?: string } | undefined;
   return String(l['file'] ?? l['src'] ?? b?.file ?? b?.src ?? l['markup'] ?? '');
+}
+
+/** Why a variant does not fit a host: one entry per failed criterion, with the layer path and both values. */
+export interface FitReason {
+  check: 'structure' | 'text' | 'text-style' | 'lines' | 'image' | 'kit-variant' | 'layout' | 'position';
+  path?: string;
+  prop?: string;
+  variant?: unknown;
+  use?: unknown;
+  missing?: string[];
+  extra?: string[];
+}
+
+const box = (l: BuildLayer) => `${Math.round(Number(l.x ?? 0))},${Math.round(Number(l.y ?? 0))} ${Math.round(Number(l.width ?? 0))}x${Math.round(Number(l.height ?? 0))}`;
+
+/** Every criterion of the fit test (structure, texts, kit state, style, lines, pictures, layout, place) that fails, with where. */
+export function explainFit(variant: BuildLayer[], host: BuildLayer[], tolerance = 4, responsive = false): FitReason[] {
+  const out: FitReason[] = [];
+  const a = flatten(variant);
+  const b = flatten(host);
+  const { pairs } = alignLayers(variant, host);
+  // the layers themselves: `alignLayers` flattens on its own
+  const inV = new Set(pairs.map(([v]) => v.layer));
+  const inH = new Set(pairs.map(([, h]) => h.layer));
+  const missing = a.filter((f) => !inV.has(f.layer)).map((f) => f.path as string);
+  const extra = b.filter((f) => !inH.has(f.layer)).map((f) => f.path as string);
+  if (missing.length || extra.length) out.push({ check: 'structure', missing: missing.slice(0, 8), extra: extra.slice(0, 8) });
+  const unpaired = b.filter((f) => f.text !== undefined && !inH.has(f.layer));
+  if (unpaired.length) out.push({ check: 'text', extra: unpaired.slice(0, 5).map((f) => `${f.path}: ${String(f.layer['characters'] ?? '').slice(0, 30)}`) });
+  const close = (x: unknown, y: unknown) => Math.abs(Number(x ?? 0) - Number(y ?? 0)) <= tolerance;
+  for (const [v, h] of pairs) {
+    const path = v.path;
+    if (v.text !== undefined) {
+      if (!sameTextStyle(v.layer, h.layer)) out.push({ check: 'text-style', path, variant: `${v.layer['fontSize']}/${v.layer['lineHeight']}`, use: `${h.layer['fontSize']}/${h.layer['lineHeight']}` });
+      if (lines(v.layer) !== lines(h.layer)) out.push({ check: 'lines', path, variant: lines(v.layer), use: lines(h.layer) });
+    }
+    if (v.layer.type === 'instance' && h.layer.type === 'instance') {
+      const k = (l: BuildLayer) => ({ variants: l['variants'] ?? {}, booleans: l['booleans'] ?? {} });
+      if (JSON.stringify(k(v.layer)) !== JSON.stringify(k(h.layer))) out.push({ check: 'kit-variant', path, variant: k(v.layer), use: k(h.layer) });
+    }
+    if (hasPicture(v.layer) || hasPicture(h.layer)) {
+      if (!close(v.layer.width, h.layer.width) || !close(v.layer.height, h.layer.height) || pictureOf(v.layer) !== pictureOf(h.layer)) {
+        out.push({ check: 'image', path, variant: `${pictureOf(v.layer).slice(0, 12)}/${Math.round(Number(v.layer.width ?? 0))}`, use: `${pictureOf(h.layer).slice(0, 12)}/${Math.round(Number(h.layer.width ?? 0))}` });
+      }
+    }
+    if (v.layer['layout'] && h.layer['layout'] && !sameLayout(v.layer, h.layer, tolerance)) {
+      for (const prop of ['layout', 'mainAlign', 'crossAlign', 'gap', 'padding']) {
+        if (JSON.stringify(v.layer[prop] ?? null) !== JSON.stringify(h.layer[prop] ?? null)) out.push({ check: 'layout', path, prop, variant: v.layer[prop], use: h.layer[prop] });
+      }
+    }
+    const decided = responsive && (v.layer['layout'] || (v.parent?.['layout'] && !v.layer['layoutAbsolute']));
+    if (!decided && v.text === undefined && !hasPicture(v.layer) && !(close(v.layer.x, h.layer.x) && close(v.layer.y, h.layer.y) && close(v.layer.width, h.layer.width) && close(v.layer.height, h.layer.height))) {
+      out.push({ check: 'position', path, variant: box(v.layer), use: box(h.layer) });
+    }
+  }
+  return out.slice(0, 25);
 }
