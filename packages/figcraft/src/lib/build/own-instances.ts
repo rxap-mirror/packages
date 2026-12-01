@@ -158,6 +158,10 @@ export function alignTextOverrides(variant: BuildLayer[], host: BuildLayer[]): {
 export function positionsClose(variant: BuildLayer[], host: BuildLayer[], tolerance = 4, responsive = false): boolean {
   const close = (x: unknown, y: unknown) => Math.abs(Number(x ?? 0) - Number(y ?? 0)) <= tolerance;
   return alignLayers(variant, host).pairs.every(([v, h]) => {
+    // A text has the type size of its component or it is another state (a placeholder at 16 px in the sheet, 14 px in its showcase).
+    if (v.text !== undefined && (!sameTextStyle(v.layer, h.layer) || lines(v.layer) !== lines(h.layer))) return false;
+    // A different alignment, gap or padding of an auto layout frame is a different layout (a column centred or at the start).
+    if (v.layer['layout'] && h.layer['layout'] && !sameLayout(v.layer, h.layer, tolerance)) return false;
     // In a responsive variant the layout decides the place and size of an auto layout frame and of its children.
     if (responsive && (v.layer['layout'] || (v.parent?.['layout'] && !v.layer['layoutAbsolute']))) return true;
     // a text in a row of runs (text, highlighted part, text) keeps its place and width only if the runs have the same widths
@@ -197,4 +201,22 @@ export function kitInstanceOverrides(variant: BuildLayer[], host: BuildLayer[]):
     out.push({ name, nth, properties });
   }
   return out;
+}
+
+const near = (a: unknown, b: unknown, tolerance: number): boolean => Math.abs(Number(a ?? 0) - Number(b ?? 0)) <= tolerance;
+
+/** The type size, line height, weight and family of two texts match. */
+export function sameTextStyle(a: BuildLayer, b: BuildLayer): boolean {
+  return near(a['fontSize'], b['fontSize'], 0.5) && near(a['lineHeight'], b['lineHeight'], 0.5) && near(a['fontWeight'], b['fontWeight'], 0) && (a['fontFamily'] ?? '') === (b['fontFamily'] ?? '');
+}
+
+/** Mode, alignment, gap and padding of two auto layout frames match. */
+export function sameLayout(a: BuildLayer, b: BuildLayer, tolerance = 4): boolean {
+  const pad = (l: BuildLayer) => ((l['padding'] as number[] | undefined) ?? [0, 0, 0, 0]).slice(0, 4);
+  return a['layout'] === b['layout'] && (a['mainAlign'] ?? 'min') === (b['mainAlign'] ?? 'min') && (a['crossAlign'] ?? 'min') === (b['crossAlign'] ?? 'min') && near(a['gap'], b['gap'], tolerance) && pad(a).every((p, i) => near(p, pad(b)[i], tolerance));
+}
+
+/** The number of lines a text shows: a text that wraps at another width is another state. */
+export function lines(text: BuildLayer): number {
+  return Math.max(1, Math.round(Number(text.height ?? 0) / Number(text['lineHeight'] ?? Number(text['fontSize'] ?? 14) * 1.4)));
 }

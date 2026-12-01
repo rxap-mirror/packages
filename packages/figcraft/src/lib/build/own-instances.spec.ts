@@ -136,3 +136,22 @@ describe('alignTextOverrides of nested content', () => {
     expect(alignTextOverrides(variant, [frame('a', [t('4')])]).overrides).toEqual([]);
   });
 });
+
+describe('layout and text style decide the state', () => {
+  const col = (crossAlign: string, fontSize = 14): BuildLayer[] => [frame('col', [{ type: 'text', name: 't', characters: 'x', fontSize, lineHeight: 20 }], { layout: 'vertical', mainAlign: 'min', crossAlign, gap: 0, padding: [0, 0, 0, 0] })];
+  it('another alignment of an auto layout frame is another state, even in a responsive variant', () => {
+    expect(positionsClose(col('center'), col('center'), 4, true)).toBe(true);
+    expect(positionsClose(col('center'), col('min'), 4, true)).toBe(false);
+  });
+  it('another type size is another state', () => {
+    expect(positionsClose(col('min', 14), col('min', 16), 4, true)).toBe(false);
+  });
+});
+
+describe('a text that wraps differently is another state', () => {
+  const para = (height: number): BuildLayer[] => [frame('p', [{ type: 'text', name: 't', characters: 'x', fontSize: 14, lineHeight: 20, height }], { layout: 'vertical', crossAlign: 'min', mainAlign: 'min', gap: 0, padding: [0, 0, 0, 0] })];
+  it('one line against three lines derives a variant, even in a responsive variant', () => {
+    expect(positionsClose(para(20), para(20), 4, true)).toBe(true);
+    expect(positionsClose(para(20), para(60), 4, true)).toBe(false);
+  });
+});
