@@ -24,6 +24,8 @@ export interface ChainLevel {
   variant?: number;
   /** steps a reader takes on this level before it is drawn (selectors, `click:`, ...) */
   act?: string[];
+  /** keep the focus and the pointer where the last step left them (default: blurred, so a focus ring is no state) */
+  keepFocus?: boolean;
   label?: string;
 }
 

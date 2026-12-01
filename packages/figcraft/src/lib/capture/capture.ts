@@ -65,6 +65,8 @@ export interface ScreenLevel {
   class: string;
   variant?: number;
   act?: CaptureStep[];
+  /** keep the focus and the pointer where the last step left them (default: the focus is blurred and the pointer moved away, so a focus ring is no state) */
+  keepFocus?: boolean;
   label?: string;
 }
 
@@ -239,6 +241,7 @@ export interface ScreenBox {
   /** height of the next level of the chain: an invisible block after the `<router-outlet>` */
   placeholder?: number;
   act?: CaptureStep[];
+  keepFocus?: boolean;
   /** an overlay screen: the steps that open it, starting from the level on the screen */
   clicks?: CaptureStep[];
   /** the overlay's window */
@@ -334,6 +337,13 @@ export async function actOn(page: PwPage, ctx: CaptureContext, box: ScreenBox): 
   for (const s of box.act ?? []) {
     await takeStep(page, ctx, s, box.vpName);
     await fitScreen(page, box);
+  }
+  // What the last step clicked keeps the focus (and the pointer rests on it): the capture would show its focus ring and hover
+  // colour, a state the reader leaves again. `keepFocus` on the level opts out.
+  if (!box.keepFocus) {
+    await page.evaluate(/* istanbul ignore next */ () => (document.activeElement as HTMLElement | null)?.blur?.());
+    await page.mouse.move(1, 1);
+    await settle(page);
   }
 }
 
@@ -641,6 +651,7 @@ export async function captureScreens(
         variant: l.variant ?? 0,
         class: l.class,
         act: l.act ?? [],
+        keepFocus: l.keepFocus,
         label: l.label,
       }));
       const storage = sc.storage;
@@ -653,7 +664,7 @@ export async function captureScreens(
         // Down: the box of every level.
         const boxes: { width: number; height: number }[] = [{ width: vp.width, height: vp.height }];
         for (const l of levels.slice(0, -1)) {
-          const { res } = await render(l.entry, l.variant, vp, { ...boxes[boxes.length - 1], fixed: true, act: l.act, storage }, `tmp@${vp.name}`);
+          const { res } = await render(l.entry, l.variant, vp, { ...boxes[boxes.length - 1], fixed: true, act: l.act, keepFocus: l.keepFocus, storage }, `tmp@${vp.name}`);
           const o = 'outlets' in res ? res.outlets[0] : undefined;
           if (!o) throw new Error(`${l.class} has no <router-outlet>`);
           boxes.push({ width: Math.round(o.width), height: Math.round(o.height) });
@@ -665,7 +676,7 @@ export async function captureScreens(
         // A level the reader acted on is its own capture, `<variant>@<viewport>:<label>`.
         const tag = (l: { label?: string }) => (l.label ? `:${l.label}` : '');
         const vKey = `${view.variant}@${vp.name}${tag(view)}`;
-        const v = await render(view.entry, view.variant, vp, { ...boxes[boxes.length - 1], act: view.act, storage }, vKey);
+        const v = await render(view.entry, view.variant, vp, { ...boxes[boxes.length - 1], act: view.act, keepFocus: view.keepFocus, storage }, vKey);
         let child = store(view.entry, vKey, view.variant, vp, v.res, v.base, {
           box: boxes[boxes.length - 1],
           ...(view.label && { outletFor: view.label }),
@@ -683,7 +694,7 @@ export async function captureScreens(
             l.entry,
             l.variant,
             vp,
-            { ...boxes[i], fixed: true, placeholder: child.height, act: l.act, storage },
+            { ...boxes[i], fixed: true, placeholder: child.height, act: l.act, keepFocus: l.keepFocus, storage },
             `tmp@${vp.name}`,
           );
           const json = JSON.stringify('tree' in r.res ? r.res.tree : null);
@@ -724,6 +735,7 @@ export async function captureScreens(
                 fixed: !last,
                 ...(!last && { placeholder: placeholders[i] }),
                 act: levels[i].act,
+                keepFocus: levels[i].keepFocus,
                 storage,
                 clicks: ov.click,
                 viewport: { width: vp.width, height: vp.height },
