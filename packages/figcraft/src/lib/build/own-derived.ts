@@ -12,10 +12,12 @@ import type { BuildContext, BuildLayer, BuildProject } from './types';
 /** Width and height the host may differ from a variant by and still count as the same state. */
 const WIDTH_TOLERANCE = 1.5;
 
-/** Every layer directly in the variant stretches with its width: an auto layout frame, or one that spans it (constraints left and right). */
+/**
+ * Every layer directly in the variant is an auto layout frame: its content reflows with the width. A block that only spans the
+ * width (constraints left and right) does not: the text inside it does not wrap again, so another width is another state.
+ */
 function followsParentWidth(variant: OwnVariant): boolean {
-  const width = variant.width ?? 0;
-  return variant.tree.every((l) => !!l['layout'] || (Math.abs(Number(l.x ?? 0)) <= 2 && Math.abs(Number(l.width ?? 0) - width) <= 2));
+  return variant.tree.every((l) => !!l['layout']);
 }
 
 /** Every layer directly in the variant is an auto layout frame whose height is its content's. */
