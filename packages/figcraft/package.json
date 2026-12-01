@@ -1,6 +1,6 @@
 {
   "name": "@rxap/figcraft",
-  "version": "0.0.1-dev.1",
+  "version": "0.0.1-dev.2",
   "description": "Generates FigCraft design files from the ng-prism styleguides of Angular code (library, application and kit mode), verifies them against the rendered code and reports design changes back to the code. Core without Nx, ships the figcraft CLI.",
   "license": "GPL-3.0-or-later",
   "type": "commonjs",

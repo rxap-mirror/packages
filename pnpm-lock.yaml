@@ -2054,7 +2054,7 @@ importers:
         specifier: 24.0.6
         version: 24.0.6(nx@24.0.6(patch_hash=aad4edad17a3b4b0de688e6650078eb09edcbc6062d9610224f43600e846e181)(@swc-node/register@1.12.1(@swc/core@1.16.22(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.22(@swc/helpers@0.5.24)))
       '@rxap/figcraft':
-        specifier: ^0.0.1-dev.1
+        specifier: ^0.0.1-dev.2
         version: link:../../figcraft
       '@rxap/utilities':
         specifier: ^16.5.3-dev.4
