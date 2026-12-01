@@ -152,5 +152,12 @@
     "severity": "high",
     "reason": "zod 3 is required by @langchain/* 0.3 and the litellm node; fixed only in zod 4",
     "expires": "2026-12-25"
+  },
+  {
+    "id": "GHSA-ghv9-86vm-4v8m",
+    "package": "cross-spawn@7.0.6",
+    "severity": "critical",
+    "reason": "command injection only when spawning batch files on Windows (CI and releases run on Linux); fixes 7.1.0-7.1.2 (published 2026-11-28/29) are still inside the 7-day cooldown, bump to 7.1.x and remove this entry after 2026-12-06",
+    "expires": "2026-12-06"
   }
 ]
