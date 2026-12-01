@@ -1,0 +1,19 @@
+{
+  "defaults": {
+    "maxDiff": 0.1,
+    "minPixels": 200,
+    "tile": 16,
+    "tileShare": 0.12,
+    "minTiles": 4,
+    "edge": 40
+  },
+  "classes": {
+    "AuthenticationContainerComponent": {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      }
+    }
+  },
+  "accept": []
+}

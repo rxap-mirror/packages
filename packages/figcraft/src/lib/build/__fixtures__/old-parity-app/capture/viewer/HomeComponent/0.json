@@ -1,0 +1,179 @@
+{
+ "tree": {
+  "width": 400,
+  "height": 200,
+  "children": [
+   {
+    "type": "frame",
+    "fcId": "17",
+    "name": "main",
+    "x": 0,
+    "y": 0,
+    "width": 400,
+    "height": 200,
+    "children": [
+     {
+      "type": "frame",
+      "fcId": "10",
+      "name": "button.mdc-button",
+      "x": 20,
+      "y": 20,
+      "width": 120,
+      "height": 36,
+      "children": [
+       {
+        "type": "text",
+        "fcId": "9",
+        "name": "span",
+        "x": 12,
+        "y": 8,
+        "width": 96,
+        "height": 20,
+        "characters": "Open dialog",
+        "fontFamily": "DejaVu Sans",
+        "fontStyle": "Book",
+        "fontSize": 14,
+        "letterSpacing": 0,
+        "textAlign": "left",
+        "fontWeight": 400,
+        "color": {
+         "r": 0,
+         "g": 0,
+         "b": 0,
+         "a": 1
+        }
+       }
+      ],
+      "fill": {
+       "r": 30,
+       "g": 60,
+       "b": 200,
+       "a": 1
+      },
+      "radius": [
+       8,
+       8,
+       8,
+       8
+      ],
+      "clip": true
+     },
+     {
+      "type": "frame",
+      "fcId": "12",
+      "name": "a.link",
+      "x": 20,
+      "y": 80,
+      "width": 60,
+      "height": 20,
+      "children": [
+       {
+        "type": "text",
+        "fcId": "11",
+        "name": "span",
+        "x": 0,
+        "y": 0,
+        "width": 60,
+        "height": 20,
+        "characters": "About",
+        "fontFamily": "DejaVu Sans",
+        "fontStyle": "Book",
+        "fontSize": 14,
+        "letterSpacing": 0,
+        "textAlign": "left",
+        "fontWeight": 400,
+        "color": {
+         "r": 0,
+         "g": 0,
+         "b": 0,
+         "a": 1
+        }
+       }
+      ]
+     },
+     {
+      "type": "frame",
+      "fcId": "14",
+      "name": "a.help",
+      "x": 20,
+      "y": 110,
+      "width": 60,
+      "height": 20,
+      "children": [
+       {
+        "type": "text",
+        "fcId": "13",
+        "name": "span",
+        "x": 0,
+        "y": 0,
+        "width": 60,
+        "height": 20,
+        "characters": "Help",
+        "fontFamily": "DejaVu Sans",
+        "fontStyle": "Book",
+        "fontSize": 14,
+        "letterSpacing": 0,
+        "textAlign": "left",
+        "fontWeight": 400,
+        "color": {
+         "r": 0,
+         "g": 0,
+         "b": 0,
+         "a": 1
+        }
+       }
+      ]
+     },
+     {
+      "type": "frame",
+      "fcId": "16",
+      "name": "button.dl",
+      "x": 20,
+      "y": 140,
+      "width": 120,
+      "height": 36,
+      "children": [
+       {
+        "type": "text",
+        "fcId": "15",
+        "name": "span",
+        "x": 12,
+        "y": 8,
+        "width": 96,
+        "height": 20,
+        "characters": "Download",
+        "fontFamily": "DejaVu Sans",
+        "fontStyle": "Book",
+        "fontSize": 14,
+        "letterSpacing": 0,
+        "textAlign": "left",
+        "fontWeight": 400,
+        "color": {
+         "r": 0,
+         "g": 0,
+         "b": 0,
+         "a": 1
+        }
+       }
+      ],
+      "fill": {
+       "r": 30,
+       "g": 60,
+       "b": 200,
+       "a": 1
+      },
+      "radius": [
+       8,
+       8,
+       8,
+       8
+      ],
+      "clip": true
+     }
+    ]
+   }
+  ]
+ },
+ "dark": {},
+ "decl": {}
+}

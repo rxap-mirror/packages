@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "module": "commonjs",
+    "ignoreDeprecations": "6.0",
+    "types": ["jest", "node"],
+    "noEmit": true,
+    "target": "es2022",
+    "lib": ["es2022"]
+  },
+  "files": [],
+  "include": [],
+  "references": [{ "path": "./tsconfig.spec.json" }]
+}

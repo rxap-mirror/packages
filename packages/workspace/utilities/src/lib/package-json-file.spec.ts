@@ -167,6 +167,14 @@ describe('package.json helpers', () => {
       });
     });
 
+    it('soft mode keeps a version that is not a semver version (a dist-tag, a workspace or git reference) instead of throwing', async () => {
+      writeJson(tree, 'package.json', { devDependencies: { a: 'figcraft-local', b: 'workspace:*', c: 'github:org/c' } });
+      await AddPackageJsonDevDependency(tree, 'a', '1.0.0', { soft: true });
+      await AddPackageJsonDevDependency(tree, 'b', '1.0.0', { soft: true });
+      await AddPackageJsonDevDependency(tree, 'c', '1.0.0', { soft: true });
+      expect(read().devDependencies).toEqual({ a: 'figcraft-local', b: 'workspace:*', c: 'github:org/c' });
+    });
+
     it('does not add @rxap packages inside the rxap repository', async () => {
       writeJson(tree, 'package.json', { repository: { url: 'https://gitlab.com/rxap/packages.git' } });
       await AddPackageJsonDependency(tree, '@rxap/utilities', '1.0.0');

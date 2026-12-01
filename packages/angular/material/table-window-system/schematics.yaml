@@ -17,3 +17,10 @@
   options:
     prismProject: prism-host
     port: 4400
+- package: "@rxap/plugin-figcraft"
+  name: init-library
+  options:
+    designFile: packages/angular/rxap.figcraft
+    docName: rxap
+    group: "- Material"
+    kit: packages/angular/angular-components.figcraft

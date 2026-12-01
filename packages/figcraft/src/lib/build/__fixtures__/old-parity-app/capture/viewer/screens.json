@@ -1,0 +1,70 @@
+{
+ "screens": [
+  {
+   "route": "/",
+   "group": "main",
+   "viewport": "wide",
+   "levels": [
+    {
+     "class": "AppComponent",
+     "key": "0@wide"
+    },
+    {
+     "class": "HomeComponent",
+     "key": "0@wide"
+    }
+   ]
+  },
+  {
+   "route": "/",
+   "group": "main",
+   "viewport": "narrow",
+   "levels": [
+    {
+     "class": "AppComponent",
+     "key": "0@narrow"
+    },
+    {
+     "class": "HomeComponent",
+     "key": "0@narrow"
+    }
+   ]
+  },
+  {
+   "route": "/about",
+   "group": "main",
+   "viewport": "wide",
+   "levels": [
+    {
+     "class": "AppComponent",
+     "key": "0@wide:about"
+    },
+    {
+     "class": "AboutComponent",
+     "key": "0@wide"
+    }
+   ]
+  },
+  {
+   "route": "/ + confirm",
+   "group": "overlays",
+   "viewport": "wide",
+   "levels": [
+    {
+     "class": "AppComponent",
+     "key": "0@wide"
+    },
+    {
+     "class": "HomeComponent",
+     "key": "0@wide"
+    }
+   ],
+   "overlay": {
+    "class": "ConfirmDialogComponent",
+    "key": "0@wide",
+    "x": 0,
+    "y": 0
+   }
+  }
+ ]
+}

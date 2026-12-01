@@ -1,0 +1,24 @@
+{
+  "$schema": "http://json-schema.org/schema",
+  "$id": "FigcraftInit",
+  "title": "",
+  "type": "object",
+  "properties": {
+    "designDir": {
+      "type": "string",
+      "default": "design",
+      "description": "Workspace folder that holds the library files of the kit and of external libraries.",
+      "examples": ["design"]
+    },
+    "kit": {
+      "type": "string",
+      "description": "Source of the kit file: a path, an npm package or a release URL of the fork. When set, update-library copies it into designDir."
+    },
+    "skipFormat": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether to skip formatting generated files."
+    }
+  },
+  "required": []
+}

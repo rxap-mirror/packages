@@ -1,0 +1,12 @@
+{
+  "$schema": "http://json-schema.org/schema",
+  "version": 2,
+  "title": "Changes",
+  "description": "List what a designer changed on generated nodes of the design file (design to code). Exit 2 while changes are open.",
+  "type": "object",
+  "properties": {
+    "config": { "type": "string", "description": "The figcraft.json of the project. Default: `<projectRoot>/figcraft/figcraft.json`." },
+    "output": { "type": "string", "description": "The design file to read; default: designFile of the config." }
+  },
+  "required": []
+}

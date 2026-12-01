@@ -1,0 +1,2 @@
+@Component({ selector: 'ed-home', template: `<button>Open dialog</button>` })
+export class HomeComponent { open() { this.dialog.open(ConfirmDialogComponent); } }

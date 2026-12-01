@@ -1,0 +1,8 @@
+[
+ {
+  "command": "page.add",
+  "params": {
+   "name": "---"
+  }
+ }
+]

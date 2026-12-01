@@ -1,0 +1,42 @@
+{
+  "name": "plugin-figcraft",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "packages/plugin/figcraft/src",
+  "projectType": "library",
+  "tags": ["plugin", "nx", "nx-plugin", "packages"],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/packages/plugin/figcraft",
+        "main": "packages/plugin/figcraft/src/index.ts",
+        "tsConfig": "packages/plugin/figcraft/tsconfig.lib.json",
+        "assets": [
+          "packages/plugin/figcraft/*.md",
+          {
+            "input": "./packages/plugin/figcraft/src",
+            "glob": "**/!(*.ts)",
+            "output": "./src"
+          },
+          {
+            "input": "./packages/plugin/figcraft/src",
+            "glob": "**/*.d.ts",
+            "output": "./src"
+          },
+          {
+            "input": "./packages/plugin/figcraft",
+            "glob": "generators.json",
+            "output": "."
+          },
+          {
+            "input": "./packages/plugin/figcraft",
+            "glob": "executors.json",
+            "output": "."
+          },
+          "packages/plugin/figcraft/docs"
+        ]
+      }
+    }
+  }
+}

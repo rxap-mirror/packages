@@ -1,0 +1,1 @@
+export const routes = [{ path: '', component: HomeComponent }, { path: 'about', loadComponent: () => import('./about/about.component').then((m) => m.AboutComponent) }];

@@ -1,0 +1,133 @@
+[
+  {
+    "command": "library.import",
+    "params": {
+      "library": "kit",
+      "component": "Compose/mat-card"
+    },
+    "as": "r2"
+  },
+  {
+    "command": "instance.create",
+    "params": {
+      "component": {
+        "$ref": "r2",
+        "field": "component"
+      },
+      "parent": {
+        "$ref": "r0"
+      },
+      "x": 0,
+      "y": 0
+    },
+    "as": "r1"
+  },
+  {
+    "command": "instance.setProperties",
+    "params": {
+      "ids": [
+        {
+          "$ref": "r1"
+        }
+      ],
+      "properties": {
+        "appearance": "outlined",
+        "title": "Hi",
+        "showAvatar": false
+      }
+    }
+  },
+  {
+    "command": "node.set",
+    "params": {
+      "ids": [
+        {
+          "$ref": "r1"
+        }
+      ],
+      "props": {
+        "name": "mat-card",
+        "width": 200,
+        "height": 100
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "component",
+      "parent": {
+        "$ref": "H"
+      },
+      "x": 40,
+      "y": 80,
+      "width": 150,
+      "height": 20,
+      "name": ".mat-button/content",
+      "props": {
+        "fill": "none",
+        "clip": false
+      },
+      "select": false
+    },
+    "as": "r3"
+  },
+  {
+    "command": "node.set",
+    "params": {
+      "ids": [
+        {
+          "$ref": "r3"
+        }
+      ],
+      "props": {
+        "description": "Content mat-button projects into a Material slot. Generated; not a code component."
+      }
+    }
+  },
+  {
+    "command": "library.importVariable",
+    "params": {
+      "library": "kit",
+      "variable": "color/mat-sys-on-surface"
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "parent": {
+        "$ref": "r3"
+      },
+      "x": 0,
+      "y": 0,
+      "text": "Hello",
+      "name": "msg",
+      "props": {
+        "fontFamily": "Roboto",
+        "fontStyle": "Regular",
+        "fontSize": 14,
+        "letterSpacing": 0,
+        "textAlign": "left",
+        "fill": {
+          "$var": "color/mat-sys-on-surface"
+        }
+      },
+      "select": false
+    },
+    "as": "r4"
+  },
+  {
+    "command": "instance.slotInsert",
+    "params": {
+      "id": {
+        "$ref": "r1"
+      },
+      "slot": "content",
+      "component": {
+        "$ref": "r3"
+      },
+      "replace": true
+    }
+  }
+]

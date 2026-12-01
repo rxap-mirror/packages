@@ -1,0 +1,22 @@
+[
+ {
+  "command": "page.add",
+  "params": {
+   "name": "Edge Cases"
+  }
+ },
+ {
+  "command": "page.select",
+  "params": {
+   "index": 10
+  }
+ },
+ {
+  "command": "library.setVariableMode",
+  "params": {
+   "library": "angular-components",
+   "collection": "mat-sys",
+   "mode": "Light"
+  }
+ }
+]

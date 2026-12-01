@@ -1,0 +1,93 @@
+{
+ "tree": {
+  "width": 200,
+  "height": 80,
+  "children": [
+   {
+    "type": "frame",
+    "fcId": "53",
+    "name": "div.card",
+    "x": 0,
+    "y": 0,
+    "width": 200,
+    "height": 80,
+    "children": [
+     {
+      "type": "text",
+      "fcId": "52",
+      "name": "span",
+      "x": 12,
+      "y": 12,
+      "width": 80,
+      "height": 20,
+      "characters": "Card",
+      "fontFamily": "DejaVu Sans",
+      "fontStyle": "Book",
+      "fontSize": 14,
+      "letterSpacing": 0,
+      "textAlign": "left",
+      "fontWeight": 400,
+      "color": {
+       "r": 0,
+       "g": 0,
+       "b": 0,
+       "a": 1
+      }
+     }
+    ],
+    "fill": {
+     "r": 250,
+     "g": 250,
+     "b": 250,
+     "a": 1
+    },
+    "radius": [
+     8,
+     8,
+     8,
+     8
+    ],
+    "border": [
+     {
+      "w": 1,
+      "c": {
+       "r": 200,
+       "g": 200,
+       "b": 200,
+       "a": 1
+      }
+     },
+     {
+      "w": 1,
+      "c": {
+       "r": 200,
+       "g": 200,
+       "b": 200,
+       "a": 1
+      }
+     },
+     {
+      "w": 1,
+      "c": {
+       "r": 200,
+       "g": 200,
+       "b": 200,
+       "a": 1
+      }
+     },
+     {
+      "w": 1,
+      "c": {
+       "r": 200,
+       "g": 200,
+       "b": 200,
+       "a": 1
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "dark": {},
+ "decl": {}
+}

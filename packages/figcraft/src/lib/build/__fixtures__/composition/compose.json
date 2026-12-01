@@ -1,0 +1,159 @@
+{
+  "sets": {
+    "button[matButton]": {
+      "class": "MatButton",
+      "variants": {
+        "appearance": {
+          "default": "text",
+          "values": {
+            "elevated": ".mat-mdc-raised-button",
+            "filled": ".mat-mdc-unelevated-button",
+            "tonal": ".mat-tonal-button",
+            "outlined": ".mat-mdc-outlined-button",
+            "text": ".mat-mdc-button"
+          }
+        },
+        "disabled": {
+          "default": "false",
+          "values": {
+            "true": ".mat-mdc-button-disabled, [disabled]:not([disabled='false'])"
+          }
+        }
+      },
+      "text": {
+        "label": ".mdc-button__label",
+        "icon": ":scope > mat-icon"
+      },
+      "boolean": {
+        "showIcon": ":scope > mat-icon"
+      },
+      "templates": {
+        "<button matButton>": {
+          "appearance": "text"
+        },
+        "<button matButton=\"elevated\">": {
+          "appearance": "elevated"
+        },
+        "<button matButton=\"filled\">": {
+          "appearance": "filled"
+        },
+        "<button matButton=\"tonal\">": {
+          "appearance": "tonal"
+        },
+        "<button matButton=\"outlined\">": {
+          "appearance": "outlined"
+        },
+        "<button mat-button>": {
+          "appearance": "text"
+        },
+        "<button mat-raised-button>": {
+          "appearance": "elevated"
+        },
+        "<button mat-flat-button>": {
+          "appearance": "filled"
+        },
+        "<button mat-stroked-button>": {
+          "appearance": "outlined"
+        },
+        "<button matButton disabled>": {
+          "disabled": "true"
+        }
+      },
+      "layout": {
+        ":scope": {
+          "direction": "horizontal"
+        }
+      }
+    },
+    "mat-icon": {
+      "class": "MatIcon",
+      "text": {
+        "icon": ":scope"
+      },
+      "templates": {
+        "<mat-icon>home</mat-icon>": {
+          "icon": "text"
+        },
+        "<mat-icon fontIcon=\"home\">": {
+          "icon": "fontIcon"
+        }
+      }
+    },
+    "mat-card": {
+      "class": "MatCard",
+      "variants": {
+        "appearance": {
+          "default": "raised",
+          "values": {
+            "outlined": ".mat-mdc-card-outlined",
+            "filled": ".mat-mdc-card-filled",
+            "raised": ".mat-mdc-card"
+          }
+        }
+      },
+      "text": {
+        "title": "mat-card-title",
+        "subtitle": "mat-card-subtitle",
+        "avatar": "[mat-card-avatar]"
+      },
+      "boolean": {
+        "showMedia": "[mat-card-image]",
+        "showHeader": "mat-card-header",
+        "showAvatar": "[mat-card-avatar]",
+        "showSubtitle": "mat-card-subtitle",
+        "showActions": "mat-card-actions"
+      },
+      "slots": {
+        "media": "[mat-card-image]",
+        "header": "mat-card-header",
+        "content": "mat-card-content",
+        "actions": "mat-card-actions"
+      },
+      "layout": {
+        ":scope": {
+          "direction": "vertical"
+        },
+        ".mat-mdc-card-header-text": {
+          "direction": "vertical",
+          "grow": true
+        },
+        ".mat-mdc-card-title": {
+          "direction": "horizontal"
+        },
+        ".mat-mdc-card-subtitle": {
+          "direction": "horizontal"
+        }
+      },
+      "templates": {
+        "<mat-card>": {
+          "appearance": "raised"
+        },
+        "<mat-card appearance=\"raised\">": {
+          "appearance": "raised"
+        },
+        "<mat-card appearance=\"outlined\">": {
+          "appearance": "outlined"
+        },
+        "<mat-card appearance=\"filled\">": {
+          "appearance": "filled"
+        },
+        "<img mat-card-image>": {
+          "showMedia": "true"
+        }
+      }
+    },
+    "mat-menu": {
+      "class": "MatMenu",
+      "root": ".mat-mdc-menu-panel",
+      "open": true,
+      "slots": {
+        "items": ".mat-mdc-menu-content"
+      },
+      "templates": {
+        "<mat-menu>": {
+          "items": "slot"
+        }
+      }
+    }
+  }
+}

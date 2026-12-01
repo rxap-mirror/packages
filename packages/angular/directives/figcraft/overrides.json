@@ -1,0 +1,23 @@
+{
+  "defaults": {
+    "maxDiff": 0.1,
+    "minPixels": 200,
+    "tile": 16,
+    "tileShare": 0.12,
+    "minTiles": 4,
+    "edge": 40
+  },
+  "classes": {
+    "PreventDefaultDirective": {
+      "maxDiff": 0.3,
+      "reason": "An unstyled link: its colour is the browser's link colour (a CSS system colour without a Material token), which Chrome changes in the dark scheme."
+    }
+  },
+  "accept": [
+    {
+      "key": "^angular-directives/(AvatarBackgroundImageDirective|PreventDefaultDirective)/0 ",
+      "category": "rendering",
+      "why": "text edges and underline colour differ by a pixel between Chrome and FigCraft (glyph positioning); accepted"
+    }
+  ]
+}

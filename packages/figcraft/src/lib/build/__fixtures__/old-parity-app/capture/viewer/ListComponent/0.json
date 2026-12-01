@@ -1,0 +1,43 @@
+{
+ "tree": {
+  "width": 220,
+  "height": 200,
+  "children": [
+   {
+    "type": "frame",
+    "fcId": "56",
+    "name": "div.list",
+    "x": 0,
+    "y": 0,
+    "width": 220,
+    "height": 200,
+    "children": [
+     {
+      "type": "frame",
+      "fcId": "54",
+      "name": "ed-card",
+      "x": 0,
+      "y": 0,
+      "width": 200,
+      "height": 80,
+      "children": [],
+      "host": "ed-card"
+     },
+     {
+      "type": "frame",
+      "fcId": "55",
+      "name": "ed-card",
+      "x": 0,
+      "y": 100,
+      "width": 200,
+      "height": 80,
+      "children": [],
+      "host": "ed-card"
+     }
+    ]
+   }
+  ]
+ },
+ "dark": {},
+ "decl": {}
+}

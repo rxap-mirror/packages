@@ -1,0 +1,98 @@
+[
+ {
+  "command": "page.select",
+  "params": {
+   "index": 9
+  }
+ },
+ {
+  "command": "node.find",
+  "params": {
+   "root": 117,
+   "text": "About",
+   "type": "TEXT",
+   "limit": 200
+  }
+ },
+ {
+  "command": "node.find",
+  "params": {
+   "root": 147,
+   "text": "Back",
+   "type": "TEXT",
+   "limit": 200
+  }
+ },
+ {
+  "command": "node.find",
+  "params": {
+   "root": 117,
+   "text": "Open dialog",
+   "type": "TEXT",
+   "limit": 200
+  }
+ },
+ {
+  "command": "node.find",
+  "params": {
+   "root": 158,
+   "text": "Close",
+   "type": "TEXT",
+   "limit": 200
+  }
+ },
+ {
+  "command": "node.find",
+  "params": {
+   "root": 117,
+   "text": "Help",
+   "type": "TEXT",
+   "limit": 200
+  }
+ },
+ {
+  "command": "node.find",
+  "params": {
+   "root": 117,
+   "text": "Download",
+   "type": "TEXT",
+   "limit": 200
+  }
+ },
+ {
+  "command": "node.find",
+  "params": {
+   "root": 132,
+   "text": "Open dialog",
+   "type": "TEXT",
+   "limit": 200
+  }
+ },
+ {
+  "command": "node.find",
+  "params": {
+   "root": 178,
+   "text": "Close",
+   "type": "TEXT",
+   "limit": 200
+  }
+ },
+ {
+  "command": "node.find",
+  "params": {
+   "root": 132,
+   "text": "Help",
+   "type": "TEXT",
+   "limit": 200
+  }
+ },
+ {
+  "command": "node.find",
+  "params": {
+   "root": 132,
+   "text": "Download",
+   "type": "TEXT",
+   "limit": 200
+  }
+ }
+]

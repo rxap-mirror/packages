@@ -1,0 +1,49 @@
+{
+ "tree": {
+  "width": 1000,
+  "height": 600,
+  "children": [
+   {
+    "type": "frame",
+    "fcId": "8",
+    "name": "header",
+    "x": 0,
+    "y": 0,
+    "width": 1000,
+    "height": 60,
+    "children": [
+     {
+      "type": "text",
+      "fcId": "7",
+      "name": "span",
+      "x": 16,
+      "y": 20,
+      "width": 80,
+      "height": 20,
+      "characters": "Viewer",
+      "fontFamily": "DejaVu Sans",
+      "fontStyle": "Book",
+      "fontSize": 14,
+      "letterSpacing": 0,
+      "textAlign": "left",
+      "fontWeight": 400,
+      "color": {
+       "r": 0,
+       "g": 0,
+       "b": 0,
+       "a": 1
+      }
+     }
+    ],
+    "fill": {
+     "r": 240,
+     "g": 240,
+     "b": 240,
+     "a": 1
+    }
+   }
+  ]
+ },
+ "dark": {},
+ "decl": {}
+}

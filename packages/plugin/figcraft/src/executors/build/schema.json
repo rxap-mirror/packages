@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/schema",
+  "version": 2,
+  "title": "Build",
+  "description": "Write the .figcraft design file from the capture: pages, sections, sets, instances of linked libraries, tokens, screens and prototype. Hand pages are kept.",
+  "type": "object",
+  "properties": {
+    "config": { "type": "string", "description": "The figcraft.json of the project. Default: `<projectRoot>/figcraft/figcraft.json`." },
+    "mode": { "type": "string", "enum": ["kit", "library", "application"], "description": "Overrides the mode of figcraft.json." },
+    "output": { "type": "string", "description": "The design file to write. Default: designFile of the config.", "x-completion-type": "file" },
+    "only": { "type": "array", "items": { "type": "string" }, "description": "Build only these classes." },
+    "kit": { "type": "string", "description": "The kit file to link; overrides the config." },
+    "composition": { "type": "string", "description": "The kit contract; overrides the config." },
+    "publish": { "type": "boolean", "description": "Publish the file as a FigCraft library (kit, library)." },
+    "annotations": { "type": "boolean", "description": "Write a migration annotation for every accepted override.", "default": true },
+    "keepDesignChanges": { "type": "boolean", "description": "Keep what a designer changed in the file instead of aborting.", "default": false },
+    "keepScripts": { "type": "boolean", "description": "Keep the per-page scripts in the cache to replay a failing page.", "default": false },
+    "designDir": { "type": "string", "description": "Folder with the files of external libraries.", "default": "design" }
+  },
+  "required": []
+}

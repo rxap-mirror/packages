@@ -1,0 +1,128 @@
+[
+  {
+    "command": "node.create",
+    "params": {
+      "type": "component",
+      "parent": {
+        "$ref": "r0"
+      },
+      "x": 0,
+      "y": 0,
+      "width": 60,
+      "height": 60,
+      "name": "variant=A, state=default",
+      "props": {
+        "clip": false,
+        "fill": "none"
+      },
+      "select": false
+    },
+    "as": "r1"
+  },
+  {
+    "command": "node.set",
+    "params": {
+      "ids": [
+        {
+          "$ref": "r1"
+        }
+      ],
+      "props": {
+        "pluginData": {
+          "prismKey": "ui/Btn/0"
+        },
+        "description": "<x-btn></x-btn>"
+      }
+    }
+  },
+  {
+    "command": "file.import",
+    "params": {
+      "data": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiI+PHBhdGggc3R5bGU9ImZpbGw6IzAwMCIvPjwvc3ZnPg==",
+      "name": "icon.svg",
+      "x": 0,
+      "y": 0
+    },
+    "as": "r2"
+  },
+  {
+    "command": "node.reparent",
+    "params": {
+      "ids": [
+        {
+          "$ref": "r2"
+        }
+      ],
+      "parent": {
+        "$ref": "r1"
+      }
+    }
+  },
+  {
+    "command": "node.set",
+    "params": {
+      "ids": [
+        {
+          "$ref": "r2"
+        }
+      ],
+      "props": {
+        "name": "icon",
+        "x": 4,
+        "y": 4,
+        "opacity": 0.5
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "vector",
+      "parent": {
+        "$ref": "r1"
+      },
+      "x": 0,
+      "y": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          5,
+          8
+        ]
+      ],
+      "closed": true,
+      "name": "triangle",
+      "props": {
+        "fill": "#FF0000",
+        "stroke": "none"
+      },
+      "select": false
+    },
+    "as": "r3"
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "parent": {
+        "$ref": "r1"
+      },
+      "x": 0,
+      "y": 30,
+      "width": 50,
+      "height": 20,
+      "name": "photo (image)",
+      "props": {
+        "fill": "#C4C4C4"
+      },
+      "select": false
+    }
+  }
+]

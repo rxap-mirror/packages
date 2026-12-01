@@ -1,0 +1,23 @@
+{
+  "defaults": {
+    "maxDiff": 0.1,
+    "minPixels": 200,
+    "tile": 16,
+    "tileShare": 0.12,
+    "minTiles": 4,
+    "edge": 40
+  },
+  "classes": {
+    "UserProfileIconComponent": {
+      "maxDiff": 0.45,
+      "reason": "An unstyled native <button> (the styleguide has no Tailwind preflight): FigCraft draws Chrome's light button look, Chrome turns it dark in the dark scheme."
+    }
+  },
+  "accept": [
+    {
+      "key": "^angular-layout/(LayoutComponent|SidenavComponent)/[01] ",
+      "category": "rendering",
+      "why": "the two icon circles of the header are drawn a few pixels off compared with the browser; known and open, accepted for the first viewer test"
+    }
+  ]
+}

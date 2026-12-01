@@ -1,5 +1,6 @@
-import { Provider } from '@angular/core';
+import { EnvironmentProviders, Provider } from '@angular/core';
 import { staticDataSource } from '@rxap/data-source';
+import { ProvidePubSub } from '@rxap/ngx-pub-sub';
 import { DefaultHeaderService } from '../src/lib/default-header/default-header.service';
 import { ExternalAppsService } from '../src/lib/external-apps.service';
 import { FooterService } from '../src/lib/footer.service';
@@ -29,7 +30,9 @@ const LOGO_SVG =
  * Providers of the ng-prism styleguide host for the showcases of this library.
  * Collected by the @rxap/plugin-ng-prism:init-library generator.
  */
-export const PRISM_PROVIDERS: Provider[] = [
+export const PRISM_PROVIDERS: Array<Provider | EnvironmentProviders> = [
+  // the settings button and the header publish through PubSubService, which starts its garbage collector here
+  ...ProvidePubSub(),
   LayoutService,
   HeaderService,
   FooterService,

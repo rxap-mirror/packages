@@ -11,7 +11,7 @@ import {
   readFileSync,
 } from 'fs';
 import { join } from 'path';
-import { gt } from 'semver';
+import { gt, valid } from 'semver';
 import { IsRxapRepository } from './is-rxap-repository';
 import {
   GetJsonFile,
@@ -376,6 +376,10 @@ export async function AddPackageJsonDependency<Tree extends TreeLike>(
           const cleanCurrentVersion = currentVersion.replace(/^(~|\^|>|<|<=|>=)/, '');
           if (cleanCurrentVersion === mewPackageVersion) {
             process.env['RXAP_GENERATOR_DEBUG'] === 'true' && console.log(`The package \x1b[34m${ packageName }\x1b[0m version \x1b[32m${ currentVersion }\x1b[0m is equal to the anticipated version \x1b[32m${ mewPackageVersion }\x1b[0m`.grey);
+            return;
+          }
+          if (!valid(cleanCurrentVersion)) {
+            // a dist-tag (`figcraft-local`), `workspace:*`, a git or file reference: nobody can say which is newer, so a soft add leaves it
             return;
           }
           if (gt(cleanCurrentVersion, mewPackageVersion!)) {

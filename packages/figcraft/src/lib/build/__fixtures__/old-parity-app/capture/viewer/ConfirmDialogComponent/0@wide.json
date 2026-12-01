@@ -1,0 +1,117 @@
+{
+ "tree": {
+  "width": 1000,
+  "height": 600,
+  "children": [
+   {
+    "type": "frame",
+    "fcId": "47",
+    "name": "div.cdk-overlay-backdrop",
+    "x": 0,
+    "y": 0,
+    "width": 1000,
+    "height": 600,
+    "children": [],
+    "fill": {
+     "r": 0,
+     "g": 0,
+     "b": 0,
+     "a": 0.3
+    }
+   },
+   {
+    "type": "frame",
+    "fcId": "51",
+    "name": "div.panel",
+    "x": 300,
+    "y": 200,
+    "width": 260,
+    "height": 120,
+    "children": [
+     {
+      "type": "text",
+      "fcId": "48",
+      "name": "span",
+      "x": 16,
+      "y": 16,
+      "width": 80,
+      "height": 20,
+      "characters": "Sure?",
+      "fontFamily": "DejaVu Sans",
+      "fontStyle": "Book",
+      "fontSize": 14,
+      "letterSpacing": 0,
+      "textAlign": "left",
+      "fontWeight": 400,
+      "color": {
+       "r": 0,
+       "g": 0,
+       "b": 0,
+       "a": 1
+      }
+     },
+     {
+      "type": "frame",
+      "fcId": "50",
+      "name": "button.mdc-button",
+      "x": 16,
+      "y": 60,
+      "width": 120,
+      "height": 36,
+      "children": [
+       {
+        "type": "text",
+        "fcId": "49",
+        "name": "span",
+        "x": 12,
+        "y": 8,
+        "width": 96,
+        "height": 20,
+        "characters": "Close",
+        "fontFamily": "DejaVu Sans",
+        "fontStyle": "Book",
+        "fontSize": 14,
+        "letterSpacing": 0,
+        "textAlign": "left",
+        "fontWeight": 400,
+        "color": {
+         "r": 0,
+         "g": 0,
+         "b": 0,
+         "a": 1
+        }
+       }
+      ],
+      "fill": {
+       "r": 30,
+       "g": 60,
+       "b": 200,
+       "a": 1
+      },
+      "radius": [
+       8,
+       8,
+       8,
+       8
+      ],
+      "clip": true
+     }
+    ],
+    "fill": {
+     "r": 255,
+     "g": 255,
+     "b": 255,
+     "a": 1
+    },
+    "radius": [
+     12,
+     12,
+     12,
+     12
+    ]
+   }
+  ]
+ },
+ "dark": {},
+ "decl": {}
+}

@@ -4,11 +4,13 @@
   "sourceRoot": "packages/angular/material/authentication/src",
   "prefix": "rxap",
   "projectType": "library",
-  "tags": ["angular", "ngx", "packages", "material"],
+  "tags": ["angular", "ngx", "packages", "material", "figcraft"],
   "targets": {
     "build": {
       "executor": "@nx/angular:package",
       "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
+      "defaultConfiguration": "production",
+      "dependsOn": ["^build", "build-generators"],
       "options": {
         "project": "packages/angular/material/authentication/ng-package.json",
         "tsConfig": "packages/angular/material/authentication/tsconfig.lib.json"
@@ -18,9 +20,7 @@
           "tsConfig": "packages/angular/material/authentication/tsconfig.lib.prod.json"
         },
         "development": {}
-      },
-      "defaultConfiguration": "production",
-      "dependsOn": ["^build", "build-generators"]
+      }
     },
     "build-generators": {
       "executor": "@rxap/plugin-angular:build-generators",
@@ -40,6 +40,7 @@
       "outputs": [
         "{workspaceRoot}/coverage/packages/angular/material/authentication"
       ],
+      "dependsOn": ["test-generators"],
       "options": {
         "tsConfig": "packages/angular/material/authentication/tsconfig.spec.json",
         "runner": "vitest",
@@ -66,8 +67,7 @@
           "lines": 90,
           "statements": 90
         }
-      },
-      "dependsOn": ["test-generators"]
+      }
     },
     "test-generators": {
       "executor": "nx:run-commands",
@@ -110,6 +110,31 @@
       "options": {
         "command": "ng-prism-strip dist/packages/angular/material/authentication",
         "cwd": "{workspaceRoot}"
+      }
+    },
+    "figcraft-capture": {
+      "executor": "@rxap/plugin-figcraft:capture",
+      "options": {
+        "config": "{projectRoot}/figcraft/figcraft.json"
+      }
+    },
+    "figcraft-build": {
+      "executor": "@rxap/plugin-figcraft:build",
+      "options": {
+        "config": "{projectRoot}/figcraft/figcraft.json",
+        "output": "packages/angular/rxap.figcraft"
+      }
+    },
+    "figcraft-verify": {
+      "executor": "@rxap/plugin-figcraft:verify",
+      "options": {
+        "config": "{projectRoot}/figcraft/figcraft.json"
+      }
+    },
+    "figcraft-changes": {
+      "executor": "@rxap/plugin-figcraft:changes",
+      "options": {
+        "config": "{projectRoot}/figcraft/figcraft.json"
       }
     }
   }

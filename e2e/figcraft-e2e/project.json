@@ -1,0 +1,25 @@
+{
+  "name": "figcraft-e2e",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "e2e/figcraft-e2e/src",
+  "tags": [
+    "e2e",
+    "scope:figcraft"
+  ],
+  "implicitDependencies": [
+    "figcraft",
+    "plugin-figcraft"
+  ],
+  "targets": {
+    "e2e": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "cwd": "{workspaceRoot}",
+        "command": "node --max-old-space-size=4096 node_modules/jest/bin/jest.js --config e2e/figcraft-e2e/jest.e2e.config.ts --runInBand",
+        "forwardAllArgs": true
+      }
+    }
+  }
+}

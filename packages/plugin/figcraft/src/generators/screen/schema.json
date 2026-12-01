@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/schema",
+  "$id": "FigcraftScreen",
+  "title": "",
+  "type": "object",
+  "properties": {
+    "project": { "type": "string", "description": "The application project.", "$default": { "$source": "projectName" } },
+    "route": { "type": "string", "description": "The route of the screen (the base route for a state or an overlay).", "examples": ["/upload"] },
+    "label": { "type": "string", "description": "Name of the state or overlay." },
+    "act": { "type": "array", "items": { "type": "string" }, "description": "Steps a reader takes on the last chain level before it is drawn." },
+    "chain": { "type": "array", "items": { "type": "string" }, "description": "Classes from the root layout to the view; adds a new screen." },
+    "group": { "type": "string", "description": "Section on the Screens page." },
+    "overlay": { "type": "string", "description": "Class of a dialog or sheet; adds an overlay over the route." },
+    "click": { "type": "array", "items": { "type": "string" }, "description": "Selectors that open the overlay." },
+    "level": { "type": "array", "items": { "type": "string" }, "description": "Chain levels the overlay belongs to." },
+    "viewports": { "type": "array", "items": { "type": "string" }, "description": "Viewport names this state is drawn at." },
+    "edgeCase": { "type": "boolean", "description": "Draw the state on the Edge Cases page." },
+    "skipFormat": { "type": "boolean", "default": false, "description": "Whether to skip formatting generated files." }
+  },
+  "required": ["route"]
+}

@@ -1,0 +1,2 @@
+@Component({ selector: 'ed-orphan', template: `<p>x</p>` })
+export class OrphanComponent {}

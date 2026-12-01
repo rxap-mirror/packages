@@ -1,0 +1,17 @@
+{
+  "defaults": {
+    "maxDiff": 0.1,
+    "minPixels": 200,
+    "tile": 16,
+    "tileShare": 0.12,
+    "minTiles": 4,
+    "edge": 40
+  },
+  "classes": {
+    "OptionsCellComponent": {
+      "maxDiff": 0.12,
+      "reason": "Short label: glyph drift between Chrome and FigCraft."
+    }
+  },
+  "accept": []
+}
