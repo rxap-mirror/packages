@@ -1,4 +1,4 @@
-import { alignTextOverrides, bestVariant, explainFit, kitInstanceOverrides, kitInstancesSame, singleLine, layerKids, positionsClose, shapeOf, textOverrides, textsOf, MISMATCH_BELOW } from './own-instances';
+import { alignPictureOverrides, alignTextOverrides, bestVariant, explainFit, kitInstanceOverrides, kitInstancesSame, singleLine, layerKids, positionsClose, shapeOf, textOverrides, textsOf, MISMATCH_BELOW } from './own-instances';
 import type { BuildLayer } from './types';
 
 const frame = (name: string, children: BuildLayer[] = [], extra: Partial<BuildLayer> = {}): BuildLayer => ({ type: 'frame', name, children, width: 100, height: 40, ...extra });
@@ -164,7 +164,26 @@ describe('pictures decide the variant', () => {
   it('another size or another file of a picture is another state, even where a layout places it', () => {
     expect(positionsClose(img(324, 'a'), img(324, 'a'), 4, true)).toBe(true);
     expect(positionsClose(img(832, 'a'), img(324, 'a'), 4, true)).toBe(false);
-    expect(positionsClose(img(324, 'a'), img(324, 'b'), 4, true)).toBe(false);
+    // a raster of another file at the same size is an override of the instance, not another state
+    expect(positionsClose(img(324, 'a.png'), img(324, 'b.png'), 4, true)).toBe(true);
+    expect(positionsClose(img(832, 'a.png'), img(324, 'b.png'), 4, true)).toBe(false);
+    // a vector is markup of the variant: another one is another state
+    expect(positionsClose(img(324, 'a.svg'), img(324, 'b.svg'), 4, true)).toBe(false);
+  });
+  it('lists the rasters the usage shows differently as picture overrides, found by name and position', () => {
+    const two = (a: string, b: string): BuildLayer[] => [
+      frame('col', [
+        { type: 'image', name: 'img.w-full', file: a, fit: 'cover', width: 324, height: 100 },
+        { type: 'image', name: 'img.w-full', file: b, fit: 'cover', width: 324, height: 100 },
+      ]),
+    ];
+    expect(alignPictureOverrides(two('a.png', 'b.png'), two('a.png', 'c.png'))).toEqual([{ name: 'img.w-full', nth: 1, file: 'c.png', fit: 'cover' }]);
+    expect(alignPictureOverrides(two('a.png', 'b.png'), two('a.png', 'b.png'))).toEqual([]);
+    expect(alignPictureOverrides(img(324, 'a.svg'), img(324, 'b.svg'))).toEqual([]);
+  });
+  it('explainFit names a picture of another size but not of another raster file', () => {
+    expect(explainFit(img(324, 'a.png'), img(324, 'b.png'), 4, true).filter((r) => r.check === 'image')).toEqual([]);
+    expect(explainFit(img(324, 'a.png'), img(832, 'a.png'), 4, true).filter((r) => r.check === 'image')).toHaveLength(1);
   });
 });
 

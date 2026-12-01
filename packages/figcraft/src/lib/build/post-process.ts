@@ -1,5 +1,6 @@
 // What runs on the finished pages: the colours of imported svgs are bound to tokens (their layers are only known after
 // the commands ran), and the kit components FigCraft copies into the file are laid out.
+import * as fs from 'node:fs';
 import { Script, type FigcraftCli, type ScriptStep } from '../io/figcraft-cli';
 import { readFigcraftDoc } from '../io/zip';
 import type { Rgba } from '../model/types';
@@ -157,6 +158,41 @@ async function applyKitInstanceTexts({ bc, file, cli, pages }: PostProcessContex
 }
 
 /**
+ * The pictures of own instances that show another raster than their variant (an `img`, the QR canvas): the image fill of the
+ * layer inside the instance is an override like a text. `image.place` with a `target` adds the picture on top of the fills, the
+ * variant's own is removed after it (the main component keeps it).
+ */
+async function applyOwnPictures({ bc, file, cli, pages }: PostProcessContext): Promise<void> {
+  const jobs = pages.flatMap((p) => p.script.ownPictures.flatMap((j) => (p.ids.get(j.ref) !== undefined ? [{ ...j, id: p.ids.get(j.ref) as string | number }] : [])));
+  if (!jobs.length) return;
+  const find = new Script('own-pictures-find');
+  const asOf = jobs.map((j) => {
+    const as = find.ref();
+    find.add('node.find', { root: j.id, type: 'RECTANGLE', name: j.name, limit: 1000 }, as);
+    return as;
+  });
+  const found = await cli.run(find.steps, { in: file, label: 'own-pictures-find' });
+  const idsOf = new Map<string, (string | number)[]>();
+  for (const r of found) if (r.as) idsOf.set(r.as, (r.result as { ids?: (string | number)[] } | undefined)?.ids ?? []);
+  const commands: ScriptStep[] = [];
+  let missing = 0;
+  for (const [i, j] of jobs.entries()) {
+    const target = idsOf.get(asOf[i])?.[j.nth];
+    const path = j.file.startsWith('/') ? j.file : `${bc.imagesDir}/${j.file}`;
+    if (target === undefined || !fs.existsSync(path)) {
+      missing++;
+      continue;
+    }
+    commands.push({ command: 'image.place', params: { path, target, mode: /contain|scale-down/.test(j.fit ?? '') ? 'fit' : 'fill' } });
+    commands.push({ command: 'fill.remove', params: { ids: [target], index: 0 } });
+  }
+  if (commands.length) await cli.run([{ command: 'command.batch', params: { onError: 'continue', commands } }], { in: file, out: file, label: 'own-pictures' });
+  const state = (bc.report.ownInstances ??= { instances: 0, mismatches: [], layerCopies: [], textsUnpaired: [], derived: [] });
+  if (missing) state.textsUnpaired.push(`${missing} picture(s) of own instances found no layer to change`);
+  bc.log(`[figcraft-build] ${commands.length / 2} picture(s) of own instances${missing ? `, ${missing} not found` : ''}`);
+}
+
+/**
  * The texts of own instances that differ from the variant's (decision 6). Found by the text the variant shows (the texts of a
  * node are not the captured text layers: kit instances hold more), set in one batch that goes on when a text is not found.
  */
@@ -164,6 +200,7 @@ export const applyOwnTexts: PostProcessor = {
   name: 'applyOwnTexts',
   async run({ bc, file, cli, pages }: PostProcessContext): Promise<void> {
     await applyKitInstanceTexts({ bc, file, cli, pages } as PostProcessContext);
+    await applyOwnPictures({ bc, file, cli, pages } as PostProcessContext);
     const jobs = pages.flatMap((p) => p.script.ownTexts.flatMap((j) => (p.ids.get(j.ref) !== undefined ? [{ ...j, id: p.ids.get(j.ref) as string | number }] : [])));
     if (!jobs.length) return;
     const find = new Script('own-texts-find');

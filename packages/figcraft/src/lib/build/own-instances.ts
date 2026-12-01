@@ -166,7 +166,7 @@ export function positionsClose(variant: BuildLayer[], host: BuildLayer[], tolera
     if (v.text !== undefined && (!sameTextStyle(v.layer, h.layer) || (close(v.layer.width, h.layer.width) && lines(v.layer) !== lines(h.layer)))) return false;
     // A picture cannot reflow: its pixels belong to one size, so a layer with an image compares size and source whatever places it.
     if (hasPicture(v.layer) || hasPicture(h.layer)) {
-      if (!close(v.layer.width, h.layer.width) || !close(v.layer.height, h.layer.height) || pictureOf(v.layer) !== pictureOf(h.layer)) return false;
+      if (!close(v.layer.width, h.layer.width) || !close(v.layer.height, h.layer.height) || !samePicture(v.layer, h.layer)) return false;
     }
     // A different alignment, gap or padding of an auto layout frame is a different layout (a column centred or at the start).
     if (v.layer['layout'] && h.layer['layout'] && !sameLayout(v.layer, h.layer, tolerance)) return false;
@@ -248,6 +248,32 @@ export function pictureOf(l: BuildLayer): string {
   return String(l['file'] ?? l['src'] ?? b?.file ?? b?.src ?? l['markup'] ?? '');
 }
 
+/** The stored file of a raster picture (an `img`, a canvas), undefined for a vector or a background image: only a raster can be replaced by an override. */
+export function rasterFile(l: BuildLayer): string | undefined {
+  const f = l.type === 'image' ? l['file'] : undefined;
+  return typeof f === 'string' && f && !f.endsWith('.svg') ? f : undefined;
+}
+
+/** The same picture, or two rasters (an instance shows another file by an override of the image fill). */
+const samePicture = (a: BuildLayer, b: BuildLayer): boolean => pictureOf(a) === pictureOf(b) || (rasterFile(a) !== undefined && rasterFile(b) !== undefined);
+
+/**
+ * The rasters of the host that show another file or fit than the variant's, paired by aligning the layers. Found in the node by
+ * the layer name and the position among the pictures of the variant whose name contains it (`node.find` matches substrings).
+ */
+export function alignPictureOverrides(variant: BuildLayer[], host: BuildLayer[]): { name: string; nth: number; file: string; fit?: string }[] {
+  const pictures = flatten(variant).filter((f) => rasterFile(f.layer) !== undefined);
+  const out: { name: string; nth: number; file: string; fit?: string }[] = [];
+  for (const [v, h] of alignLayers(variant, host).pairs) {
+    const from = rasterFile(v.layer);
+    const to = rasterFile(h.layer);
+    if (!from || !to || (from === to && v.layer['fit'] === h.layer['fit'])) continue;
+    const name = String(v.layer.name ?? '');
+    out.push({ name, nth: pictures.slice(0, pictures.findIndex((f) => f.layer === v.layer)).filter((f) => String(f.layer.name ?? '').toLowerCase().includes(name.toLowerCase())).length, file: to, ...(h.layer['fit'] !== undefined && { fit: String(h.layer['fit']) }) });
+  }
+  return out;
+}
+
 /** Why a variant does not fit a host: one entry per failed criterion, with the layer path and both values. */
 export interface FitReason {
   check: 'structure' | 'text' | 'text-style' | 'lines' | 'image' | 'kit-variant' | 'layout' | 'position';
@@ -287,7 +313,7 @@ export function explainFit(variant: BuildLayer[], host: BuildLayer[], tolerance 
       if (JSON.stringify(k(v.layer)) !== JSON.stringify(k(h.layer))) out.push({ check: 'kit-variant', path, variant: k(v.layer), use: k(h.layer) });
     }
     if (hasPicture(v.layer) || hasPicture(h.layer)) {
-      if (!close(v.layer.width, h.layer.width) || !close(v.layer.height, h.layer.height) || pictureOf(v.layer) !== pictureOf(h.layer)) {
+      if (!close(v.layer.width, h.layer.width) || !close(v.layer.height, h.layer.height) || !samePicture(v.layer, h.layer)) {
         out.push({ check: 'image', path, variant: `${pictureOf(v.layer).slice(0, 12)}/${Math.round(Number(v.layer.width ?? 0))}`, use: `${pictureOf(h.layer).slice(0, 12)}/${Math.round(Number(h.layer.width ?? 0))}` });
       }
     }
