@@ -72,7 +72,7 @@ A run limited with `only` keeps the previous captures of the classes it did not 
 ## `references.json` (`ReferencesIndex`)
 
 While it renders, the capture listens to every page (`recordReferences`, `references.ts`) and writes what the `references`
-check of verify reads (docs/verify.md): per capture, keyed `<project>/<Class>/<key>`, the requests that failed or answered
+check of verify reads (VERIFY.md): per capture, keyed `<project>/<Class>/<key>`, the requests that failed or answered
 with a status of 400 and up or the wrong MIME type for their extension (a `.mjs` served as `text/html` by the SPA
 fallback), the console errors and warnings, and the uncaught exceptions. A capture without any of them has no entry. A run
 limited with `only` keeps the entries of the classes it did not capture again (`mergeReferences`).

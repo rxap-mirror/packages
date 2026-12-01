@@ -1,4 +1,4 @@
-// What the capture records per variant for the `references` check (docs/verify.md): the requests that failed or were served
+// What the capture records per variant for the `references` check (VERIFY.md): the requests that failed or were served
 // with the wrong MIME type, the console errors and the uncaught exceptions of the page. Written to
 // `<cacheDir>/<project>/references.json` (a `ReferencesIndex`).
 import { requestProblem, type AssetRequest, type CaptureReferences, type ConsoleMessage, type ReferencesIndex } from '../verify/references';

@@ -80,4 +80,4 @@ The capture and the styleguide builds are the cost; build and verify read the ca
 ## 5. Next
 
 - [GUIDES.md](GUIDES.md): the configuration and the project files in detail, the code-design workflow, troubleshooting
-- [docs/build.md](docs/build.md), [docs/verify.md](docs/verify.md)
+- [BUILD.md](BUILD.md), [VERIFY.md](VERIFY.md)

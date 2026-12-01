@@ -1,4 +1,4 @@
-// The `fcGenerated` marker and design changes in the build (docs/verify.md): the generated layers are stamped after the
+// The `fcGenerated` marker and design changes in the build (VERIFY.md): the generated layers are stamped after the
 // build has drawn them, and a rebuild either refuses to overwrite edits made in the design tool or carries them over.
 import * as fs from 'node:fs';
 import * as path from 'node:path';

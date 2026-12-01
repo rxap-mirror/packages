@@ -1,4 +1,4 @@
-// The shapes of the capture cache (`<cacheDir>/<project>/...`), see docs/capture-cache.md. The build and verify
+// The shapes of the capture cache (`<cacheDir>/<project>/...`), see CAPTURE-CACHE.md. The build and verify
 // steps read exactly these.
 
 import type { DeclaredEntry } from './declared';

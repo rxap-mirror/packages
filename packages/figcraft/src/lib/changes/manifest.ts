@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import type { DocNode, DocNodes } from '../model/types';
 import { GENERATED_KEY } from './mark';
 
-// The children manifest (docs/verify.md, "Deleted and added layers"): next to the hash of a layer the build stores the
+// The children manifest (VERIFY.md, "Deleted and added layers"): next to the hash of a layer the build stores the
 // list of its children, so a layer a designer deleted from a generated container, or drew into one, can be found.
 
 /** The plugin data key of the manifest: a JSON array of `<hash>:<type>:<name>` strings, one per child. */

@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import type { DocNode } from '../model/types';
 
-// The `fcGenerated` marker (docs/verify.md, "fcGenerated"): the build stamps every generated layer with a hash of
+// The `fcGenerated` marker (VERIFY.md, "fcGenerated"): the build stamps every generated layer with a hash of
 // the properties it generated. A layer whose current hash differs was edited in the design tool afterwards: that is
 // a design change, which the next build would overwrite.
 

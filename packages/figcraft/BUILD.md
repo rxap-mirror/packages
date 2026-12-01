@@ -34,7 +34,7 @@ same without throwing: the failure is the only entry of `errors` and `exitCode` 
    first) and `out` = `<designFile>.tmp.figcraft`. The result of every named step gives the node id of `as`; the ids of the
    imported svg layers and of the variant components are collected for the post processors.
 5. **Post processors**: the built-in `bindSvgColors`, those of the mode (`wirePrototype`, `annotateMigrations`), `options.postProcessors`,
-   and last `markGeneratedLayers`, which stamps the layers of the generated pages with `fcGenerated` (see docs/verify.md;
+   and last `markGeneratedLayers`, which stamps the layers of the generated pages with `fcGenerated` (see VERIFY.md;
    not the pages, hand pages, separators, `Library components`, instances) before `keepIds` renumbers the file.
 6. **`keepIds`** when the design file exists (and is larger than 4 KiB): carries the node, variable and style ids and the
    published library of the previous file over, plus `mode.handPages(pages)` (pages the build does not generate). Before
@@ -42,7 +42,7 @@ same without throwing: the failure is the only entry of `errors` and `exitCode` 
    made in the design tool), the build throws a `DesignChangesError` listing them (`runBuild`: exit code 2) and touches
    nothing. With `keepDesignChanges` the edits are set again on the layers with the same ids once `keepIds` ran
    (`applyDesignChanges`; the marker keeps the generated value, so they stay design changes until accepted in the code);
-   layers a designer deleted from, or drew into, a generated container (docs/verify.md, "Deleted and added layers") are
+   layers a designer deleted from, or drew into, a generated container (VERIFY.md, "Deleted and added layers") are
    carried by `keepIds` itself, which has both files: the drawn-in layers are put under the rebuilt container, the deleted
    ones removed again. `BuildResult.designChanges` and `report.designChanges` say what was `kept` and what was `dropped` (the
    layer or container is gone, the deleted layer is still in use, or the snapshot was too big to name the property).
@@ -50,7 +50,7 @@ same without throwing: the failure is the only entry of `errors` and `exitCode` 
 
    **Hand-drawn frames on generated pages.** A page the build regenerates (a tier page, `Screens`, a generated `Edge Cases`,
    the overview) used to lose what a designer drew directly on it. `keepIds` (`carryPages`, `handFrameRoots`) now carries
-   the top-level layers nobody generated over: with the page's children manifest (docs/verify.md) the ones it does not list,
+   the top-level layers nobody generated over: with the page's children manifest (VERIFY.md) the ones it does not list,
    in a file without one the ones with neither an `fcGenerated` marker nor a `prismKey`; only for a page the previous file
    stamped. They are re-attached after the generated content, with their children and images, and put below its bottom
    edge (80 px gap) when they would sit above that; frames already below are not moved, so a rebuild does not shift them

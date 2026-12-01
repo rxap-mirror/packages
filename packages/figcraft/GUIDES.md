@@ -14,7 +14,7 @@
 
 | field | type | default | meaning |
 | --- | --- | --- | --- |
-| `$schema` | string | | accepted and ignored (no JSON schema is shipped yet, see [DEVIATIONS](docs/DEVIATIONS.md)) |
+| `$schema` | string | | accepted and ignored (no JSON schema is shipped yet, see [DEVIATIONS](DEVIATIONS.md)) |
 | `version` | number | `1` | config format version |
 | `mode` | `kit` \| `library` \| `application` | required | what is generated |
 | `adapter` | string | `material` | design-system adapter: token bindings, override audit, kit contract. Only `material` is shipped |
@@ -148,7 +148,7 @@ All next to `figcraft.json`. The generators of `@rxap/plugin-figcraft` write the
 }
 ```
 
-A link has exactly one target (`to`, `back`, `url` or `stay`). `stay` needs `effect` (prefix `same:` or `outside:`) and `why`. Click target: `text` or `layer`, refined by `exact`, `nth` (a number or `"all"`), `viewport`, `scope` (`screen`), `backdrop`, `after` (ms, an `afterDelay` on the frame). The click lands on the nearest clickable ancestor of the text, never on the text. A link whose screen or button is missing is left out and listed in `report.prototype.missing`. Details: [docs/build.md](docs/build.md).
+A link has exactly one target (`to`, `back`, `url` or `stay`). `stay` needs `effect` (prefix `same:` or `outside:`) and `why`. Click target: `text` or `layer`, refined by `exact`, `nth` (a number or `"all"`), `viewport`, `scope` (`screen`), `backdrop`, `after` (ms, an `afterDelay` on the frame). The click lands on the nearest clickable ancestor of the text, never on the text. A link whose screen or button is missing is left out and listed in `report.prototype.missing`. Details: [BUILD.md](BUILD.md).
 
 ### compose.json (kit)
 
@@ -158,7 +158,7 @@ Keys of `sets` are the composable kit sets (`Compose/<key>`): the selectors that
 
 The design file is not a pure build artifact. The build generates it, afterwards a designer may edit it in FigCraft. The JSON files only hold the frame (which screens, chains, states, links exist and which findings are accepted); everything visible comes from the capture of the code.
 
-**Marker.** After building a layer the build stamps it with plugin data `fcGenerated` (a 16 hex character hash of its generated properties) and `fcGeneratedProps` (a snapshot, so a change can be shown property by property). A layer whose current hash differs from `fcGenerated` was changed by a human; no second file is needed as a base. Not stamped: pages, hand pages, separators, the `Library components` page, instances and layers inside an instance. Details: [docs/verify.md](docs/verify.md).
+**Marker.** After building a layer the build stamps it with plugin data `fcGenerated` (a 16 hex character hash of its generated properties) and `fcGeneratedProps` (a snapshot, so a change can be shown property by property). A layer whose current hash differs from `fcGenerated` was changed by a human; no second file is needed as a base. Not stamped: pages, hand pages, separators, the `Library components` page, instances and layers inside an instance. Details: [VERIFY.md](VERIFY.md).
 
 **Code to design** (regenerate): `capture`, `build`. Hand pages (every page that is not generated: `Third-party`, an `Edge Cases` page without edge cases, anything a designer added) are carried over by `keepIds`, as are node, variable and style ids and the published library.
 
@@ -190,11 +190,11 @@ Not detected: layers a designer deleted or added by hand inside a generated cont
 | references: failed request, wrong MIME type, console error | fix the fixture or the styleguide; known noise via `ignoreConsole` of `runVerify` |
 | tiers: link goes upwards | fix the dependency (application > library > kit) |
 
-Checks and exit code in [docs/verify.md](docs/verify.md): `0` clean, `2` findings, `1` for errors such as a missing design file or a failing `figcraft-cli`.
+Checks and exit code in [VERIFY.md](VERIFY.md): `0` clean, `2` findings, `1` for errors such as a missing design file or a failing `figcraft-cli`.
 
 ## Edge cases
 
-Extremes (long text, many items, empty) are drawn on a generated `Edge Cases` page instead of their normal place, and verified like every variant. A showcase variant is one when it has `edgeCase: true` in its `@Showcase` or a name that starts with `edge` (any case). A screen is one with `edgeCase: true` in `screens.json`. Without any edge case the page stays a hand page that `keepIds` carries over; with one it is generated, and hand-drawn frames on it are not carried (see [DEVIATIONS](docs/DEVIATIONS.md)).
+Extremes (long text, many items, empty) are drawn on a generated `Edge Cases` page instead of their normal place, and verified like every variant. A showcase variant is one when it has `edgeCase: true` in its `@Showcase` or a name that starts with `edge` (any case). A screen is one with `edgeCase: true` in `screens.json`. Without any edge case the page stays a hand page that `keepIds` carries over; with one it is generated, and hand-drawn frames on it are not carried (see [DEVIATIONS](DEVIATIONS.md)).
 
 ## Failure behaviour and limits
 
