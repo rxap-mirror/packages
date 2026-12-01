@@ -4,15 +4,18 @@
  * Runs on the laptop with an interactive npm login (account 2FA); CI never needs an npm token.
  *
  *   list                         npm names of all published packages (packages group + rxap umbrella)
- *   configure [--from <name>] [--dry-run]
+ *   configure [--from <name>] [--only <name>]... [--dry-run]
  *                                `npm trust gitlab <name> --project rxap/packages --file .gitlab-ci.yml --env npm
  *                                --allow-publish --yes` for each package, 2 s apart. The first call asks for 2FA;
  *                                tick "skip 2FA for 5 minutes" (~80 packages), resume with --from after it expires.
+ *                                `--from <name>` means "from this package to the END of the list", not "only this one":
+ *                                for one or two new packages use `--only <name>` (repeatable, e.g.
+ *                                `configure --only @rxap/figcraft --only @rxap/plugin-figcraft`).
  *                                A new configuration EXPIRES when no publish succeeds through it within 2 days:
  *                                run the bootstrap release the same day.
  *   check                        `npm trust list <name>` per package: reports packages without (or with another)
  *                                GitLab configuration
- *   lock [--from <name>] [--dry-run]
+ *   lock [--from <name>] [--only <name>]... [--dry-run]
  *                                `npm access set mfa=publish <name>` ("require 2FA and disallow tokens"); only after
  *                                the first publish through trusted publishing worked
  *
@@ -58,6 +61,15 @@ export function matchesTrust(json) {
 const npm = (args, opts = {}) => spawnSync('pnpm', [ 'dlx', NPM, ...args ], { encoding: 'utf-8', ...opts });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
+/** only the packages named by `--only <name>` (repeatable), in list order; no `--only`: every name */
+export function onlyNames(names, only) {
+  const unknown = only.filter(n => !names.includes(n));
+  if (unknown.length) {
+    throw new Error(`--only ${ unknown.join(', ') }: not a published package`);
+  }
+  return only.length ? names.filter(n => only.includes(n)) : names;
+}
+
 async function eachPackage(names, dryRun, argsOf) {
   const failed = [];
   for (const [ i, name ] of names.entries()) {
@@ -83,7 +95,8 @@ async function eachPackage(names, dryRun, argsOf) {
 async function main([ cmd, ...argv ]) {
   const dryRun = argv.includes('--dry-run');
   const i = argv.indexOf('--from');
-  const names = fromName(packageNames(), i >= 0 ? argv[i + 1] : undefined);
+  const only = argv.flatMap((a, k) => (a === '--only' ? [ argv[k + 1] ] : []));
+  const names = onlyNames(fromName(packageNames(), i >= 0 ? argv[i + 1] : undefined), only);
   switch (cmd) {
     case 'list':
       console.log(names.join('\n'));
@@ -114,7 +127,7 @@ async function main([ cmd, ...argv ]) {
       return bad.length ? 1 : 0;
     }
     default:
-      console.error('usage: npm-trust.mjs <list|configure|check|lock> [--from <name>] [--dry-run]');
+      console.error('usage: npm-trust.mjs <list|configure|check|lock> [--from <name>] [--only <name>]... [--dry-run]');
       return 2;
   }
 }

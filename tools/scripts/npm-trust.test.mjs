@@ -1,7 +1,7 @@
 // Run with: pnpm test:scripts
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { fromName, matchesTrust, packageNames, trustArgs } from './npm-trust.mjs';
+import { fromName, matchesTrust, onlyNames, packageNames, trustArgs } from './npm-trust.mjs';
 
 describe('npm-trust', () => {
   it('lists every published package by its npm name', () => {
@@ -22,5 +22,12 @@ describe('npm-trust', () => {
     assert.throws(() => fromName([ 'a' ], 'x'));
     assert.ok(matchesTrust([ { type: 'gitlab', claims: { project: 'rxap/packages', file: '.gitlab-ci.yml' } } ]));
     assert.ok(!matchesTrust([]));
+  });
+
+  it('takes only the named packages (--only, repeatable): a new package needs no resume', () => {
+    assert.deepEqual(onlyNames([ 'a', 'b', 'c' ], [ 'b' ]), [ 'b' ]);
+    assert.deepEqual(onlyNames([ 'a', 'b', 'c' ], [ 'c', 'a' ]), [ 'a', 'c' ]);
+    assert.deepEqual(onlyNames([ 'a', 'b' ], []), [ 'a', 'b' ]);
+    assert.throws(() => onlyNames([ 'a' ], [ 'x' ]), /--only x/);
   });
 });

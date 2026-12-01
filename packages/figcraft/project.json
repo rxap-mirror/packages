@@ -17,6 +17,7 @@
           {
             "input": "./packages/figcraft/src",
             "glob": "**/!(*.ts)",
+            "ignore": ["**/__fixtures__/**"],
             "output": "./src"
           },
           {

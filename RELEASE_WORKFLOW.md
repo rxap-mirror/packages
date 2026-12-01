@@ -207,10 +207,25 @@ build runs on our runners and only the upload (a few seconds per package) runs h
 when an npm token is configured.
 
 **New package:** trusted publishing cannot create a package (the nightly fails and names it). Publish its first
-version by hand (`pnpm release --projects=<project>` with your npm login and 2FA), then
-`node tools/scripts/npm-trust.mjs configure --from <npm name>` (for that one package: stop after it) and let the
-next nightly publish through CI. Regenerate the release inputs (`node tools/scripts/release-inputs.mjs`) so the
-package appears in the Run pipeline form.
+version by hand, then register the trusted publisher and let a nightly publish through CI:
+
+1. The package must be released like every other one: no `release` block and no `nx-release-publish` target in its
+   `project.json` (a `manifestRootsToUpdate` on `dist/...` makes the release job fail in the version step, the fresh
+   checkout has no dist), and its libraries must not ship fixtures (`ignore: ["**/__fixtures__/**"]` in the asset glob).
+2. Pack it (nothing is published, no push):
+   `GIT_BRANCH=development node tools/scripts/release.mjs --publish-only --rebuild --projects=<project> --pack=/tmp/pack`
+   (needs a release commit and tag for the version; after a normal `pnpm release --projects=<project>` that did not
+   reach the publish, this is the retry). Then publish the tarballs in **your own terminal**, dependencies first:
+   `npm publish <tarball> --access public --tag development --auth-type=web`. With a hardware key npm prints a link
+   and waits for the browser; without a TTY (CI, an agent shell, `nx release publish`) it fails with `EOTP` and
+   shows nothing, which is why `pnpm release` can end in "exited with code 1" without a visible reason.
+3. `node tools/scripts/npm-trust.mjs configure --only <npm name>` (repeat `--only` for several; `--from <name>` is
+   **not** "only this package": it runs from that package to the end of the list). Check with
+   `node tools/scripts/npm-trust.mjs check`.
+4. Regenerate the release inputs (`node tools/scripts/release-inputs.mjs`) so the package appears in the Run
+   pipeline form, and start a nightly with `RELEASE_SPECIFIER=prerelease RELEASE_PROJECTS=<project>` within 2 days.
+   The push pipeline of the newest commit on `development` must be green first: a nightly started by hand fails
+   while it is not (a scheduled one waits for the next night).
 
 ### Activation (at the final push, together with `RENOVATE.md`, `FRAMEWORK-WATCH.md`, `AGENT-FIX.md`)
 
@@ -225,7 +240,7 @@ variables, settings, order): `CI-SETUP.md`.
 3. Trusted publishers, **on the same day as step 4** (a new configuration expires when nothing is published
    through it within 2 days): `npm login`, then `node tools/scripts/npm-trust.mjs configure` (`--dry-run` first;
    the first call asks for 2FA — tick "skip 2FA for 5 minutes", continue with `--from <name>` when the window
-   ends), then `node tools/scripts/npm-trust.mjs check`.
+   ends: from that package to the end of the list; `--only <name>` for single packages), then `node tools/scripts/npm-trust.mjs check`.
 4. Bootstrap: Run pipeline on `development` with `NX_RELEASE=nightly` and `RELEASE_SPECIFIER=prerelease` (every
    package gets its next `-dev.N`, so every trust configuration sees a publish). Packages that failed: recreate
    their configuration (`npm trust revoke`, `configure --from`) and retry `release:npm`.

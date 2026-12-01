@@ -117,7 +117,7 @@ Pipeline variables (set in the schedule or in "Run pipeline", not in Settings): 
 0. **New packages first:** OIDC cannot create a package on npm. Publish the first version of every new package
    by hand from the laptop (CLAUDE.md: the only laptop publish), so `configure` below can register it.
 1. `npm login` (account with 2FA), then `node tools/scripts/npm-trust.mjs configure --dry-run`, then without
-   `--dry-run` (2FA: tick "skip 2FA for 5 minutes", continue with `--from <name>`), then `npm-trust.mjs check`.
+   `--dry-run` (2FA: tick "skip 2FA for 5 minutes", continue with `--from <name>`, i.e. to the end of the list; `--only <name>` for single packages), then `npm-trust.mjs check`.
 2. **Bootstrap, the same day** (a trust configuration expires after 2 days without a publish): Run pipeline on
    `development` with `NX_RELEASE=nightly` and `RELEASE_SPECIFIER=prerelease`. Retry `release:npm` for failures.
 3. Activate the `Nightly release` schedule (`active = true` in `rxap/terraform`).
