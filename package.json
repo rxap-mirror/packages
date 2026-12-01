@@ -22,11 +22,7 @@
     "rxap:migrate": "pnpm rxap:update && pnpm rxap:compose",
     "rxap:compose": "pnpm schematic @rxap/schematic-composer:compose",
     "post-migrate": "bash tools/scripts/post-migrate.sh",
-    "review": "bash tools/scripts/review.sh",
-    "figcraft": "nx run-many -t prism-build --parallel=1 && pnpm figcraft:capture && pnpm figcraft:build && pnpm figcraft:verify",
-    "figcraft:capture": "node tools/figcraft/capture.mjs",
-    "figcraft:build": "node tools/figcraft/build.mjs",
-    "figcraft:verify": "node tools/figcraft/verify.mjs"
+    "review": "bash tools/scripts/review.sh"
   },
   "dependencies": {
     "@angular/animations": "22.3.0",

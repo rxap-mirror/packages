@@ -86,7 +86,7 @@ The project includes a Docker-based backend infrastructure:
 ## Design (FigCraft)
 - `packages/angular/angular-components.figcraft`: Angular Material + CDK kit (generated in angular/components, linked as a library).
 - `packages/angular/rxap.figcraft`: every rxap Angular component and directive, one page per library, named by selector.
-  **Generated** from the ng-prism styleguides with `pnpm figcraft` — never edit by hand; see `tools/figcraft/README.md`.
+  **Generated** from the ng-prism styleguides with `pnpm nx run-many -t figcraft-build` (`@rxap/plugin-figcraft`) — never edit by hand; see `packages/figcraft/README.md`.
 
 ## Key Files
 - `nx.json`: Core monorepo configuration and target defaults.
