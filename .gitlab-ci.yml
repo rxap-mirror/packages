@@ -108,6 +108,7 @@ spec:
         - plugin-application
         - plugin-compodoc
         - plugin-docker
+        - plugin-figcraft
         - plugin-gitlab-ci
         - plugin-gpt
         - plugin-library
@@ -140,6 +141,7 @@ spec:
         - browser-theme
         - browser-utilities
         - data-structure-tree
+        - figcraft
         - fs
         - json-schema-to-typescript
         - mixin
