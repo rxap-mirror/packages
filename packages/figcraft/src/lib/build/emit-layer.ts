@@ -394,11 +394,14 @@ export function emitLayer(bc: BuildContext, s: BuildScript, layer: BuildLayer, p
       for (const [c, cref] of kids) {
         if (!cref) continue;
         const p: Record<string, unknown> = {};
-        if (c['layoutSizingH']) p['sizingH'] = c['layoutSizingH'];
-        if (c.type === 'text' && c['layoutSizingH'] === 'fill') p['textAutoResize'] = 'height';
+        if (c['layoutSizingH'] && (c.type !== 'text' || ctx.compose || bc.config.mode === 'kit')) p['sizingH'] = c['layoutSizingH'];
+        // Texts keep the box they were captured with in own components (hugging changed the line box: a label sat lower
+        // than in the app); only the kit's composable variants resize them.
+        const kitLike = !!ctx.compose || bc.config.mode === 'kit';
+        if (kitLike && c.type === 'text' && c['layoutSizingH'] === 'fill') p['textAutoResize'] = 'height';
         // A text in a row (a tab's label) grows with a longer override instead of wrapping at the example's width.
-        else if (c.type === 'text' && layer['layout'] === 'horizontal') p['textAutoResize'] = 'widthAndHeight';
-        if (c['layoutSizingV']) p['sizingV'] = c['layoutSizingV'];
+        else if (kitLike && c.type === 'text' && layer['layout'] === 'horizontal') p['textAutoResize'] = 'widthAndHeight';
+        if (c['layoutSizingV'] && (c.type !== 'text' || ctx.compose || bc.config.mode === 'kit')) p['sizingV'] = c['layoutSizingV'];
         if (c['layoutAbsolute']) Object.assign(p, { absolute: true, x: c.x, y: c.y });
         if (Object.keys(p).length) s.add('node.set', { ids: [cref], props: p });
       }

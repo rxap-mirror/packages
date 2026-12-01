@@ -1,4 +1,4 @@
-import { alignTextOverrides, bestVariant, layerKids, positionsClose, shapeOf, textOverrides, textsOf, MISMATCH_BELOW } from './own-instances';
+import { alignTextOverrides, bestVariant, kitInstancesSame, layerKids, positionsClose, shapeOf, textOverrides, textsOf, MISMATCH_BELOW } from './own-instances';
 import type { BuildLayer } from './types';
 
 const frame = (name: string, children: BuildLayer[] = [], extra: Partial<BuildLayer> = {}): BuildLayer => ({ type: 'frame', name, children, width: 100, height: 40, ...extra });
@@ -102,5 +102,14 @@ describe('positionsClose of a responsive variant', () => {
   it('still compares frames that no layout places', () => {
     const abs = (x: number) => [frame('wrap', [frame('child', [], { x, width: 20 }), frame('other', [], { x: 100, width: 20 })])];
     expect(positionsClose(abs(0), abs(50), 4, true)).toBe(false);
+  });
+});
+
+describe('kitInstancesSame', () => {
+  const button = (label: string, disabled = false): BuildLayer[] => [frame('footer', [{ type: 'instance', name: 'button', variants: { appearance: 'text', disabled }, texts: { label } }])];
+  it('is the same state only with the same variant, texts and switches of the kit instances', () => {
+    expect(kitInstancesSame(button('Show full content'), button('Show full content'))).toBe(true);
+    expect(kitInstancesSame(button('Show full content'), button('Loading...', true))).toBe(false);
+    expect(kitInstancesSame(button('Show full content'), button('Loading...'))).toBe(false);
   });
 });

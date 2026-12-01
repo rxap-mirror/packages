@@ -5,12 +5,23 @@
 import { createHash } from 'node:crypto';
 import type { CacheEntry, CaptureFile, CaptureRecord } from '../capture/cache-types';
 import { ok } from './geometry';
-import { alignTextOverrides, bestVariant, layerKids, MISMATCH_BELOW, positionsClose, type OwnVariant } from './own-instances';
+import { alignTextOverrides, bestVariant, kitInstancesSame, layerKids, MISMATCH_BELOW, positionsClose, type OwnVariant } from './own-instances';
 import { hasUnmapped, ownSetsOf, ownVariants, type OwnSet } from './own-registry';
 import type { BuildContext, BuildLayer, BuildProject } from './types';
 
 /** Width and height the host may differ from a variant by and still count as the same state. */
 const WIDTH_TOLERANCE = 1.5;
+
+/** Every layer directly in the variant stretches with its width: an auto layout frame, or one that spans it (constraints left and right). */
+function followsParentWidth(variant: OwnVariant): boolean {
+  const width = variant.width ?? 0;
+  return variant.tree.every((l) => !!l['layout'] || (Math.abs(Number(l.x ?? 0)) <= 2 && Math.abs(Number(l.width ?? 0) - width) <= 2));
+}
+
+/** Every layer directly in the variant is an auto layout frame whose height is its content's. */
+function hugsHeight(variant: OwnVariant): boolean {
+  return variant.tree.every((l) => !!l['layout'] && (l['sizingV'] ?? 'hug') === 'hug');
+}
 
 /** A showcase variant fits a host: the same structure, no text without a counterpart, the same width. */
 export function fits(host: BuildLayer, variants: OwnVariant[]): boolean {
@@ -19,11 +30,11 @@ export function fits(host: BuildLayer, variants: OwnVariant[]): boolean {
   const variant = variants.find((v) => v.key === best.key)!;
   // A responsive variant reflows to the size of the use; another one has to be captured at it (content that is centred or pinned
   // to the bottom sits elsewhere at another size).
-  if (!variant.responsive) {
-    if (Math.abs((variant.width ?? (host.width as number)) - (host.width as number)) > WIDTH_TOLERANCE) return false;
-    if (Math.abs((variant.height ?? (host.height as number)) - (host.height as number)) > WIDTH_TOLERANCE) return false;
-  }
-  return alignTextOverrides(variant.tree, layerKids(host)).unpaired === 0 && positionsClose(variant.tree, layerKids(host), 4, !!variant.responsive);
+  const followsWidth = !!variant.responsive && followsParentWidth(variant);
+  const followsHeight = !!variant.responsive && hugsHeight(variant);
+  if (!followsWidth && Math.abs((variant.width ?? (host.width as number)) - (host.width as number)) > WIDTH_TOLERANCE) return false;
+  if (!followsHeight && Math.abs((variant.height ?? (host.height as number)) - (host.height as number)) > WIDTH_TOLERANCE) return false;
+  return alignTextOverrides(variant.tree, layerKids(host)).unpaired === 0 && kitInstancesSame(variant.tree, layerKids(host)) && positionsClose(variant.tree, layerKids(host), 4, !!variant.responsive);
 }
 
 const hash8 = (text: string): string => createHash('sha256').update(text).digest('hex').slice(0, 8);

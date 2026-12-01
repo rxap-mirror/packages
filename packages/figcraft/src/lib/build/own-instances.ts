@@ -162,3 +162,13 @@ export function positionsClose(variant: BuildLayer[], host: BuildLayer[], tolera
     return close(v.layer.x, h.layer.x) && close(v.layer.y, h.layer.y) && close(v.layer.width, h.layer.width) && close(v.layer.height, h.layer.height);
   });
 }
+
+/**
+ * The kit instances of variant and host that correspond are the same variant of the kit set with the same texts and switches
+ * (a button that says "Loading..." or "Show full content", disabled or not). Their texts are properties, not text layers, so
+ * nothing else would notice; an own instance cannot override them.
+ */
+export function kitInstancesSame(variant: BuildLayer[], host: BuildLayer[]): boolean {
+  const key = (l: BuildLayer) => JSON.stringify([l['variants'] ?? {}, l['texts'] ?? {}, l['booleans'] ?? {}]);
+  return alignLayers(variant, host).pairs.every(([v, h]) => v.layer.type !== 'instance' || h.layer.type !== 'instance' || key(v.layer) === key(h.layer));
+}
