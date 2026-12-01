@@ -156,10 +156,20 @@ const imageFile = (bc: BuildContext, file: unknown): string | undefined => {
  * its own that hugs the text: the text then makes its width, and a longer or shorter text moves the siblings after it.
  */
 export function hugTextWrapper(c: BuildLayer): BuildLayer {
-  const only = c.children?.length === 1 ? c.children[0] : undefined;
-  if (c.type !== 'frame' || c['layout'] || !only || only.type !== 'text' || !singleLine(only)) return c;
-  if (c['fill'] || c['border'] || c['effects'] || c['bgImage'] || Math.abs(Number(only.x ?? 0)) > 1 || Math.abs(Number(only.width ?? 0) - Number(c.width ?? 0)) > 1) return c;
-  return { ...c, layout: 'horizontal', gap: 0, padding: [0, 0, 0, 0], mainAlign: 'min', crossAlign: 'center', sizingH: 'hug', sizingV: 'hug' };
+  const kids = c.children ?? [];
+  if (c.type !== 'frame' || c['layout'] || !kids.length || kids.some((k) => k.type !== 'text' || !singleLine(k))) return c;
+  if (c['fill'] || c['border'] || c['effects'] || c['bgImage'] || kids.some((k) => Math.abs(Number(k.x ?? 0)) > 1)) return c;
+  if (kids.length === 1) {
+    if (Math.abs(Number(kids[0].width ?? 0) - Number(c.width ?? 0)) > 1) return c;
+    return { ...c, layout: 'horizontal', gap: 0, padding: [0, 0, 0, 0], mainAlign: 'min', crossAlign: 'center', sizingH: 'hug', sizingV: 'hug' };
+  }
+  // a column of one-line texts (an eyebrow above a title): it is as wide as its widest text and the texts are one above the other
+  const sorted = [...kids].sort((a, b) => Number(a.y ?? 0) - Number(b.y ?? 0));
+  const gaps = sorted.slice(1).map((k, i) => Number(k.y ?? 0) - (Number(sorted[i].y ?? 0) + Number(sorted[i].height ?? 0)));
+  const widest = Math.max(...kids.map((k) => Number(k.width ?? 0)));
+  const stacked = sorted.reduce((a, k) => a + Number(k.height ?? 0), 0) + gaps.reduce((a, g) => a + g, 0);
+  if (Math.abs(widest - Number(c.width ?? 0)) > 1 || gaps.some((g) => Math.abs(g - gaps[0]) > 1) || Math.abs(stacked - Number(c.height ?? 0)) > 2 || Math.abs(Number(sorted[0].y ?? 0)) > 1) return c;
+  return { ...c, children: sorted, layout: 'vertical', hugColumn: true, gap: Math.round(gaps[0] ?? 0), padding: [0, 0, 0, 0], mainAlign: 'min', crossAlign: 'min', sizingH: 'hug', sizingV: 'hug' };
 }
 
 /** Emits one layer (and its children) below `parent`; returns the reference of the node it created, if any. */
@@ -371,17 +381,20 @@ export function emitLayer(bc: BuildContext, s: BuildScript, layer: BuildLayer, p
     // Children of a frame with auto layout are placed by it, not by their position.
     flow: !!layout,
   };
-  const kids = (ctx.responsive && layer['layout'] === 'horizontal' ? (layer.children ?? []).map(hugTextWrapper) : (layer.children ?? [])).map((c): [BuildLayer, StepRef | undefined] => [c, emitLayer(bc, s, c, { $ref: ref }, inner)]);
+  const kids = (ctx.responsive && layer['layout'] ? (layer.children ?? []).map(hugTextWrapper) : (layer.children ?? [])).map((c): [BuildLayer, StepRef | undefined] => [c, emitLayer(bc, s, c, { $ref: ref }, inner)]);
   // Composable variants are resized where they are used: a child placed by position (no auto layout, or taken out of
   // it) follows the edges it is attached to, so a wider form field stretches its outline and keeps its suffix at the right.
   if (ctx.compose || ctx.responsive)
     for (const [c, cref] of kids) {
       if (!cref || (layer['layout'] && !c['layoutAbsolute'])) continue;
+      // A frame that hugs its content does not stretch with its parent: its auto layout decides its size.
+      const hugH = ctx.responsive && !!c['layout'] && c['sizingH'] === 'hug';
+      const hugV = ctx.responsive && !!c['layout'] && c['sizingV'] === 'hug';
       const constraints = {
-        horizontal: edges(c.x as number, c.width as number, layer.width as number, 'left', 'right', 'leftRight', ctx.responsive ? 'center' : undefined),
+        horizontal: hugH ? 'left' : edges(c.x as number, c.width as number, layer.width as number, 'left', 'right', 'leftRight', ctx.responsive ? 'center' : undefined),
         // A text grows downwards when an instance wraps it (a form field's hint in a narrow column): attached to the
         // bottom, a taller part would push its first line out of the part.
-        vertical: c.type === 'text' ? 'top' : edges(c.y as number, c.height as number, layer.height as number, 'top', 'bottom', 'topBottom', ctx.responsive ? 'center' : undefined),
+        vertical: c.type === 'text' || hugV ? 'top' : edges(c.y as number, c.height as number, layer.height as number, 'top', 'bottom', 'topBottom', ctx.responsive ? 'center' : undefined),
       };
       if (constraints.horizontal !== 'left' || constraints.vertical !== 'top') s.add('node.set', { ids: [cref], props: { constraints } });
     }
@@ -415,6 +428,7 @@ export function emitLayer(bc: BuildContext, s: BuildScript, layer: BuildLayer, p
         // In own components a text of one line in a mapped row hugs (a longer text moves the siblings after it: the badge after a
         // title); a text that wraps keeps its width and grows in height. Elsewhere (a column) it keeps its captured box.
         else if (ctx.responsive && !kitLike && c.type === 'text' && layer['layout'] === 'horizontal') p['textAutoResize'] = singleLine(c) ? 'widthAndHeight' : 'height';
+        else if (ctx.responsive && !kitLike && c.type === 'text' && layer['hugColumn']) p['textAutoResize'] = 'widthAndHeight';
         else if (kitLike && c.type === 'text' && layer['layout'] === 'horizontal') p['textAutoResize'] = 'widthAndHeight';
         if (c['layoutSizingV'] && (c.type !== 'text' || ctx.compose || bc.config.mode === 'kit')) p['sizingV'] = c['layoutSizingV'];
         if (c['layoutAbsolute']) Object.assign(p, { absolute: true, x: c.x, y: c.y });

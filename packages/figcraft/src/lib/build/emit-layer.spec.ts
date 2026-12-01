@@ -1,7 +1,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import type { StepRef } from '../io/figcraft-cli';
-import { emitLayer, type LayerCtx } from './emit-layer';
+import { emitLayer, hugTextWrapper, type LayerCtx } from './emit-layer';
 import { BuildScript } from './script';
 import { testContext } from './testing';
 import type { BuildLayer } from './types';
@@ -243,5 +243,24 @@ describe('emitLayer (composable variants)', () => {
   it('leaves the children of a library alone: no sizing, no constraints', () => {
     const { steps } = run(root({ layout: 'horizontal', gap: 0, padding: [0, 0, 0, 0] }, [box({ name: 'fills', layoutSizingH: 'fill' }), text({ name: 'row text' })]), false, 'library');
     expect(steps.filter((st) => st.command === 'node.set' && st.params['ids'][0].$ref !== 'r1').length).toBe(0);
+  });
+});
+
+describe('hugTextWrapper', () => {
+  const text = (y: number, w: number, h = 20): BuildLayer => ({ type: 'text', name: 't', x: 0, y, width: w, height: h, lineHeight: 20, characters: 'x' });
+  it('a box that only wraps one line of text becomes a row that hugs it', () => {
+    const box: BuildLayer = { type: 'frame', name: 'span.truncate', x: 32, y: 0, width: 126, height: 20, children: [text(0, 126)] };
+    expect(hugTextWrapper(box)).toMatchObject({ layout: 'horizontal', sizingH: 'hug', sizingV: 'hug' });
+  });
+  it('a column of one-line texts (an eyebrow above a title) hugs its widest text', () => {
+    const box: BuildLayer = { type: 'frame', name: 'div.flex-col', x: 0, y: 0, width: 150, height: 44, children: [text(0, 80), text(24, 150)] };
+    expect(hugTextWrapper(box)).toMatchObject({ layout: 'vertical', hugColumn: true, gap: 4, sizingH: 'hug' });
+  });
+  it('leaves boxes alone that paint something, hold a wrapping text, are wider than their text or already have a layout', () => {
+    const base = { type: 'frame', name: 'b', x: 0, y: 0, width: 100, height: 20 };
+    expect(hugTextWrapper({ ...base, fill: { r: 0, g: 0, b: 0, a: 1 }, children: [text(0, 100)] })).not.toHaveProperty('layout');
+    expect(hugTextWrapper({ ...base, children: [text(0, 100, 60)] })).not.toHaveProperty('layout');
+    expect(hugTextWrapper({ ...base, children: [text(0, 60)] })).not.toHaveProperty('layout');
+    expect(hugTextWrapper({ ...base, layout: 'vertical', children: [text(0, 100)] })).toHaveProperty('layout', 'vertical');
   });
 });
