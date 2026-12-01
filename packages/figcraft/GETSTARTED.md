@@ -56,7 +56,7 @@ figcraft verify  --root . --config libs/my-lib/figcraft/figcraft.json --project 
 figcraft changes --root . --config libs/my-lib/figcraft/figcraft.json --project my-lib
 ```
 
-- `--root` is the workspace root; `figcraft.json` paths (`designFile`, `cacheDir`, `kit`, `prismOutputPath`) are relative to it. `--config` is relative to it as well.
+- `--root` is the workspace root; `figcraft.json` paths (`designFile`, `cacheDir`, `kit`, `prismOutputPath`, `overridesDoc`) are relative to it. `--config` is relative to it as well.
 - `--project` names the cache folder (`<cacheDir>/<project>`) and the prism keys. Without it the name of the root folder is used.
 - `capture` writes `<cacheDir>/<project>/` and fails with exit 2 when the styleguide build is missing or a capture has an error.
 - `build` writes `designFile`. It refuses to overwrite designer edits of the previous file (exit 2, a list of the edits); see [the two-way workflow](GUIDES.md#two-way-workflow-code-and-design).

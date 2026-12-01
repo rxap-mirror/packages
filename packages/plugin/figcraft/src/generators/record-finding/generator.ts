@@ -1,6 +1,6 @@
-import { formatFiles, joinPathFragments, Tree } from '@nx/devkit';
+import { formatFiles, Tree } from '@nx/devkit';
 import { acceptFinding, emptyOverrides, type OverridesCatalog, type Region } from '@rxap/figcraft';
-import { appendOnce, figcraftDir, readCatalog, requireProject, writeCatalog } from '../../lib/project-files';
+import { appendOnce, overridesDocPath, readCatalog, requireProject, writeCatalog } from '../../lib/project-files';
 import { RecordFindingGeneratorSchema } from './schema';
 
 export const PROFILE = 'docs/design/figcraft-guidelines.md';
@@ -29,7 +29,7 @@ export async function recordFindingGenerator(tree: Tree, options: RecordFindingG
   if (entry.category === 'override') {
     appendOnce(
       tree,
-      joinPathFragments(figcraftDir(tree, project), 'material-overrides.md'),
+      overridesDocPath(tree, project),
       '# Overrides of the design system',
       marker,
       `${marker}\n- \`${entry.key}\`: ${entry.why}`,

@@ -5,6 +5,7 @@ export interface InitApplicationGeneratorSchema {
   docName?: string;
   rootSelector?: string;
   routes?: string;
+  overridesDoc?: string;
   viewports?: number[];
   selectorPrefix?: string;
   skipProfile?: boolean;

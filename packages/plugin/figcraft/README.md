@@ -86,7 +86,7 @@ pnpm nx g @rxap/plugin-figcraft:init-application --project viewer
 pnpm nx run viewer:figcraft-verify
 ```
 
-This reads the root selector from the bootstrap component, finds `app.routes.ts`, seeds `screens.json` from the router, writes `overrides.json`, `prototype.json`, `material-overrides.md` (an audit of where the app restyles Material) and the design profile `docs/design/figcraft-guidelines.md`, and warns about components without `@Showcase`. The `figcraft-build` target gets `syncGenerators: ["@rxap/plugin-figcraft:sync-screens"]`, so `nx sync` keeps `screens.json` in step with the router.
+This reads the root selector from the bootstrap component, finds `app.routes.ts`, seeds `screens.json` from the router, writes `overrides.json`, `prototype.json`, `material-overrides.md` (an audit of where the app restyles Material; `--overridesDoc <path>` writes it to a file you already keep, only when that file does not exist, and records the path in `figcraft.json#overridesDoc`) and the design profile `docs/design/figcraft-guidelines.md`, and warns about components without `@Showcase`. The `figcraft-build` target gets `syncGenerators: ["@rxap/plugin-figcraft:sync-screens"]`, so `nx sync` keeps `screens.json` in step with the router.
 
 ## 5. Set up a kit (fork of angular/components)
 
@@ -180,7 +180,7 @@ pnpm nx g @rxap/plugin-figcraft:init-library --project my-lib --publish
 | `--skipProfile` | false | do not write `docs/design/figcraft-guidelines.md` |
 | `--overwrite` | false | overwrite an existing `figcraft.json` |
 
-Writes `figcraft.json` (mode `application`), `overrides.json`, `prototype.json`, `screens.json` (through `sync-screens`), `material-overrides.md` and the profile (existing files are kept), adds `syncGenerators` to `figcraft-build`, and warns about components without `@Showcase`.
+Writes `figcraft.json` (mode `application`), `overrides.json`, `prototype.json`, `screens.json` (through `sync-screens`), `material-overrides.md` (or `--overridesDoc <path>`, written only when missing) and the profile (existing files are kept), adds `syncGenerators` to `figcraft-build`, and warns about components without `@Showcase`.
 
 ```sh
 pnpm nx g @rxap/plugin-figcraft:init-application --project viewer --prismProject viewer
@@ -263,7 +263,7 @@ pnpm nx g @rxap/plugin-figcraft:link --project viewer --screen /upload --on "Sor
 | `--why` (required) | the cause in a sentence |
 | `--set` | required for `kit-gap`: the kit set that lacks the feature |
 
-Adds an `accept` entry to `overrides.json`; for `override` also a line in `figcraft/material-overrides.md`, for `kit-gap` a line under "Kit gaps" in `docs/design/figcraft-guidelines.md`. An entry with the same key and region is replaced; a second call with the same marker does not duplicate the lines.
+Adds an `accept` entry to `overrides.json`; for `override` also a line in the override audit (`figcraft.json#overridesDoc`, default `figcraft/material-overrides.md`; an existing file is appended to, no second heading is added), for `kit-gap` a line under "Kit gaps" in `docs/design/figcraft-guidelines.md`. An entry with the same key and region is replaced; a second call with the same marker does not duplicate the lines.
 
 ```sh
 pnpm nx g @rxap/plugin-figcraft:record-finding --project viewer --key "UploadComponent/" --category override --why "restyled with utilities"

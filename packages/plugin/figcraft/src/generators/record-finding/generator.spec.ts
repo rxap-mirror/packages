@@ -37,6 +37,29 @@ describe('record-finding generator', () => {
     expect(doc).toContain('restyled with !important');
   });
 
+  it('appends an override to figcraft.json#overridesDoc and creates no file under figcraft/', async () => {
+    tree.write('apps/viewer/figcraft/figcraft.json', JSON.stringify({ version: 1, overridesDoc: 'docs/design/material-overrides.md' }));
+    tree.write('docs/design/material-overrides.md', '# Material overrides\n\nCurated list.\n');
+    await recordFindingGenerator(tree, { project: 'viewer', key: 'Banner/0', category: 'override', why: 'restyled', skipFormat: true });
+    const doc = tree.read('docs/design/material-overrides.md', 'utf-8')!;
+    expect(doc).toContain('Curated list.');
+    expect(doc).toContain('`Banner/0`: restyled');
+    expect(doc.match(/^# /gm)).toHaveLength(1);
+    expect(tree.exists('apps/viewer/figcraft/material-overrides.md')).toBe(false);
+  });
+
+  it('creates the configured overridesDoc with the heading when it does not exist', async () => {
+    tree.write('apps/viewer/figcraft/figcraft.json', JSON.stringify({ version: 1, overridesDoc: 'docs/overrides.md' }));
+    await recordFindingGenerator(tree, { project: 'viewer', key: 'Banner/0', category: 'override', why: 'w', skipFormat: true });
+    expect(tree.read('docs/overrides.md', 'utf-8')).toMatch(/^# Overrides of the design system/);
+    expect(tree.exists('apps/viewer/figcraft/material-overrides.md')).toBe(false);
+  });
+
+  it('rejects an overridesDoc that is not a string', async () => {
+    tree.write('apps/viewer/figcraft/figcraft.json', JSON.stringify({ version: 1, overridesDoc: 3 }));
+    await expect(recordFindingGenerator(tree, { project: 'viewer', key: 'B', category: 'override', why: 'w', skipFormat: true })).rejects.toThrow(/overridesDoc/);
+  });
+
   it('writes a kit gap into the profile with set, symptom and workaround', async () => {
     await recordFindingGenerator(tree, {
       project: 'viewer',

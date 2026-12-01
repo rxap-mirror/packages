@@ -22,6 +22,7 @@
 | `designFile` | string | required | the design file (`.figcraft`) that build writes and verify/changes read |
 | `cacheDir` | string | `tmp/figcraft-cache` | the capture cache; also holds `build-report.json` and `verify/` |
 | `prismOutputPath` | string | none | folder of the static ng-prism build. Required by `capture` |
+| `overridesDoc` | string | `<projectRoot>/figcraft/material-overrides.md` | the markdown file that lists the application's overrides of the design system, relative to the workspace root. `record-finding` appends accepted overrides to it; `init-application` writes its audit there only when the file does not exist |
 | `sourceRoot` | string | none | Angular source folder (`src/app`) of an application, for tiers and sections |
 | `rootSelector` | string | none | selector of the bootstrapped root component (application): the root layout |
 | `routes` | string | none | the router file (application): sync-screens and the tier of route targets |

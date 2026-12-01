@@ -66,7 +66,7 @@ pnpm nx g @rxap/plugin-figcraft:init-library --project my-lib --publish
 | `--skipProfile` | false | do not write `docs/design/figcraft-guidelines.md` |
 | `--overwrite` | false | overwrite an existing `figcraft.json` |
 
-Writes `figcraft.json` (mode `application`), `overrides.json`, `prototype.json`, `screens.json` (through `sync-screens`), `material-overrides.md` and the profile (existing files are kept), adds `syncGenerators` to `figcraft-build`, and warns about components without `@Showcase`.
+Writes `figcraft.json` (mode `application`), `overrides.json`, `prototype.json`, `screens.json` (through `sync-screens`), `material-overrides.md` (or `--overridesDoc <path>`, written only when missing) and the profile (existing files are kept), adds `syncGenerators` to `figcraft-build`, and warns about components without `@Showcase`.
 
 ```sh
 pnpm nx g @rxap/plugin-figcraft:init-application --project viewer --prismProject viewer
@@ -149,7 +149,7 @@ pnpm nx g @rxap/plugin-figcraft:link --project viewer --screen /upload --on "Sor
 | `--why` (required) | the cause in a sentence |
 | `--set` | required for `kit-gap`: the kit set that lacks the feature |
 
-Adds an `accept` entry to `overrides.json`; for `override` also a line in `figcraft/material-overrides.md`, for `kit-gap` a line under "Kit gaps" in `docs/design/figcraft-guidelines.md`. An entry with the same key and region is replaced; a second call with the same marker does not duplicate the lines.
+Adds an `accept` entry to `overrides.json`; for `override` also a line in the override audit (`figcraft.json#overridesDoc`, default `figcraft/material-overrides.md`; an existing file is appended to, no second heading is added), for `kit-gap` a line under "Kit gaps" in `docs/design/figcraft-guidelines.md`. An entry with the same key and region is replaced; a second call with the same marker does not duplicate the lines.
 
 ```sh
 pnpm nx g @rxap/plugin-figcraft:record-finding --project viewer --key "UploadComponent/" --category override --why "restyled with utilities"

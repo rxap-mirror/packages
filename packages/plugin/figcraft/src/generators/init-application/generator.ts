@@ -2,6 +2,7 @@ import { formatFiles, getProjects, joinPathFragments, readProjectConfiguration, 
 import { DEFAULT_OVERLAY_OPENERS, emptyOverrides, emptyPrototype } from '@rxap/figcraft';
 import { GenerateSerializedSchematicFile } from '@rxap/workspace-utilities';
 import { applyTargets, prismOutputPath, writeConfig, writeIfMissing } from '../../lib/init-project';
+import { overridesDocPath } from '../../lib/project-files';
 import { PROFILE } from '../record-finding/generator';
 import initGenerator from '../init/generator';
 import { syncScreensGenerator } from '../sync-screens/generator';
@@ -103,6 +104,7 @@ export async function initApplicationGenerator(tree: Tree, options: InitApplicat
       viewports: options.viewports ?? [1440, 390],
       overlayOpeners: DEFAULT_OVERLAY_OPENERS,
       prismOutputPath: prismOutputPath(prism, options.prismProject ?? name),
+      overridesDoc: options.overridesDoc,
     },
     options.overwrite,
   );
@@ -114,7 +116,7 @@ export async function initApplicationGenerator(tree: Tree, options: InitApplicat
   await syncScreensGenerator(tree, { project: name, rootClass: cls ?? 'AppComponent', skipFormat: true });
 
   const files = sourceFiles(tree, appDir);
-  writeIfMissing(tree, joinPathFragments(dir, 'material-overrides.md'), auditOverrides(tree, files, sourceRoot));
+  writeIfMissing(tree, options.overridesDoc ?? overridesDocPath(tree, name), auditOverrides(tree, files, sourceRoot));
   if (!options.skipProfile) writeIfMissing(tree, PROFILE, profileTemplate(name, designFile));
 
   const missing = missingShowcases(tree, files);

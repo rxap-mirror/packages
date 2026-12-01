@@ -20,6 +20,19 @@ export function writeCatalog(tree: Tree, project: string, file: string, value: u
   tree.write(joinPathFragments(figcraftDir(tree, project), file), JSON.stringify(value, null, 2) + '\n');
 }
 
+/**
+ * The markdown file that lists the project's overrides of the design system: `figcraft.json#overridesDoc` (relative to
+ * the workspace root), else `<projectRoot>/figcraft/material-overrides.md`.
+ */
+export function overridesDocPath(tree: Tree, project: string): string {
+  const config = readCatalog<{ overridesDoc?: unknown }>(tree, project, 'figcraft.json', () => ({}));
+  if (config.overridesDoc === undefined) return joinPathFragments(figcraftDir(tree, project), 'material-overrides.md');
+  if (typeof config.overridesDoc !== 'string' || !config.overridesDoc) {
+    throw new Error(`${joinPathFragments(figcraftDir(tree, project), 'figcraft.json')}: overridesDoc must be a non-empty string`);
+  }
+  return config.overridesDoc;
+}
+
 /** Appends `block` to a markdown file unless `marker` is already in it; creates the file with `heading`. */
 export function appendOnce(tree: Tree, path: string, heading: string, marker: string, block: string): void {
   const current = tree.exists(path) ? (tree.read(path, 'utf-8') as string) : `${heading}\n`;

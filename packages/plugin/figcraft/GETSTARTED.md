@@ -45,7 +45,7 @@ pnpm nx g @rxap/plugin-figcraft:init-application --project viewer
 pnpm nx run viewer:figcraft-verify
 ```
 
-This reads the root selector from the bootstrap component, finds `app.routes.ts`, seeds `screens.json` from the router, writes `overrides.json`, `prototype.json`, `material-overrides.md` (an audit of where the app restyles Material) and the design profile `docs/design/figcraft-guidelines.md`, and warns about components without `@Showcase`. The `figcraft-build` target gets `syncGenerators: ["@rxap/plugin-figcraft:sync-screens"]`, so `nx sync` keeps `screens.json` in step with the router.
+This reads the root selector from the bootstrap component, finds `app.routes.ts`, seeds `screens.json` from the router, writes `overrides.json`, `prototype.json`, `material-overrides.md` (an audit of where the app restyles Material; `--overridesDoc <path>` writes it to a file you already keep, only when that file does not exist, and records the path in `figcraft.json#overridesDoc`) and the design profile `docs/design/figcraft-guidelines.md`, and warns about components without `@Showcase`. The `figcraft-build` target gets `syncGenerators: ["@rxap/plugin-figcraft:sync-screens"]`, so `nx sync` keeps `screens.json` in step with the router.
 
 ## 5. Set up a kit (fork of angular/components)
 

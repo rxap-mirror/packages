@@ -104,6 +104,25 @@ describe('init-application generator', () => {
     expect(audit).not.toContain('app.component.ts');
   });
 
+  it('with overridesDoc writes the audit there, records it in figcraft.json and creates no file under figcraft/', async () => {
+    await initApplicationGenerator(tree, { project: 'viewer', overridesDoc: 'docs/design/material-overrides.md', skipFormat: true });
+    expect(readJson(tree, 'apps/viewer/figcraft/figcraft.json').overridesDoc).toBe('docs/design/material-overrides.md');
+    expect(tree.read('docs/design/material-overrides.md', 'utf-8')).toContain('app/hero.component.ts');
+    expect(tree.exists('apps/viewer/figcraft/material-overrides.md')).toBe(false);
+  });
+
+  it('keeps an existing overridesDoc untouched', async () => {
+    tree.write('docs/design/material-overrides.md', '# Curated\n');
+    await initApplicationGenerator(tree, { project: 'viewer', overridesDoc: 'docs/design/material-overrides.md', skipFormat: true });
+    expect(tree.read('docs/design/material-overrides.md', 'utf-8')).toBe('# Curated\n');
+    expect(tree.exists('apps/viewer/figcraft/material-overrides.md')).toBe(false);
+  });
+
+  it('does not record overridesDoc in figcraft.json when the option is not set', async () => {
+    await initApplicationGenerator(tree, { project: 'viewer', skipFormat: true });
+    expect(readJson(tree, 'apps/viewer/figcraft/figcraft.json')).not.toHaveProperty('overridesDoc');
+  });
+
   it('warns about components without a @Showcase', async () => {
     await initApplicationGenerator(tree, { project: 'viewer', skipFormat: true });
     const warned = (console.warn as jest.Mock).mock.calls.flat().join('\n');

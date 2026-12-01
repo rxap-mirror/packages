@@ -64,6 +64,12 @@ describe('parseConfig', () => {
     ).toThrow(/overlayOpeners/);
   });
 
+  it('accepts overridesDoc and leaves it unset by default', () => {
+    const base = { mode: 'application', docName: 'a', designFile: 'a.figcraft' };
+    expect(parseConfig(base).overridesDoc).toBeUndefined();
+    expect(parseConfig({ ...base, overridesDoc: 'docs/design/material-overrides.md' }).overridesDoc).toBe('docs/design/material-overrides.md');
+  });
+
   it('rejects unknown top-level keys, so typos do not pass silently', () => {
     expect(() => parseConfig({ mode: 'application', docName: 'a', designFile: 'a.figcraft', desginFile: 'x' })).toThrow(/desginFile/);
   });

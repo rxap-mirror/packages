@@ -50,6 +50,8 @@ export interface FigcraftConfig {
   cacheDir: string;
   /** folder of the static ng-prism build, relative to the workspace root */
   prismOutputPath?: string;
+  /** the markdown file that lists the application's overrides of the design system, relative to the workspace root; default `<projectRoot>/figcraft/material-overrides.md` */
+  overridesDoc?: string;
   /** Angular source folder of the project (`apps/viewer/src/app`), relative to the workspace root, for tiers and sections */
   sourceRoot?: string;
   /** selector of the bootstrapped root component */
@@ -111,6 +113,7 @@ const KEYS = new Set<string>([
   'designFile',
   'cacheDir',
   'prismOutputPath',
+  'overridesDoc',
   'sourceRoot',
   'rootSelector',
   'routes',
@@ -197,6 +200,7 @@ export function parseConfig(raw: unknown): FigcraftConfig {
     designFile: designFile as string,
     cacheDir: str('cacheDir') ?? 'tmp/figcraft-cache',
     prismOutputPath: str('prismOutputPath'),
+    overridesDoc: str('overridesDoc'),
     sourceRoot: str('sourceRoot'),
     rootSelector: str('rootSelector'),
     routes: str('routes'),
