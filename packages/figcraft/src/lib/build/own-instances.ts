@@ -133,16 +133,19 @@ export function alignLayers(variant: BuildLayer[], host: BuildLayer[]): { pairs:
  */
 export function alignTextOverrides(variant: BuildLayer[], host: BuildLayer[]): { overrides: { index: number; characters: string; from: string; nth: number }[]; unpaired: number } {
   const { pairs, hostTexts } = alignLayers(variant, host);
-  const variantTexts = textsOf(variant);
+  // `fcRaw`: the text a nested component has in its variant (see `expandOwn`): looked up by that, compared by `characters`
+  const rawOf = (l: BuildLayer): string => String(l['fcRaw'] ?? l['characters'] ?? '');
+  const variantTexts = flatten(variant).filter((f) => f.text !== undefined).map((f) => rawOf(f.layer));
   const overrides: { index: number; characters: string; from: string; nth: number }[] = [];
   let paired = 0;
   for (const [v, h] of pairs) {
     if (v.text === undefined || h.text === undefined) continue;
     paired++;
-    const from = String(v.layer['characters'] ?? '');
+    const shown = String(v.layer['characters'] ?? '');
+    const from = rawOf(v.layer);
     const to = String(h.layer['characters'] ?? '');
     // `node.find` matches by substring and case-insensitively: the position among the texts of the variant that contain this one
-    if (from !== to) overrides.push({ index: v.text, characters: to, from, nth: variantTexts.slice(0, v.text).filter((t) => t.toLowerCase().includes(from.toLowerCase())).length });
+    if (shown !== to) overrides.push({ index: v.text, characters: to, from, nth: variantTexts.slice(0, v.text).filter((t) => t.toLowerCase().includes(from.toLowerCase())).length });
   }
   return { overrides, unpaired: hostTexts - paired };
 }

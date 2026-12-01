@@ -35,12 +35,19 @@ export function expandOwn(bc: BuildContext, layers: BuildLayer[], depth = 0): Bu
   return layers.map((l): BuildLayer => {
     const chosen = l['host'] && depth < MAX_DEPTH ? chooseVariant(bc, String(l['host']), l) : undefined;
     if (!chosen) return { ...l, children: l.children && expandOwn(bc, l.children, depth) };
-    // the nested instance shows the variant's content with the texts the usage has (paired by alignment, as the build does)
+    // The nested instance shows the variant's content with the texts the usage has (paired by alignment, as the build does).
+    // `fcRaw` keeps the text the component has in the variant: the overrides of every instance are set afterwards, in one batch,
+    // so a text is FOUND by that value, while it is compared by what the main variant shows.
     const content = expandOwn(bc, chosen.variant.tree, depth + 1);
     const { pairs } = alignLayers(content, layerKids(l));
     const texts = new Map<BuildLayer, string>();
     for (const [v, h] of pairs) if (v.text !== undefined && h.text !== undefined) texts.set(v.layer, String(h.layer['characters'] ?? ''));
-    const retext = (list: BuildLayer[]): BuildLayer[] => list.map((c) => ({ ...c, ...(texts.has(c) && { characters: texts.get(c) }), children: c.children && retext(c.children) }));
+    const retext = (list: BuildLayer[]): BuildLayer[] =>
+      list.map((c) => ({
+        ...c,
+        ...(c.type === 'text' && { fcRaw: String(c['fcRaw'] ?? c['characters'] ?? ''), ...(texts.has(c) && { characters: texts.get(c) }) }),
+        children: c.children && retext(c.children),
+      }));
     return { ...l, children: retext(content) };
   });
 }

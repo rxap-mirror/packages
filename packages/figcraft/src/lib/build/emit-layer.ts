@@ -151,6 +151,17 @@ const imageFile = (bc: BuildContext, file: unknown): string | undefined => {
   return fs.existsSync(p) ? p : undefined;
 };
 
+/**
+ * A box that only wraps one line of text (`<span class="truncate">`, a block whose box is its text's) in a mapped row is a row of
+ * its own that hugs the text: the text then makes its width, and a longer or shorter text moves the siblings after it.
+ */
+export function hugTextWrapper(c: BuildLayer): BuildLayer {
+  const only = c.children?.length === 1 ? c.children[0] : undefined;
+  if (c.type !== 'frame' || c['layout'] || !only || only.type !== 'text' || !singleLine(only)) return c;
+  if (c['fill'] || c['border'] || c['effects'] || c['bgImage'] || Math.abs(Number(only.x ?? 0)) > 1 || Math.abs(Number(only.width ?? 0) - Number(c.width ?? 0)) > 1) return c;
+  return { ...c, layout: 'horizontal', gap: 0, padding: [0, 0, 0, 0], mainAlign: 'min', crossAlign: 'center', sizingH: 'hug', sizingV: 'hug' };
+}
+
 /** Emits one layer (and its children) below `parent`; returns the reference of the node it created, if any. */
 export function emitLayer(bc: BuildContext, s: BuildScript, layer: BuildLayer, parent: StepRef | undefined, ctx: LayerCtx): StepRef | undefined {
   bc.report.layers++;
@@ -360,7 +371,7 @@ export function emitLayer(bc: BuildContext, s: BuildScript, layer: BuildLayer, p
     // Children of a frame with auto layout are placed by it, not by their position.
     flow: !!layout,
   };
-  const kids = (layer.children ?? []).map((c): [BuildLayer, StepRef | undefined] => [c, emitLayer(bc, s, c, { $ref: ref }, inner)]);
+  const kids = (ctx.responsive && layer['layout'] === 'horizontal' ? (layer.children ?? []).map(hugTextWrapper) : (layer.children ?? [])).map((c): [BuildLayer, StepRef | undefined] => [c, emitLayer(bc, s, c, { $ref: ref }, inner)]);
   // Composable variants are resized where they are used: a child placed by position (no auto layout, or taken out of
   // it) follows the edges it is attached to, so a wider form field stretches its outline and keeps its suffix at the right.
   if (ctx.compose || ctx.responsive)

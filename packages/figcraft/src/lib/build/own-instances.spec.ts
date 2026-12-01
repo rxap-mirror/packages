@@ -125,3 +125,14 @@ describe('kitInstanceOverrides and singleLine', () => {
     expect(singleLine({ type: 'text', height: 60, lineHeight: 20 })).toBe(false);
   });
 });
+
+describe('alignTextOverrides of nested content', () => {
+  const t = (c: string, extra: Record<string, unknown> = {}): BuildLayer => ({ type: 'text', name: 'x', characters: c, ...extra });
+  it('compares by what the main variant shows, finds by what the component has in its variant (fcRaw)', () => {
+    // the nested badge is "3" in its component, a main variant sets it to "4"; the usage shows "3" again
+    const variant = [frame('a', [t('4', { fcRaw: '3' })])];
+    expect(alignTextOverrides(variant, [frame('a', [t('3')])]).overrides).toEqual([{ index: 0, characters: '3', from: '3', nth: 0 }]);
+    // and nothing to override when the usage shows what the main variant shows
+    expect(alignTextOverrides(variant, [frame('a', [t('4')])]).overrides).toEqual([]);
+  });
+});
