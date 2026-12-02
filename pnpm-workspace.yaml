@@ -73,6 +73,10 @@ overrides:
   "webpack-dev-middleware@<7.4.6": 7.4.6
   # security fixes (pnpm audit, 2026-11-25): patched versions inside the same major, already past their cooldown
   "ws@>=8.0.0 <8.21.0": 8.23.0
+  # security fix GHSA-hvp5-3mrg-q5hg (2026-12-02): 2.0.12 (2026-11-15) and 4.2.2 (2026-11-15) are the patched lines; the
+  # 2.x line is pulled by webpack-dev-server 5 and the 4.x line by 6, neither lets pnpm update reach them. Drop once resolved.
+  "http-proxy-middleware@>=2.0.0 <2.0.12": 2.0.12
+  "http-proxy-middleware@>=4.0.0 <4.2.2": 4.2.2
   "protobufjs@<6.11.6": 6.11.6
   "@grpc/grpc-js@<1.13.6": 1.14.7
   "semver@>=7.0.0 <7.5.2": 7.7.3

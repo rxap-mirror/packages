@@ -159,5 +159,173 @@
     "severity": "critical",
     "reason": "command injection only when spawning batch files on Windows (CI and releases run on Linux); fixes 7.1.0-7.1.2 (published 2026-11-28/29) are still inside the 7-day cooldown, bump to 7.1.x and remove this entry after 2026-12-06",
     "expires": "2026-12-06"
+  },
+  {
+    "id": "GHSA-25mm-r35j-6hgm",
+    "package": "tar@7.5.23",
+    "severity": "high",
+    "reason": "tar 7.5.23 (runtime dependency of @rxap/n8n-nodes-tar, Tar.node extract of workflow archives); fixed only in tar 8.0.x (8.0.0 eligible 2026-12-05): pin tar 8.0.x (major, check node-tar 8 API in Tar.node.ts) and remove this entry",
+    "expires": "2026-12-06"
+  },
+  {
+    "id": "GHSA-3wwj-8j6r-q339",
+    "package": "tar@7.5.23",
+    "severity": "high",
+    "reason": "tar 7.5.23 (runtime dependency of @rxap/n8n-nodes-tar, Tar.node extract of workflow archives); fixed only in tar 8.0.x (8.0.0 eligible 2026-12-05): pin tar 8.0.x (major, check node-tar 8 API in Tar.node.ts) and remove this entry",
+    "expires": "2026-12-06"
+  },
+  {
+    "id": "GHSA-4pf9-5fpx-xmr6",
+    "package": "tar@7.5.23",
+    "severity": "high",
+    "reason": "tar 7.5.23 (runtime dependency of @rxap/n8n-nodes-tar, Tar.node extract of workflow archives); fixed only in tar 8.0.x (8.0.0 eligible 2026-12-05): pin tar 8.0.x (major, check node-tar 8 API in Tar.node.ts) and remove this entry",
+    "expires": "2026-12-06"
+  },
+  {
+    "id": "GHSA-6wwr-g865-f46r",
+    "package": "tar@7.5.23",
+    "severity": "high",
+    "reason": "tar 7.5.23 (runtime dependency of @rxap/n8n-nodes-tar, Tar.node extract of workflow archives); fixed only in tar 8.0.x (8.0.0 eligible 2026-12-05): pin tar 8.0.x (major, check node-tar 8 API in Tar.node.ts) and remove this entry",
+    "expires": "2026-12-06"
+  },
+  {
+    "id": "GHSA-72fp-85cc-g945",
+    "package": "tar@7.5.23",
+    "severity": "high",
+    "reason": "tar 7.5.23 (runtime dependency of @rxap/n8n-nodes-tar, Tar.node extract of workflow archives); fixed only in tar 8.0.x (8.0.0 eligible 2026-12-05): pin tar 8.0.x (major, check node-tar 8 API in Tar.node.ts) and remove this entry",
+    "expires": "2026-12-06"
+  },
+  {
+    "id": "GHSA-7c32-79xj-j3jp",
+    "package": "tar@7.5.23",
+    "severity": "high",
+    "reason": "tar 7.5.23 (runtime dependency of @rxap/n8n-nodes-tar, Tar.node extract of workflow archives); fixed only in tar 8.0.2 (eligible 2026-12-05 06:01 UTC): pin tar 8.0.x and remove this entry",
+    "expires": "2026-12-06"
+  },
+  {
+    "id": "GHSA-98v3-7xjr-fg83",
+    "package": "tar@7.5.23",
+    "severity": "high",
+    "reason": "tar 7.5.23 (runtime dependency of @rxap/n8n-nodes-tar, Tar.node extract of workflow archives); fixed only in tar 8.0.x (8.0.0 eligible 2026-12-05): pin tar 8.0.x (major, check node-tar 8 API in Tar.node.ts) and remove this entry",
+    "expires": "2026-12-06"
+  },
+  {
+    "id": "GHSA-ffhw-4r4q-5cwv",
+    "package": "tar@7.5.23",
+    "severity": "high",
+    "reason": "tar 7.5.23 (runtime dependency of @rxap/n8n-nodes-tar, Tar.node extract of workflow archives); fixed only in tar 8.0.x (8.0.0 eligible 2026-12-05): pin tar 8.0.x (major, check node-tar 8 API in Tar.node.ts) and remove this entry",
+    "expires": "2026-12-06"
+  },
+  {
+    "id": "GHSA-gvrf-jx37-rjv5",
+    "package": "tar@7.5.23",
+    "severity": "high",
+    "reason": "tar 7.5.23 (runtime dependency of @rxap/n8n-nodes-tar, Tar.node extract of workflow archives); fixed only in tar 8.0.x (8.0.0 eligible 2026-12-05): pin tar 8.0.x (major, check node-tar 8 API in Tar.node.ts) and remove this entry",
+    "expires": "2026-12-06"
+  },
+  {
+    "id": "GHSA-hqgx-p3r3-2cfg",
+    "package": "tar@7.5.23",
+    "severity": "high",
+    "reason": "tar 7.5.23 (runtime dependency of @rxap/n8n-nodes-tar, Tar.node extract of workflow archives); fixed only in tar 8.0.x (8.0.0 eligible 2026-12-05): pin tar 8.0.x (major, check node-tar 8 API in Tar.node.ts) and remove this entry",
+    "expires": "2026-12-06"
+  },
+  {
+    "id": "GHSA-jmj2-9c5q-vw73",
+    "package": "tar@7.5.23",
+    "severity": "high",
+    "reason": "tar 7.5.23 (runtime dependency of @rxap/n8n-nodes-tar, Tar.node extract of workflow archives); fixed only in tar 8.0.x (8.0.0 eligible 2026-12-05): pin tar 8.0.x (major, check node-tar 8 API in Tar.node.ts) and remove this entry",
+    "expires": "2026-12-06"
+  },
+  {
+    "id": "GHSA-mhqm-9wj8-w7r4",
+    "package": "tar@7.5.23",
+    "severity": "high",
+    "reason": "tar 7.5.23 (runtime dependency of @rxap/n8n-nodes-tar, Tar.node extract of workflow archives); fixed only in tar 8.0.x (8.0.0 eligible 2026-12-05): pin tar 8.0.x (major, check node-tar 8 API in Tar.node.ts) and remove this entry",
+    "expires": "2026-12-06"
+  },
+  {
+    "id": "GHSA-mpg7-vg3p-wc3m",
+    "package": "tar@7.5.23",
+    "severity": "high",
+    "reason": "tar 7.5.23 (runtime dependency of @rxap/n8n-nodes-tar, Tar.node extract of workflow archives); fixed only in tar 8.0.x (8.0.0 eligible 2026-12-05): pin tar 8.0.x (major, check node-tar 8 API in Tar.node.ts) and remove this entry",
+    "expires": "2026-12-06"
+  },
+  {
+    "id": "GHSA-ph3c-p786-j4rp",
+    "package": "tar@7.5.23",
+    "severity": "high",
+    "reason": "tar 7.5.23 (via @rxap/n8n-nodes-tar runtime dependency, Tar.node extract of workflow archives); fixed in 7.5.24 (published 2026-11-26, eligible 2026-12-03) and most others only in tar 8.0.x (8.0.2 eligible 2026-12-05): bump tar to the newest eligible 8.0.x, then remove this entry",
+    "expires": "2026-12-06"
+  },
+  {
+    "id": "GHSA-qv2w-fc3h-pm27",
+    "package": "tar@7.5.23",
+    "severity": "high",
+    "reason": "tar 7.5.23 (runtime dependency of @rxap/n8n-nodes-tar, Tar.node extract of workflow archives); fixed only in tar 8.0.x (8.0.0 eligible 2026-12-05): pin tar 8.0.x (major, check node-tar 8 API in Tar.node.ts) and remove this entry",
+    "expires": "2026-12-06"
+  },
+  {
+    "id": "GHSA-rgjp-p5j7-w36x",
+    "package": "tar@7.5.23",
+    "severity": "high",
+    "reason": "tar 7.5.23 (runtime dependency of @rxap/n8n-nodes-tar, Tar.node extract of workflow archives); fixed only in tar 8.0.x (8.0.0 eligible 2026-12-05): pin tar 8.0.x (major, check node-tar 8 API in Tar.node.ts) and remove this entry",
+    "expires": "2026-12-06"
+  },
+  {
+    "id": "GHSA-wpwg-r92p-fjjh",
+    "package": "tar@7.5.23",
+    "severity": "high",
+    "reason": "tar 7.5.23 (runtime dependency of @rxap/n8n-nodes-tar, Tar.node extract of workflow archives); fixed only in tar 8.0.x (8.0.0 eligible 2026-12-05): pin tar 8.0.x (major, check node-tar 8 API in Tar.node.ts) and remove this entry",
+    "expires": "2026-12-06"
+  },
+  {
+    "id": "GHSA-7487-9gcw-9w8w",
+    "package": "websocket-driver@0.7.5",
+    "severity": "high",
+    "reason": "websocket-driver (via sockjs -> webpack-dev-server 5, dev tooling only); fixed in 0.8.1 (published 2026-11-26, 7-day tier, eligible 2026-12-03 17:29 UTC): pin 0.8.1 via pnpm override and remove this entry",
+    "expires": "2026-12-04"
+  },
+  {
+    "id": "GHSA-7487-9gcw-9w8w",
+    "package": "websocket-driver@0.8.0",
+    "severity": "high",
+    "reason": "websocket-driver (via sockjs -> webpack-dev-server 5, dev tooling only); fixed in 0.8.1 (published 2026-11-26, 7-day tier, eligible 2026-12-03 17:29 UTC): pin 0.8.1 via pnpm override and remove this entry",
+    "expires": "2026-12-04"
+  },
+  {
+    "id": "GHSA-9g4r-f5gq-qjrr",
+    "package": "websocket-driver@0.7.5",
+    "severity": "high",
+    "reason": "websocket-driver (via sockjs -> webpack-dev-server 5, dev tooling only); fixed in 0.8.1 (published 2026-11-26, 7-day tier, eligible 2026-12-03 17:29 UTC): pin 0.8.1 via pnpm override and remove this entry",
+    "expires": "2026-12-04"
+  },
+  {
+    "id": "GHSA-c4gv-fww2-jp3r",
+    "package": "websocket-driver@0.7.5",
+    "severity": "high",
+    "reason": "websocket-driver (via sockjs -> webpack-dev-server 5, dev tooling only); fixed in 0.8.1 (published 2026-11-26, 7-day tier, eligible 2026-12-03 17:29 UTC): pin 0.8.1 via pnpm override and remove this entry",
+    "expires": "2026-12-04"
+  },
+  {
+    "id": "GHSA-v36f-rjg3-3v46",
+    "package": "websocket-driver@0.7.5",
+    "severity": "critical",
+    "reason": "websocket-driver (via sockjs -> webpack-dev-server 5, dev tooling only); fixed in 0.8.1 (published 2026-11-26, 7-day tier, eligible 2026-12-03 17:29 UTC): pin 0.8.1 via pnpm override and remove this entry",
+    "expires": "2026-12-04"
+  },
+  {
+    "id": "GHSA-v674-7268-hvqh",
+    "package": "websocket-driver@0.7.5",
+    "severity": "high",
+    "reason": "websocket-driver (via sockjs -> webpack-dev-server 5, dev tooling only); fixed in 0.8.1 (published 2026-11-26, 7-day tier, eligible 2026-12-03 17:29 UTC): pin 0.8.1 via pnpm override and remove this entry",
+    "expires": "2026-12-04"
+  },
+  {
+    "id": "GHSA-v674-7268-hvqh",
+    "package": "websocket-driver@0.8.0",
+    "severity": "high",
+    "reason": "websocket-driver (via sockjs -> webpack-dev-server 5, dev tooling only); fixed in 0.8.1 (published 2026-11-26, 7-day tier, eligible 2026-12-03 17:29 UTC): pin 0.8.1 via pnpm override and remove this entry",
+    "expires": "2026-12-04"
   }
 ]
