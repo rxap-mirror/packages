@@ -1,3 +1,30 @@
+## 22.0.0-dev.7 (2026-12-02)
+
+### 🚀 Features
+
+- **figcraft:** add @rxap/figcraft and @rxap/plugin-figcraft
+
+### 🧱 Updated Dependencies
+
+- Updated angular-material-table-window-system to 22.0.0-dev.7
+- Updated angular-material-table-system to 22.0.0-dev.7
+- Updated angular-material-form-system to 22.0.0-dev.7
+- Updated angular-material-directives to 22.0.0-dev.7
+- Updated angular-window-system to 22.0.0-dev.7
+- Updated angular-data-source to 22.0.0-dev.7
+- Updated angular-form-system to 22.0.0-dev.7
+- Updated reflect-metadata to 1.0.19-dev.6
+- Updated angular-forms to 22.0.0-dev.7
+- Updated angular-pipes to 22.0.0-dev.7
+- Updated utilities to 16.5.3-dev.6
+- Updated pattern to 1.1.17-dev.6
+- Updated mixin to 16.0.18-dev.6
+- Updated rxjs to 1.1.19-dev.6
+
+### ❤️ Thank You
+
+- Merzough Münker
+
 ## 22.0.0-dev.6 (2026-11-28)
 
 ### 🧱 Updated Dependencies

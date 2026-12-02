@@ -1,13 +1,13 @@
 {
-  "version": "24.0.0-dev.2",
+  "version": "24.0.0",
   "name": "@rxap/plugin-figcraft",
   "description": "Nx generators and executors for @rxap/figcraft: set up applications, libraries and kits for generated FigCraft designs and run capture, build, verify and changes as Nx targets.",
   "license": "GPL-3.0-or-later",
   "dependencies": {
     "@nx/devkit": "24.0.6",
     "@rxap/figcraft": "^0.0.1-dev.2",
-    "@rxap/utilities": "^16.5.3-dev.4",
-    "@rxap/workspace-utilities": "^24.0.0-dev.5",
+    "@rxap/utilities": "^16.5.3-dev.6",
+    "@rxap/workspace-utilities": "^24.0.0-dev.7",
     "tslib": "2.9.1"
   },
   "author": {

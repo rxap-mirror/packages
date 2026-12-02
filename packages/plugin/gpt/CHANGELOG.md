@@ -1,3 +1,11 @@
+## 24.0.0-dev.7 (2026-12-02)
+
+### 🧱 Updated Dependencies
+
+- Updated workspace-utilities to 24.0.0-dev.7
+- Updated workspace-ts-morph to 24.0.0-dev.7
+- Updated ts-morph to 1.7.2-dev.6
+
 ## 24.0.0-dev.6 (2026-11-28)
 
 ### 🧱 Updated Dependencies

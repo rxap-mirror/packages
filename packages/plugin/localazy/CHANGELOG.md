@@ -1,3 +1,10 @@
+## 24.0.0-dev.7 (2026-12-02)
+
+### 🧱 Updated Dependencies
+
+- Updated workspace-utilities to 24.0.0-dev.7
+- Updated plugin-utilities to 24.0.0-dev.7
+
 ## 24.0.0-dev.6 (2026-11-28)
 
 ### 🩹 Fixes

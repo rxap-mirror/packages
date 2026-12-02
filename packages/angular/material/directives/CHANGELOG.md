@@ -1,3 +1,20 @@
+## 22.0.0-dev.7 (2026-12-02)
+
+### 🚀 Features
+
+- **figcraft:** add @rxap/figcraft and @rxap/plugin-figcraft
+
+### 🧱 Updated Dependencies
+
+- Updated browser-utilities to 1.1.16-dev.6
+- Updated angular-memory to 22.0.0-dev.7
+- Updated utilities to 16.5.3-dev.6
+- Updated rxjs to 1.1.19-dev.6
+
+### ❤️ Thank You
+
+- Merzough Münker
+
 ## 22.0.0-dev.6 (2026-11-28)
 
 ### 🧱 Updated Dependencies

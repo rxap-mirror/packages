@@ -1,3 +1,12 @@
+## 24.0.0-dev.7 (2026-12-02)
+
+### 🧱 Updated Dependencies
+
+- Updated workspace-utilities to 24.0.0-dev.7
+- Updated plugin-gitlab-ci to 24.0.0-dev.7
+- Updated plugin-utilities to 24.0.0-dev.7
+- Updated node-utilities to 1.3.14-dev.6
+
 ## 24.0.0-dev.6 (2026-11-28)
 
 ### 🩹 Fixes

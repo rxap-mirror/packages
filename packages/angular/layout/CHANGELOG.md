@@ -1,3 +1,28 @@
+## 22.0.0-dev.7 (2026-12-02)
+
+### 🚀 Features
+
+- **figcraft:** add @rxap/figcraft and @rxap/plugin-figcraft
+
+### 🧱 Updated Dependencies
+
+- Updated angular-material-directives to 22.0.0-dev.7
+- Updated angular-data-source to 22.0.0-dev.7
+- Updated angular-environment to 22.0.0-dev.7
+- Updated workspace-utilities to 24.0.0-dev.7
+- Updated workspace-ts-morph to 24.0.0-dev.7
+- Updated browser-utilities to 1.1.16-dev.6
+- Updated angular-pub-sub to 22.0.0-dev.7
+- Updated angular-config to 22.0.0-dev.7
+- Updated angular-theme to 22.0.0-dev.7
+- Updated utilities to 16.5.3-dev.6
+- Updated ts-morph to 1.7.2-dev.6
+- Updated pattern to 1.1.17-dev.6
+
+### ❤️ Thank You
+
+- Merzough Münker
+
 ## 22.0.0-dev.6 (2026-11-28)
 
 ### 🧱 Updated Dependencies

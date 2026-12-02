@@ -1,3 +1,18 @@
+## 22.0.0-dev.7 (2026-12-02)
+
+### 🚀 Features
+
+- **figcraft:** add @rxap/figcraft and @rxap/plugin-figcraft
+
+### 🧱 Updated Dependencies
+
+- Updated angular-open-api to 22.0.0-dev.7
+- Updated angular-config to 22.0.0-dev.7
+
+### ❤️ Thank You
+
+- Merzough Münker
+
 ## 22.0.0-dev.6 (2026-11-28)
 
 ### 🧱 Updated Dependencies

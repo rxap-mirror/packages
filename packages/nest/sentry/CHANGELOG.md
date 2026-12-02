@@ -1,3 +1,12 @@
+## 12.0.0-dev.7 (2026-12-02)
+
+### 🧱 Updated Dependencies
+
+- Updated workspace-utilities to 24.0.0-dev.7
+- Updated nest-utilities to 12.0.0-dev.7
+- Updated nest-logger to 12.0.0-dev.7
+- Updated ts-morph to 1.7.2-dev.6
+
 ## 12.0.0-dev.6 (2026-11-28)
 
 ### 🩹 Fixes

@@ -1,3 +1,11 @@
+## 12.0.0-dev.7 (2026-12-02)
+
+### 🧱 Updated Dependencies
+
+- Updated nest-open-api to 12.0.0-dev.7
+- Updated nest-gitlab to 12.0.0-dev.7
+- Updated nest-dto to 12.0.0-dev.7
+
 ## 12.0.0-dev.6 (2026-11-28)
 
 ### 🧱 Updated Dependencies

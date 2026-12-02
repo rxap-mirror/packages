@@ -1,3 +1,12 @@
+## 22.0.0-dev.7 (2026-12-02)
+
+### 🧱 Updated Dependencies
+
+- Updated angular-data-source to 22.0.0-dev.7
+- Updated angular-pub-sub to 22.0.0-dev.7
+- Updated angular-config to 22.0.0-dev.7
+- Updated pattern to 1.1.17-dev.6
+
 ## 22.0.0-dev.6 (2026-11-28)
 
 ### 🧱 Updated Dependencies

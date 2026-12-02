@@ -1,3 +1,12 @@
+## 12.0.0-dev.7 (2026-12-02)
+
+### 🧱 Updated Dependencies
+
+- Updated nest-utilities to 12.0.0-dev.7
+- Updated node-utilities to 1.3.14-dev.6
+- Updated nest-testing to 12.0.0-dev.7
+- Updated utilities to 16.5.3-dev.6
+
 ## 12.0.0-dev.6 (2026-11-28)
 
 ### 🧱 Updated Dependencies

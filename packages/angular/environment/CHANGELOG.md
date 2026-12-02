@@ -1,3 +1,13 @@
+## 22.0.0-dev.7 (2026-12-02)
+
+### 🚀 Features
+
+- **figcraft:** add @rxap/figcraft and @rxap/plugin-figcraft
+
+### ❤️ Thank You
+
+- Merzough Münker
+
 ## 22.0.0-dev.6 (2026-11-28)
 
 This was a version bump only for angular-environment to align it with other projects, there were no code changes.

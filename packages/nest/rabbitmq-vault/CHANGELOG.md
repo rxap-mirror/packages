@@ -1,3 +1,10 @@
+## 12.0.0-dev.7 (2026-12-02)
+
+### 🧱 Updated Dependencies
+
+- Updated nest-rabbitmq to 12.0.0-dev.7
+- Updated nest-vault to 12.0.0-dev.7
+
 ## 12.0.0-dev.6 (2026-11-28)
 
 ### 🧱 Updated Dependencies

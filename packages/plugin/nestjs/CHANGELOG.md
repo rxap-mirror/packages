@@ -1,3 +1,17 @@
+## 24.0.0-dev.7 (2026-12-02)
+
+### 🧱 Updated Dependencies
+
+- Updated workspace-utilities to 24.0.0-dev.7
+- Updated plugin-application to 24.0.0-dev.7
+- Updated workspace-ts-morph to 24.0.0-dev.7
+- Updated plugin-utilities to 24.0.0-dev.7
+- Updated plugin-open-api to 24.0.0-dev.7
+- Updated node-utilities to 1.3.14-dev.6
+- Updated plugin-library to 24.0.0-dev.7
+- Updated utilities to 16.5.3-dev.6
+- Updated ts-morph to 1.7.2-dev.6
+
 ## 24.0.0-dev.6 (2026-11-28)
 
 ### 🩹 Fixes

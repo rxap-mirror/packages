@@ -1,3 +1,10 @@
+## 12.0.0-dev.7 (2026-12-02)
+
+### 🧱 Updated Dependencies
+
+- Updated nest-utilities to 12.0.0-dev.7
+- Updated pattern to 1.1.17-dev.6
+
 ## 12.0.0-dev.6 (2026-11-28)
 
 ### 🩹 Fixes
