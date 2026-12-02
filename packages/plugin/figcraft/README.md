@@ -531,6 +531,7 @@ designFile | string |  | The design file. Default: &#x60;&lt;root&gt;/src/app.fi
 docName | string |  | Name of the FigCraft document. Default: the project name.
 rootSelector | string |  | Selector of the root component. Default: read from the bootstrap component.
 routes | string |  | The router file. Default: &#x60;&lt;sourceRoot&gt;/app/app.routes.ts&#x60; when it exists.
+overridesDoc | string |  | The markdown file that lists the overrides of the design system, recorded as &#x60;figcraft.json#overridesDoc&#x60;. The audit is written there only when the file does not exist. Default: &#x60;&lt;root&gt;/figcraft/material-overrides.md&#x60;.
 viewports | array | 1440,390 | Reference viewport widths.
 selectorPrefix | string |  | Selector prefix of the application&#x27;s own components.
 skipProfile | boolean | false | Do not write docs/design/figcraft-guidelines.md.
