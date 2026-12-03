@@ -1,5 +1,5 @@
 {
-  "version": "24.0.0",
+  "version": "24.0.1-dev.0",
   "name": "@rxap/plugin-figcraft",
   "description": "Nx generators and executors for @rxap/figcraft: set up applications, libraries and kits for generated FigCraft designs and run capture, build, verify and changes as Nx targets.",
   "license": "GPL-3.0-or-later",
